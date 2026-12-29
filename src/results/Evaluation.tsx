@@ -3,16 +3,19 @@ import type { Prediction, Sample } from '../protocol';
 import { ConfusionMatrix } from './ConfusionMatrix';
 import type { ConfusionCell } from './confusion-matrix';
 import { formatScore } from './scores';
+import { LabelCorrection } from './LabelCorrection';
 import './evaluation.css';
 
 interface Props {
   labels: string[];
   predictions: Prediction[];
   samples: (Pick<Sample, 'id' | 'name' | 'split'> & { preview: string })[];
+  onCorrect?: (id: string, label: number) => void;
 }
 
-export function Evaluation({ labels, predictions, samples }: Props) {
+export function Evaluation({ labels, predictions, samples, onCorrect }: Props) {
   const [mistakesOnly, setMistakesOnly] = useState(true);
+  const [editing, setEditing] = useState<{ image: Props['samples'][number]; actual: number } | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [selected, setSelected] = useState<ConfusionCell | null>(null);
 
@@ -74,10 +77,17 @@ export function Evaluation({ labels, predictions, samples }: Props) {
                   <div><dt>予測</dt><dd>{displayLabels[prediction.predicted]}</dd></div>
                   <div><dt>予測スコア</dt><dd>{formatScore(prediction.scores[prediction.predicted])}</dd></div>
                 </dl>
+                {image && <button type="button" className="text-button correct-label" aria-haspopup="dialog"
+                  aria-label={`評価画像${number}の正解ラベルを訂正`} disabled={!onCorrect}
+                  onClick={() => setEditing({ image, actual: prediction.actual })}>正解ラベルを訂正</button>}
               </div>
             </li>
           ))}
         </ol>}
+      {editing && <LabelCorrection labels={displayLabels} actual={editing.actual} image={editing.image} imageCount={samples.length}
+        lastInClass={predictions.filter(item => item.actual === editing.actual).length === 1}
+        disabled={!onCorrect} onCancel={() => setEditing(null)}
+        onConfirm={label => onCorrect?.(editing.image.id, label)} />}
     </section>
   );
 }
