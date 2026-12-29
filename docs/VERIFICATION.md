@@ -35,8 +35,8 @@ PR #4 後の[追加調査メモ](verification/2026-10-24-dfine-prefix-investigat
 | G5 | クラス数・空画像・画像形状の境界条件 | PARTIAL: 分類の入力/shape/class/取消。検出の空/単一/複数 target・矩形割当・disjoint GIoU 勾配・不正入力・取消を検証。独自クラスは未実施 |
 | G6 | 学習後の完全 FP32 ONNX と独立した推論一致 | PARTIAL / real-image detector FAIL: 分類の完全 ONNX は花写真50枚の fresh browser / Python CPU 比較が各50/50条件内。検出は fresh browser 10/10一致、Python CPU 2/10不一致とG1 FAILを維持。edgeは未検証 |
 | G7 | キャッシュ・非公開状態・隠れた通信への非依存 | PARTIAL: 分類と検出出力を別 CPU runtime で推論。kit はモデル追加取得・変換なし。全対応環境の認定は未完了 |
-| G8 | 実機での時間・メモリー・中断・保存・再開 | PARTIAL: CI相当 Linux の経過時間と取消のみ。対象 PC・メモリ・再開は NOT RUN |
-| G9 | データ非送信と再現可能な証拠の確認 | PARTIAL: 合成 fixture の E2E 通信観測・依存固定。花写真試験の元 controller は同一 origin の任意 build-info GET 一件で ERROR。科学的比較 PASS で通信検査の元失敗を消さず、製品全体の確認は未完了 |
+| G8 | 実機での時間・メモリー・中断・保存・再開 | PARTIAL: [分類 Small の時間・メモリ・応答・中断と入力復元](verification/2026-12-29-classification-browser.md)を Cloud Linux / Chromium WASM で測定。一般 PC は未検証、checkpoint 継続は未対応 |
+| G9 | データ非送信と再現可能な証拠の確認 | PARTIAL: [分類の実測](verification/2026-12-29-classification-browser.md)でブラウザと静的配信の両側から通信を観測。花写真試験の元 controller は同一 origin の任意 build-info GET 一件で ERROR。科学的比較 PASS で通信検査の元失敗を消さず、製品全体の確認は未完了 |
 
 全ゲートの証拠を揃えるまで、製品全体を「ブラウザーで学習可能」「ONNX 対応済み」「リリース可能」としない。部分実装について述べる場合は、分類 Small の固定特徴 + ヘッド、検出 Nano の既存80クラス最終ヘッド、WASM、公開 fixture、検証環境など実際の範囲を付記する。CI の部品検証成功は G1 FAIL を解消しない。厳格な検出準備コマンドの非0終了と、全比較の失敗レポートを保存する。
 
@@ -123,6 +123,8 @@ jax-js の ONNX ローダーは initializer を内部に保持するため、学
 - ONNX が読めることだけで、全 edge 機器・量子化・各 accelerator 対応済みとはしない。
 
 ## 8. G8–G9: 実機、継続性、非送信
+
+分類の[事前条件](verification/2026-12-29-classification-browser-plan.md)、[先行2版の実測](verification/2026-12-29-classification-browser.md)、[#11 マージ後の実測・再実行手順](verification/2026-12-29-classification-browser-ef23147.md)では、初回と同一ページ再実行、保存の確定と復元、入力を戻して最初から学習する操作を区別する。#9 の手動 ZIP は3版とも計測し、IndexedDB の下書きは #10 とそれを含む main `ef23147` で計測した。ページの JS ヒープ、ブラウザのプロセス別 RSS 合計、ストレージ推定値は相互に代用しない。開発者が明示的に実行する試験で、以下のゲート全体の条件は変更しない。
 
 - 対象実機で初期化、初回／継続 step、評価、保存、書き出しの時間とメモリーを測る。
 - GPU・CPU・タブ内メモリーと保存容量を区別し、device lost・OOM・未対応環境を確認する。
