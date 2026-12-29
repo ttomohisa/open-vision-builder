@@ -111,11 +111,17 @@ canonical PNG・花5クラス・Small の固定 backbone とヘッド学習・�
 | 検出の未解決 | **G1: 中間特徴量の一致は FAIL**。全3入力の元 PyTorch / ORT 比較を保存。最初の Conv の FP32 差と後段での増幅を確認したが、全演算の同等性を証明したものではない。検出 UI・独自クラス・完全 fine-tuning・精度は未実装/未検証 |
 | 実データ品質 | 分類の花5クラスは browser/native とも評価15/20、macro F1 0.7504761905で限定条件内。controller ERROR は保持し、G4全体・一般化品質を認定しない。検出は事前の学習改善条件未達。Mediumは未検証 |
 | 環境 | Linux x86_64 / Headless Chrome 156.0.8078.4 / WASM、非隔離サブパス。一般 PC、Edge、WebGPU、edge 端末は未認定 |
-| 資源と継続性 | 経路の経過時間をレポート。ピークメモリ未測定。中断・古い結果の無効化は検証済み。分類 ZIP バックアップは #9 でマージ済み。IndexedDB の作業自動保存は #10 で確認。optimizerの再開・OPFS連携は未実装 |
+| 資源と継続性 | 分類 Small の Cloud Chromium で時間・応答とメモリの観測最大値を記録。一般 PC は未確認。中断・古い結果の無効化は検証済み。分類 ZIP バックアップは #9 でマージ済み。IndexedDB の作業自動保存は #10 で確認。optimizerの再開・OPFS連携は未実装 |
 | データ非送信 | 既存の公開生成データ試験に加え、花写真試験でも記録した要求は同一 origin の GET。strict controller は任意 build-info GET 一件で ERROR を保持。運営 API / DB なし |
 | GitHub Pages | PR #3 の実サイトで分類学習・ZIP・Python 一致を検証済み。新しい公開は commit と Actions を再確認。検出の未認定モデルは Pages に含めない |
 | Cloudflare | 静的 dist と base 指定手順を用意。Cloudflare への実デプロイは未実施 |
 | 利用条件 | 分類 Small と検証用 D-FINE Nano COCO の正確な重み・変換元・Apache 表示を固定し、成果物に同梱。Objects365 重みは使わない。アプリ本体のライセンスは未選定 |
+
+### 分類の再学習で固定特徴を再利用する試験（2026-12-29 UTC）
+
+[PR #15](https://github.com/ttomohisa/open-vision-builder/pull/15) で main `ef23147` の計測用ビルドを比較した。[12・32・64枚の結果と手順](verification/2026-12-29-classification-feature-reuse.md) と [集計](verification/evidence/2026-12-29-classification-feature-reuse.json) を参照。64枚は4組中3組で再実行が短縮したが、組ごとの短縮率の中央値13.6%は目標の20%に届かず、再利用時の中央値も13.26秒だった。32枚・64枚で初回の時間比も条件を外れた。
+
+同じ入力で完全 ONNX と各評価予測は一致した。差し替えた1枚だけを再計算し、中断後のやり直しと再読込後の全件再計算も確認した。[ADR 0006](decisions/0006-classification-feature-reuse.md) に従い、製品への採用は保留する。製品は各回全件を計算する。64枚上限・IndexedDB 保存は維持し、途中の重みからの再開は未対応。
 
 ### 分類の1枚判定と誤分類の確認（2026-12-29）
 
@@ -151,7 +157,7 @@ canonical PNG・花5クラス・Small の固定 backbone とヘッド学習・�
 
 [PR #13](https://github.com/ttomohisa/open-vision-builder/pull/13) は上表の「資源と継続性」の更新です。[先行2版](verification/2026-12-29-classification-browser.md)と [#11 マージ後の main `ef23147` の実測・再実行手順](verification/2026-12-29-classification-browser-ef23147.md)を分けて記録しました。着手時の main `1d90927` は #9 の手動 ZIP から、#10 `196e1e9`（マージ直後の main `3f474b7` と同じツリー）と `ef23147` は同じブラウザの確定した IndexedDB 下書きからも復元できました。中断後は古いダウンロードが消え、入力を戻して最初から学習できます。途中の重みや optimizer からの再開は未対応です。
 
-Cloud Linux / Headless Chromium 156 / WASM で 640×480 の生成 PNG を使った3版の試験では、待ち時間・応答・メモリの事前の目安に収まったのはそれぞれ **12枚と32枚** でした。`ef23147` の64枚は初回13.12秒、同じページでの再実行16.36秒、下書き再読込2.52秒でした。64枚の観測最大はブラウザの RSS 合計1,120.4 MiB、ページの JS ヒープ13.7 MiB です。上限は64枚を維持し、OPFS 導入は保留します。再実行でも特徴抽出が最長（10.53秒）だったため、次の候補は同じ画像の固定特徴の再利用です。一般 PC や高解像度画像での性能、WebGPU は未確認で、G8・G9 全体の合格にはしていません。
+Cloud Linux / Headless Chromium 156 / WASM で 640×480 の生成 PNG を使った3版の試験では、待ち時間・応答・メモリの事前の目安に収まったのはそれぞれ **12枚と32枚** でした。`ef23147` の64枚は初回13.12秒、同じページでの再実行16.36秒、下書き再読込2.52秒でした。64枚の観測最大はブラウザの RSS 合計1,120.4 MiB、ページの JS ヒープ13.7 MiB です。上限は64枚を維持し、OPFS 導入は保留します。再実行でも特徴抽出が最長（10.53秒）だったため、その後 [#15](verification/2026-12-29-classification-feature-reuse.md) と [#18](verification/2026-12-29-classification-job-cache.md) で固定特徴の再利用を検証し、どちらも採用を見送りました。一般 PC や高解像度画像での性能、WebGPU は未確認で、G8・G9 全体の合格にはしていません。
 
 ## 次の作業
 
