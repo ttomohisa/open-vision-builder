@@ -60,26 +60,56 @@ node scripts/check_classifier_provenance.ts --target both
 
 ### 保全した基盤を使う
 
-Actions の保存期限後も照合できるよう、#7 の SHA-256 と一致した基盤を `classifier-backbone-eb823aa24c3d.zip`（13,931,638 bytes）として Git 外に保全した。入手先はリポジトリ所有者の非公開保管資料。Git には [保全 ZIP の SHA-256](evidence/classifier-backbone-eb823aa24c3d.zip.sha256) を記録した。下記の CI ビルド全体とは内容・ハッシュが異なる。
+Actions の保存期限後も照合できるよう、基盤を版ごとに Git 外に保全した。ZIP の入手先はリポジトリ所有者の非公開保管資料。Git には各 ZIP の SHA-256 を記録した。元の CI ビルド全体とは内容・ハッシュが異なる。
+
+| 用途 | 保全 ZIP（リンクは検査値） | バイト数 | #7 の固定値との照合 |
+| --- | --- | ---: | --- |
+| 花写真実験 #7 | [`classifier-backbone-eb823aa24c3d.zip`](evidence/classifier-backbone-eb823aa24c3d.zip.sha256) | 13,931,638 | `match`（終了0） |
+| 性能計測 #13・#15 | [`classifier-backbone-28857aef081d.zip`](evidence/classifier-backbone-28857aef081d.zip.sha256) | 13,932,572 | `different`（終了1） |
 
 ZIP には基盤とその manifest、`preparation.json`、`build-info.json`、合成入力の検証記録、利用条件、変換時点のスクリプト・依存一覧・固定計画を収録した。`provenance/source.json` から元の CI 成果物を特定できる。利用者のデータ、学習後のモデルは含まない。
 
-初回は ZIP を `artifacts/provenance/` に置き、リポジトリ直下で次を実行する（Linux / WSL）。展開前に Git の検査値と照合し、同名の展開先があれば上書きせず停止する。
+初回は結合済みの ZIP を `artifacts/provenance/` に置き、リポジトリ直下で次を実行する（Linux / WSL）。下は性能計測版の例。#7 版は `name=classifier-backbone-eb823aa24c3d` に替える。展開前に Git の検査値と照合し、同名の展開先があれば上書きせず停止する。
 
 ```bash
 (
   set -eu
   cd artifacts/provenance
-  name=classifier-backbone-eb823aa24c3d
+  name=classifier-backbone-28857aef081d
   sha256sum --check "../../docs/verification/evidence/$name.zip.sha256"
   test ! -e "$name"
+  test ! -L "$name"
   unzip -q "$name.zip"
   cd "$name"
   sha256sum --check SHA256SUMS
 )
 ```
 
-照合は次の1コマンド。保存ファイルから15件のハッシュを確認し、`status=match`、`build.measurementModelMatches=true`（終了0）を確認した。`public/` と `dist/` の差し替えや再変換は不要。
+どちらも展開後に15件のハッシュを確認した。`public/` と `dist/` の差し替えや再変換は不要。
+
+### 性能計測版の照合
+
+[#13 の計測記録](evidence/2026-12-29-classification-browser-ef23147.json) と [#15 の計測記録](https://github.com/ttomohisa/open-vision-builder/blob/cb34feca27d29a4f368539368e072deec7f5b883/docs/verification/evidence/2026-12-29-classification-feature-reuse.json) の `appSha` はともに `ef23147362a8c06dc500c4590dc9744826d3ce1b`。この [main のビルド成果物](https://github.com/ttomohisa/open-vision-builder/actions/runs/52509887733/artifacts/18140246267) から保全した。元の ZIP の SHA-256 は GitHub の記録と同じ `deee5f01ae4f9857d3767ae3173093fa93c19fa9aa81d051ba728da73bc5b461`（期限 2027-01-05 11:26:12 UTC）。
+
+復元した基盤は両記録の `source` と `onnx` に整合し、15,069,036 bytes。次の1コマンドで **性能計測版への一致** を確認できる（`OK`、終了0）。
+
+```bash
+echo '28857aef081dbba9e038c04cd8f2dabce28f654c66ffa47af1444179194f21d7  artifacts/provenance/classifier-backbone-28857aef081d/models/mobilenetv4-small/backbone.onnx' | sha256sum --check -
+```
+
+一方、次は **#7 の固定値** と照合する。`build.manifestMatches`、`build.preparationMatches`、`build.sourceMatchesPlan` はすべて `true`、`build.measurementModelMatches=false` で `different`（終了1）を確認した。終了2は確認成功に含めない。
+
+```bash
+node scripts/check_classifier_provenance.ts --build-dir artifacts/provenance/classifier-backbone-28857aef081d
+```
+
+配信中の基盤と比較する場合は、上のコマンドに `--target both` を追加して `pages.buildCommit` と `buildMatchesPages` を見る。`true` は保全版と一致、`false` は相違、`null` は未比較。2026-12-29 16:52 UTC の Pages（`ef23147`）と 16:55 UTC の Pages（`8d83898`）はどちらも `true` だった。
+
+保全 ZIP の `provenance/check.json` は 16:52 UTC の配信物と別保管の #7 基盤を含めた照合結果。変換時の Git SHA・スクリプトのハッシュ・CPU capability は当時の `preparation.json` にない。ビルドの commit から取得したコードのハッシュは `provenance/source.json` に分けた。
+
+### 花写真実験版の照合
+
+#7 版を展開した場合は次の1コマンドで `status=match`、`build.measurementModelMatches=true`（終了0）を確認した。
 
 ```bash
 node scripts/check_classifier_provenance.ts --build-dir artifacts/provenance/classifier-backbone-eb823aa24c3d
