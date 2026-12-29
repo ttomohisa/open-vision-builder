@@ -84,6 +84,7 @@ test('only a confirmed evaluation label changes, including in autosave and the p
   await dialog.screenshot({ path: 'artifacts/browser/label-narrow.png' });
   await confirm.click();
   await expect(evaluation).toHaveCount(0);
+  await expect(page.locator('#result-heading')).toBeFocused();
   await expect(trial).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'モデル一式をダウンロード' })).toHaveCount(0);
   await expect(page.locator('#training').getByRole('status')).toContainText('正解ラベルを訂正しました');
@@ -129,6 +130,7 @@ test('warns before moving the last evaluation image and keeps the training guard
   await expect(dialog).toContainText('「暖色」の評価画像が0枚になります');
   await dialog.getByRole('radio', { name: '寒色' }).check();
   await dialog.getByRole('button', { name: '訂正を確定' }).click();
+  await expect(page.locator('#result-heading')).toBeFocused();
   await expect(page.getByRole('button', { name: '学習してONNXを作成' })).toBeDisabled();
   await expect(page.locator('.readiness-note')).toContainText('評価用を1枚ずつ以上');
   await expect(page.locator('.dataset-totals strong')).toHaveText(['2', '8', '3']);
