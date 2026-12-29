@@ -52,19 +52,12 @@ def preprocess_image(path: Path, size: int = SIZE) -> np.ndarray:
     return output
 
 
-def read_json(path: Path):
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (ValueError, RecursionError) as error:
-        raise ValueError(f"{path.name}: invalid UTF-8 JSON") from error
-
-
 def read_labels(labels_file: Path) -> list:
-    labels = read_json(labels_file)
+    labels = json.loads(labels_file.read_text(encoding="utf-8"))
     if not isinstance(labels, list) or not labels or any(not isinstance(label, str) or not label.strip() for label in labels):
         raise ValueError("labels.json must contain a nonempty JSON array of class names")
     if len(set(labels)) != len(labels):
-        raise ValueError("labels.json: class names must be unique")
+        raise ValueError("Class names must be unique")
     return labels
 
 
@@ -106,59 +99,57 @@ def predict(model: Path, image: Path, labels_file: Path) -> dict:
     }
 
 
-def fixture_vector(fixture: dict, key: str, count: int) -> np.ndarray:
+def fixture_vector(path: Path, fixture: dict, key: str, count: int) -> np.ndarray:
     values = fixture.get(key)
     if (not isinstance(values, list) or len(values) != count
             or any(type(x) not in (int, float) for x in values)):
-        raise ValueError(f"report.json: {key} must be a flat array of {count} numbers")
+        raise ValueError(f"{path.name}: {key} must be a flat array of {count} numbers")
     try:
         with np.errstate(over="ignore"):
             array = np.asarray(values, dtype=np.float32)
     except OverflowError as error:
-        raise ValueError(f"report.json: {key} exceeds FP32 range") from error
+        raise ValueError(f"{path.name}: {key} exceeds FP32 range") from error
     if not np.isfinite(array).all():
-        raise ValueError(f"report.json: {key} must contain only finite FP32 values")
+        raise ValueError(f"{path.name}: {key} must contain only finite FP32 values")
     return array
 
 
-def verify(model: Path, report_path: Path) -> dict:
-    # Only open known siblings of the report, never paths supplied by JSON.
-    report = read_json(report_path)
-    manifest = read_json(report_path.with_name("manifest.json"))
-    labels = read_labels(report_path.with_name("labels.json"))
-    if not isinstance(report, dict) or report.get("schemaVersion") != 1:
-        raise ValueError("report.json: expected schema version 1")
-    if (not isinstance(manifest, dict) or manifest.get("schemaVersion") != 1
-            or manifest.get("task") != "image-classification"):
-        raise ValueError("manifest.json: expected a version 1 image classifier")
-    if not 2 <= len(labels) <= 8 or labels != report.get("labels"):
-        raise ValueError("labels.json and report.json must have the same 2–8 labels in order")
+def read_record(path: Path) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, RecursionError) as error:
+        raise ValueError(f"{path.name}: invalid UTF-8 JSON") from error
+    version = data.get("schemaVersion") if isinstance(data, dict) else None
+    if type(version) is not int or version != 1:
+        raise ValueError(f"{path.name}: expected schema version 1")
+    return data
 
-    model_bytes = model.read_bytes()
-    digest = hashlib.sha256(model_bytes).hexdigest()
-    if manifest.get("model") != {"file": "model.onnx", "sha256": digest}:
-        raise ValueError(f"manifest.json: model file or SHA-256 does not match {model.name}")
-    if report.get("artifact") != {"file": "model.onnx", "sha256": digest, "bytes": len(model_bytes)}:
-        raise ValueError(f"report.json: artifact file, SHA-256 or size does not match {model.name}")
-    if manifest.get("input") != {
-        "name": "images", "shape": INPUT_SHAPE, "mean": list(MEAN), "std": list(STD),
-        "resize": "bilinear-half-pixel-stretch", "color": "RGB", "alpha": "composite-white-float",
-    }:
-        raise ValueError("manifest.json: unexpected image input shape or preprocessing")
-    output_shape = [1, len(labels)]
-    if manifest.get("output") != {"name": "logits", "shape": output_shape,
-                                  "labels": "labels.json", "postprocess": "softmax"}:
-        raise ValueError("manifest.json: expected logits for the classes in labels.json")
 
-    fixture = report.get("parityFixture")
-    if (not isinstance(fixture, dict) or fixture.get("source") != "generated-public-rgba-pattern-v1"
-            or fixture.get("shape") != INPUT_SHAPE):
-        raise ValueError("report.json: unexpected parityFixture source or shape")
-    values = fixture_vector(fixture, "input", math.prod(INPUT_SHAPE))
-    if hashlib.sha256(values.astype("<f4", copy=False).tobytes()).hexdigest() != INPUT_SHA256:
-        raise ValueError("report.json: input does not match the generated reference tensor")
-    expected = fixture_vector(fixture, "expectedLogits", len(labels))
+def has_shape(spec, shape: list) -> bool:
+    # JSON true compares equal to 1 in Python, but is not a tensor dimension.
+    return (isinstance(spec, dict) and spec.get("shape") == shape
+            and all(type(dim) is int for dim in spec["shape"]))
 
+
+def check_manifest(manifest: dict, report: dict, classes: int) -> None:
+    if manifest.get("task") != "image-classification":
+        raise ValueError("manifest.json: expected an image classifier")
+    # These records describe the public checkpoint, not the exported model.
+    if not isinstance(manifest.get("source"), dict) or manifest["source"] != report.get("model"):
+        raise ValueError("manifest.json source differs from report.json model")
+    image = manifest.get("input")
+    if (not has_shape(image, INPUT_SHAPE) or image.get("name") != "images"
+            or image.get("mean") != list(MEAN) or image.get("std") != list(STD)
+            or image.get("resize") != "bilinear-half-pixel-stretch"
+            or image.get("color") != "RGB" or image.get("alpha") != "composite-white-float"):
+        raise ValueError("manifest.json: unexpected image input or preprocessing")
+    output = manifest.get("output")
+    if (not has_shape(output, [1, classes]) or output.get("name") != "logits"
+            or output.get("labels") != "labels.json" or output.get("postprocess") != "softmax"):
+        raise ValueError("manifest.json: expected one output logit per class in labels.json")
+
+
+def run_reference(model: Path, model_bytes: bytes, labels: list, values: np.ndarray) -> np.ndarray:
     try:
         session = cpu_session(model_bytes)
     except Exception as error:
@@ -166,10 +157,11 @@ def verify(model: Path, report_path: Path) -> dict:
     metadata = session.get_modelmeta().custom_metadata_map
     try:
         embedded = json.loads(metadata.get("ovb.labels", ""))
-    except ValueError as error:
+    except (ValueError, RecursionError) as error:
         raise ValueError(f"{model.name}: missing or invalid ovb.labels") from error
     if embedded != labels:
         raise ValueError(f"{model.name}: ovb.labels and labels.json differ in names or order")
+    output_shape = [1, len(labels)]
     for ports, name, shape in [(session.get_inputs(), "images", INPUT_SHAPE),
                                (session.get_outputs(), "logits", output_shape)]:
         if (len(ports) != 1 or ports[0].name != name or ports[0].shape != shape
@@ -181,15 +173,51 @@ def verify(model: Path, report_path: Path) -> dict:
         raise ValueError(f"{model.name}: ONNX Runtime could not run the reference input") from error
     if actual.dtype != np.float32 or list(actual.shape) != output_shape or not np.isfinite(actual).all():
         raise ValueError(f"{model.name}: expected finite FP32 logits of shape {output_shape}")
+    return actual[0]
+
+
+def verify(model: Path, report_path: Path) -> dict:
+    # Only open known siblings of the report, never paths supplied by JSON.
+    report = read_record(report_path)
+    manifest = read_record(report_path.with_name("manifest.json"))
+    try:
+        labels = read_labels(report_path.with_name("labels.json"))
+    except (ValueError, RecursionError) as error:
+        raise ValueError(f"labels.json: invalid JSON class list ({error})") from error
+    if not 2 <= len(labels) <= 8 or labels != report.get("labels"):
+        raise ValueError(f"labels.json and {report_path.name} must have the same 2 to 8 labels in order")
+    check_manifest(manifest, report, len(labels))
+
+    model_bytes = model.read_bytes()
+    digest = hashlib.sha256(model_bytes).hexdigest()
+    for name, entry in [("manifest.json", manifest.get("model")), (report_path.name, report.get("artifact"))]:
+        if not isinstance(entry, dict) or entry.get("file") != "model.onnx":
+            raise ValueError(f"{name}: expected a model.onnx file entry")
+        if entry.get("sha256") != digest:
+            raise ValueError(f"{name}: SHA-256 does not match {model.name}")
+    size = report["artifact"].get("bytes")
+    if type(size) is not int or size != len(model_bytes):
+        raise ValueError(f"{report_path.name}: size does not match {model.name}")
+
+    fixture = report.get("parityFixture")
+    if not has_shape(fixture, INPUT_SHAPE) or fixture.get("source") != "generated-public-rgba-pattern-v1":
+        raise ValueError(f"{report_path.name}: unexpected parityFixture source or shape")
+    values = fixture_vector(report_path, fixture, "input", math.prod(INPUT_SHAPE))
+    if hashlib.sha256(values.astype("<f4", copy=False).tobytes()).hexdigest() != INPUT_SHA256:
+        raise ValueError(f"{report_path.name}: input does not match the generated reference tensor")
+    expected = fixture_vector(report_path, fixture, "expectedLogits", len(labels))
+    actual = run_reference(model, model_bytes, labels, values)
 
     # Match scripts/predict.py. The report cannot set its own acceptance threshold.
     reference = expected.astype(np.float64)
-    error = np.abs(actual[0].astype(np.float64) - reference)
+    error = np.abs(actual.astype(np.float64) - reference)
     allowance = ATOL + RTOL * np.abs(reference)
     mismatched = int(np.count_nonzero(error > allowance))
     result = {
         "passed": mismatched == 0,
         "modelSha256": digest,
+        "onnxruntimeVersion": ort.__version__,
+        "tolerances": {"atol": ATOL, "rtol": RTOL},
         "comparison": {
             "values": len(labels),
             "maxAbsoluteError": float(error.max()),
@@ -198,12 +226,12 @@ def verify(model: Path, report_path: Path) -> dict:
         },
     }
     if mismatched:
-        result["error"] = f"{model.name}: logits differ from report.json expectedLogits beyond tolerance"
+        result["error"] = f"{model.name}: logits differ from {report_path.name} expectedLogits beyond tolerance"
     return result
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--model", type=Path, required=True)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--image", type=Path)
@@ -224,7 +252,7 @@ def main() -> int:
         print(json.dumps(result, ensure_ascii=False))
         return 1
     print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
-    return 0 if result.get("passed", True) else 1
+    return 1 if args.verify_report and not result["passed"] else 0
 
 
 if __name__ == "__main__":
