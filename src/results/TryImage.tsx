@@ -1,0 +1,116 @@
+import { useEffect, useRef, useState } from 'react';
+import type { InferenceReply, InferenceRequest } from './inference.worker';
+import { classify, formatScore } from './scores';
+import './try-image.css';
+
+type Trial =
+  | { status: 'pending'; name: string }
+  | { status: 'ready'; file: File; scores: number[]; predicted: number }
+  | { status: 'error'; message: string };
+
+function Preview({ file }: { file: File }) {
+  const image = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const url = URL.createObjectURL(file);
+    image.current!.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  return <figure><img ref={image} alt="選んだ画像" /><figcaption>{file.name}</figcaption></figure>;
+}
+
+export function TryImage({ model, labels }: { model: ArrayBuffer; labels: string[] }) {
+  const [trial, setTrial] = useState<Trial | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const current = useRef<Worker | null>(null);
+  const requestId = useRef(0);
+
+  useEffect(() => () => {
+    const worker = current.current;
+    current.current = null;
+    worker?.postMessage({ type: 'dispose' } satisfies InferenceRequest);
+  }, [model]);
+
+  function predict(file: File) {
+    const id = ++requestId.current;
+    setTrial({ status: 'pending', name: file.name });
+    function fail() {
+      if (id !== requestId.current) return;
+      current.current?.terminate();
+      current.current = null;
+      setTrial({ status: 'error', message: '判定を開始できませんでした。もう一度お試しください。' });
+    }
+    try {
+      if (!current.current) {
+        const worker = new Worker(new URL('./inference.worker.ts', import.meta.url), { type: 'module' });
+        current.current = worker;
+        // Structured clone once per model. Never transfer the training result's buffer.
+        worker.postMessage({ type: 'load', model } satisfies InferenceRequest);
+      }
+      const worker = current.current;
+      worker.onerror = event => {
+        event.preventDefault();
+        if (current.current === worker) fail();
+      };
+      worker.onmessageerror = () => { if (current.current === worker) fail(); };
+      worker.onmessage = ({ data }: MessageEvent<InferenceReply>) => {
+        if (current.current !== worker || id !== requestId.current || data.id !== id) return;
+        worker.onmessage = null;
+        if ('error' in data) {
+          setTrial({ status: 'error', message: data.error });
+          return;
+        }
+        try {
+          setTrial({ status: 'ready', file, ...classify(data.logits, labels.length) });
+        } catch {
+          setTrial({ status: 'error', message: 'モデルの出力とクラスを確認できませんでした。' });
+        }
+      };
+      worker.postMessage({ type: 'predict', id, file } satisfies InferenceRequest);
+    } catch {
+      fail();
+    }
+  }
+
+  return (
+    <section className="try-image" aria-labelledby="try-heading">
+      <div className="try-heading">
+        <div>
+          <h3 id="try-heading">新しい画像で試す</h3>
+          <p>PNG・JPEG・WebP · 20 MiB / 16 MPまで</p>
+        </div>
+        <button type="button" className="button button-secondary" onClick={() => input.current?.click()}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="8" cy="8" r="1.5" /><path d="m4 17 5-5 4 4 3-3 5 5" />
+          </svg>
+          {trial ? '別の画像を選ぶ' : '画像を1枚選ぶ'}
+        </button>
+        <input hidden ref={input} type="file" accept="image/png,image/jpeg,image/webp" aria-label="判定する画像を選択"
+          onChange={event => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = '';
+            if (file) predict(file);
+          }} />
+      </div>
+      <p>この端末で判定します。画像は学習・評価に使わず、保存もしません。</p>
+      <div role="status">
+        {trial?.status === 'pending' && <p className="try-pending">{trial.name} を判定中…</p>}
+        {trial?.status === 'ready' && <div className="try-output">
+          <Preview file={trial.file} />
+          <div>
+            <p className="try-prediction">予測クラス <strong>{labels[trial.predicted]}</strong></p>
+            <ul aria-label="クラス別スコア">
+              {trial.scores.map((score, index) => (
+                <li key={index} className={index === trial.predicted ? 'try-highest' : ''}>
+                  <span>{labels[index]}</span><strong>{formatScore(score)}</strong>
+                  <meter min="0" max="1" value={score} aria-label={`${labels[index]}のスコア`} />
+                </li>
+              ))}
+            </ul>
+            <p>スコアはこの1枚に対するモデルの出力です。</p>
+          </div>
+        </div>}
+      </div>
+      {trial?.status === 'error' && <p role="alert" className="inline-error">{trial.message}</p>}
+    </section>
+  );
+}

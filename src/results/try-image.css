@@ -1,0 +1,43 @@
+.try-image {
+  container-type: inline-size;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid #cfe3e2;
+  border-radius: 10px;
+  background: #f5faf9;
+  color: #506878;
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.try-heading { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+.try-heading h3 { color: var(--navy); font-size: 15px; margin-bottom: 2px; }
+.try-heading p, .try-output p:last-child, .try-output figcaption { font-size: 11px; }
+.try-heading .button { flex-shrink: 0; color: #086d70; border-color: #9dc6c3; }
+.try-pending { margin-top: 12px; color: var(--teal); }
+.try-output {
+  display: grid;
+  grid-template-columns: minmax(0, 31%) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #d6e5e3;
+}
+.try-output figure { margin: 0; text-align: center; }
+.try-output img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; background: white; border: 1px solid var(--line); border-radius: 8px; }
+.try-output figcaption { margin-top: 5px; }
+.try-prediction strong { font-size: 18px; display: inline-block; color: var(--navy); margin-left: 6px; max-width: 100%; }
+.try-output ul { list-style: none; margin: 10px 0; padding: 0; }
+.try-output li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; font-variant-numeric: tabular-nums; }
+.try-output li + li { margin-top: 8px; }
+.try-output .try-highest { color: #076968; font-weight: 700; --bar: var(--teal); }
+.try-output meter { appearance: none; grid-column: 1 / -1; width: 100%; height: 7px; border: none; background: #dfeae9; border-radius: 6px; }
+.try-output meter::-webkit-meter-bar { background: #dfeae9; border: none; }
+.try-output meter::-webkit-meter-optimum-value { background: var(--bar, #728b97); border-radius: 6px; }
+.try-output meter::-moz-meter-bar { background: var(--bar, #728b97); border-radius: 6px; }
+
+@container (max-width: 380px) {
+  .try-heading { align-items: stretch; flex-direction: column; }
+  .try-output { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .try-output img { max-width: 144px; margin-inline: auto; }
+}
