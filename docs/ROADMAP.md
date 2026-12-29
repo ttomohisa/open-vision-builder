@@ -1,6 +1,6 @@
 # 開発の順序
 
-更新日: 2026-10-25 JST。
+更新日 2026-12-29 UTC。現在の機能と関連 PR は [STATUS](STATUS.md) にまとめています。
 
 UI を広く作る前に、実際のブラウザ学習と ONNX 出力が成立することを確認します。各段階はレビュー可能な PR に分けます。検証の途中結果だけを提出する場合は、残っている条件を明記します。
 
@@ -27,7 +27,9 @@ PR #5 のマージ後、[PR #6 の公開実画像比較](verification/2026-10-25
 
 続く [PR #7 の分類実画像比較](verification/2026-10-25-classification-real-images.md)は、一回の科学的比較を完了しました。花5クラスの固定 backbone と head 学習では browser / native とも train 30/30、evaluation 15/20、macro F1 0.7504761905で、完全 ONNX の fresh browser / Python 比較は各50/50画像が条件内です。**元 controller は比較保存後の任意メタデータ GET `/open-vision-builder/build-info.json` の扱いで ERROR 終了しており、科学的比較の PASS と区別して保持します。** harness と推論しない事前確認を修正済みで、モデルの学習・推論は再実行していません。初回 CI の artifact hash 不一致と後続の確認範囲は [STATUS](STATUS.md)、最新 CI 判定は PR に記録します。
 
-PR #9で分類の手動ZIPバックアップ・復元、PR #10でIndexedDBの作業自動保存と競合/破損検査を順に追加しています。続く実装対象は、**対象環境での容量・ピークメモリ・中断復旧の測定、必要性に応じたOPFS移行、学習途中のチェックポイント/再開**です。限定した品質結果を根拠に、P1 の資源・継続性確認と P2 の分類プロジェクト保存を小さい単位で進めます。P1 全体の完了、G4 全体、一般の JPEG decode、WebGPU、検出、製品リリースを認定したものではありません。検出の追加診断をこの次作業へ自動的に含めません。
+分類はプロジェクト ZIP と IndexedDB による作業の復元に加え、1 枚判定、混同行列、評価画像のラベル訂正まで実装しました。[Cloud Chromium での資源計測](verification/2026-12-29-classification-browser-ef23147.md)は完了し、[固定特徴の再利用](decisions/0006-classification-feature-reuse.md)は保留しました。対象 PC での容量・ピークメモリ・操作応答と中断後の復旧は引き続き確認が必要です。OPFS と学習途中のチェックポイントからの再開は未実装です。
+
+検出は [画像 6012 の出力順の診断](verification/2026-12-29-dfine-export-6012.md)で原因を特定できず、[AdamW の限定比較](verification/2026-12-29-dfine-head-adamw.md)も事前の学習改善条件に届きませんでした。検出の追加実験は [ADR 0005](decisions/0005-bound-numerical-investigation.md) に従い、分類の次作業に自動で含めません。
 
 最初は MobileNetV4 Conv Small と D-FINE Nano を使って経路を検証し、品質を重視した Medium / Small の候補へ進めます。候補の変更はモデル名だけで判断せず、[MODELS](MODELS.md) の条件と [VERIFICATION](VERIFICATION.md) の結果に基づけます。
 

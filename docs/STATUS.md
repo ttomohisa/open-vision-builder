@@ -1,24 +1,40 @@
 # 現在の状態
 
-更新日: 2026-10-25 JST。
+更新日 2026-12-29 UTC。製品要件と検証方針は [#1](https://github.com/ttomohisa/open-vision-builder/pull/1)・[#2](https://github.com/ttomohisa/open-vision-builder/pull/2)、各段階の完了条件は [ROADMAP](ROADMAP.md) と [VERIFICATION](VERIFICATION.md) を参照してください。
 
-## 段階
+## 使える機能と関連 PR
 
-**P1a の分類はマージ済み。P1b は検出の最終ヘッド学習・完全 ONNX の基礎検証まで進行。検出の中間特徴量一致は FAIL、P1 全体と初期版は未完了です。**
+**[公開版](https://ttomohisa.github.io/open-vision-builder/)で試せるのは画像分類です。** 画像の取り込みから学習・評価、完全な ONNX の書き出しまでブラウザ内で完結します。物体検出は開発用の検証段階です。P1 全体と製品の初期版は未完了です。
 
-合意・検証方針は [PR #1](https://github.com/ttomohisa/open-vision-builder/pull/1) と [PR #2](https://github.com/ttomohisa/open-vision-builder/pull/2) で記録しました。[分類の PR #3](https://github.com/ttomohisa/open-vision-builder/pull/3)、[検出基礎検証の PR #4](https://github.com/ttomohisa/open-vision-builder/pull/4)、[再現・局所診断の PR #5](https://github.com/ttomohisa/open-vision-builder/pull/5)、[検出の実画像比較の PR #6](https://github.com/ttomohisa/open-vision-builder/pull/6) はマージ済みです。PR #6 のマージは 2026-10-25 01:12 UTC（10:12 JST）。現在の比較元は `c088e211400e2db91e488858382fca39971cf41d`、作業ブランチは `test/classification-real-images` です。
+[main の履歴](https://github.com/ttomohisa/open-vision-builder/commits/main/) · [未マージの PR](https://github.com/ttomohisa/open-vision-builder/pulls) · [配信履歴](https://github.com/ttomohisa/open-vision-builder/actions/workflows/pages.yml) · [配信中のコミット](https://ttomohisa.github.io/open-vision-builder/build-info.json) · [次の作業](#次の作業)
+
+| 領域 | 現在の状態 | 関連 PR |
+| --- | --- | --- |
+| 分類と持ち出し | 2〜8 クラス、合計 64 枚まで。WASM / CPU で分類ヘッドを学習し、モデルと Python 実行例を ZIP で出力 | [#3](https://github.com/ttomohisa/open-vision-builder/pull/3) |
+| 保存と復旧 | 同じブラウザ・配信元で作業を自動保存。他の端末へはプロジェクト ZIP で移動。学習済みモデルは別にダウンロード。学習途中からの再開は未対応 | [#9](https://github.com/ttomohisa/open-vision-builder/pull/9)・[#10](https://github.com/ttomohisa/open-vision-builder/pull/10)・[#14](https://github.com/ttomohisa/open-vision-builder/pull/14) |
+| 評価と訂正 | 1 枚判定、混同行列からの絞り込み、評価画像の正解ラベル訂正。訂正後は再学習が必要 | [#11](https://github.com/ttomohisa/open-vision-builder/pull/11)・[#17](https://github.com/ttomohisa/open-vision-builder/pull/17)・[#20](https://github.com/ttomohisa/open-vision-builder/pull/20) |
+| 分類の品質と再現性 | 花写真 5 クラスの限定比較は終了。実測時と異なる基盤 ONNX が生成される場合があり、精度への影響は未確認 | [#7](https://github.com/ttomohisa/open-vision-builder/pull/7)・[#12](https://github.com/ttomohisa/open-vision-builder/pull/12)・[#19](https://github.com/ttomohisa/open-vision-builder/pull/19) |
+| 資源と速度 | Cloud Chromium で 12・32・64 枚を測定。固定特徴の再利用は 2 方式とも採用を見送り、毎回全件を計算 | [#13](https://github.com/ttomohisa/open-vision-builder/pull/13)・[#15](https://github.com/ttomohisa/open-vision-builder/pull/15)・[#18](https://github.com/ttomohisa/open-vision-builder/pull/18) |
+| 物体検出 | 最終ヘッドの更新と ONNX 生成を部分検証。中間特徴の一致、実画像での学習改善と Python 出力の一致が未達。検出画面は非公開 | [#4](https://github.com/ttomohisa/open-vision-builder/pull/4)・[#5](https://github.com/ttomohisa/open-vision-builder/pull/5)・[#6](https://github.com/ttomohisa/open-vision-builder/pull/6)・[#16](https://github.com/ttomohisa/open-vision-builder/pull/16)・[#21](https://github.com/ttomohisa/open-vision-builder/pull/21) |
+| 静的配信 | GitHub Pages で分類を配信。Python のキャッシュを除外。Cloudflare への実配信は未実施 | [#22](https://github.com/ttomohisa/open-vision-builder/pull/22) |
+
+検出の中間特徴量の不一致（G1）は既知の未達です。[CI](DEPLOYMENT.md#ci-と配布物) は失敗内容を検査して他のテストを続けるため、CI に成功しても検出の合格を意味しません。
+
+保存の旧案 [#8](https://github.com/ttomohisa/open-vision-builder/pull/8) は参照用です。現在の保存処理は [IndexedDB](../src/local-draft.ts) と [プロジェクト ZIP v1](../src/project-backup.ts) です。OPFS は使っていません。
+
+並行作業の着手時は、最新の `origin/main`、関係する PR の HEAD・変更ファイル・レビュー・CI を照合します。公開確認には [配信手順](DEPLOYMENT.md) に沿って `build-info.json` の `commit` を使います。以下の調査記録にある SHA とブランチ名は当時の比較用です。
 
 ## PR #4 後の作業と復元範囲
 
 追加6入力で元実装と各 runtime 自身の特徴を使う学習を比較した際、候補契約は全件不合格でした。矩形入力では最終出力も不一致、ブラウザでは近い score の query 順序の入替を観測しました。学習の損失・勾配・更新値に部分一致の記録がありますが、検出器の合格にはしていません。
 
-**追加の未 push コード・生レポート・ローカルコミットは、作業環境の自動整理で失われました。GitHub 上の PR #4 までの履歴は維持されています。** 現在の追加成果物は、会話の実行記録から復元した[調査メモ](verification/2026-10-24-dfine-prefix-investigation.md)と[再開方針](decisions/0004-dfine-investigation-checkpoint.md)です。追加の検証コードや、当時記録したテスト成功を、このブランチで実行・保存済みのものとして数えません。
+**追加の未 push コード・生レポート・ローカルコミットは、作業環境の自動整理で失われました。GitHub 上の PR #4 までの履歴は維持されています。** 当時の追加成果物は、会話の実行記録から復元した[調査メモ](verification/2026-10-24-dfine-prefix-investigation.md)と[再開方針](decisions/0004-dfine-investigation-checkpoint.md)です。追加の検証コードや、当時記録したテスト成功を、このブランチで実行・保存済みのものとして数えません。
 
 PR #5 の初回コミットは文書のみでした。その後、[矩形1画像の最小再現](verification/2026-10-25-rectangle-reproduction.md)を再構築し、診断コードと小さい測定 JSON を保存しました。その測定では最終出力は許容差内、中間3出力は不一致でした。過去メモの最終出力不一致を完全に再現したものではありません。PR #6 で追加した実画像比較は後述します。
 
 続く [decoder の切り分け](verification/2026-10-25-decoder-localization.md)では、最初の corner MLP が小さな入力差を増幅することを確認しました。同一 ONNX 入力を元 module に渡すと3 MLP は完全一致、3 decoder layer も許容差内でした。各 runtime 自身の入力では中間特徴の不一致が残り、G1 は FAIL のままです。
 
-ユーザーの指示に基づく[方針点検](decisions/0005-bound-numerical-investigation.md)で、数値調査の自動延長を止めました。PR #5 は現在の再現・局所診断で区切り、予定していた decoder 全体 replay は保留します。次は学習・出力への影響を優先し、分類の実データ品質確認も独立して進める方針です。今回の点検で新しい学習・精度実験を実行したものではありません。
+ユーザーの指示に基づく[方針点検](decisions/0005-bound-numerical-investigation.md)で、数値調査の自動延長を止めました。PR #5 は再現・局所診断で区切り、予定していた decoder 全体 replay は保留しました。続く PR #6 で検出の学習・出力への影響を、PR #7 で分類の実データ品質を調べました。
 
 ## 分類画像を追加できないときの作業保護（2026-12-29）
 
@@ -86,7 +102,7 @@ Chromium で IndexedDB の確定値と再読込を確認した。#9 と #10 の�
 
 [初回 CI 40151378784](https://github.com/ttomohisa/open-vision-builder/actions/runs/40151378784) は、再生成 ONNX が過去記録と同じ `28857aef081dbba9e038c04cd8f2dabce28f654c66ffa47af1444179194f21d7`（15,069,036 bytes）となり、実測当時に配信されていた `eb823aa24c3d3308ae8e3d65074634aa96800831bb238114207315a79d540e8a` に固定した分類 `--check` で失敗しました。データ60枚の再現と既存の生成 fixture でのモデル一致は成功しましたが、bytes が異なる原因は未確定です。plan/hash/許容差を変えず、通常実行と `--check` の strict 条件を保持します。CI は別の非測定モード `--check-app` を使い、artifact 自身の manifest/hash・同じ checkpoint/revision・dist 整合と App/helper 起動だけを確認します。実測 artifact と異なる場合は `measurementModelMatches=false` を出し、科学的比較の再現とは扱いません。最新コミットの CI 判定とマージ状況は [PR #7](https://github.com/ttomohisa/open-vision-builder/pull/7) を参照してください。
 
-canonical PNG・花5クラス・Small の固定 backbone とヘッド学習・当該 Linux/Chromium WASM に限る部分結果です。一般の JPEG decode、WebGPU、検出、G4 全体・P1 全体・製品リリースを認定しません。次は分類のローカル保存・復元、資源量、中断・再開へ進みます。
+canonical PNG・花5クラス・Small の固定 backbone とヘッド学習・当該 Linux/Chromium WASM に限る部分結果です。一般の JPEG decode、WebGPU、検出、G4 全体・P1 全体・製品リリースを認定しません。その後の保存・復元と資源量の確認は PR #9・#10・#13 を参照してください。
 
 ### D-FINE Nano の最終ヘッドでの AdamW 比較（2026-12-29 UTC）
 
@@ -106,7 +122,7 @@ canonical PNG・花5クラス・Small の固定 backbone とヘッド学習・�
 
 | 項目 | 確認できた範囲 / 残課題 |
 | --- | --- |
-| 分類 UI | クラス定義、画像取込、明示的な学習/評価分割、実行、中断、評価、ZIP。#10 で作業内容の自動保存・復元を追加。矩形注釈は未実装 |
+| 分類 UI | クラス定義、画像取込、明示的な学習/評価分割、実行、中断、1枚判定、混同行列、評価ラベルの訂正、自動保存と ZIP 復元。矩形注釈は未実装 |
 | 分類モデル | MobileNetV4 Conv Small の正確な safetensors revision・ハッシュを固定。完全な公開モデルを準備・元 PyTorch と照合 |
 | ブラウザ学習 | jax-js で新しい分類ヘッドを実更新。花写真30枚・40 updatesで train 30/30、独立 PyTorch と同条件比較。特徴抽出部分は固定、WASM |
 | 完全 ONNX | 固定重みと更新したヘッドを内包する単一 FP32 ONNX。花写真50枚で fresh browser と Python が条件内。元 controller の通信検査 ERROR は別に保持 |
@@ -167,8 +183,8 @@ Cloud Linux / Headless Chromium 156 / WASM で 640×480 の生成 PNG を使っ�
 
 ## 次の作業
 
-1. **PR #7 に科学的比較の結果と元 controller の ERROR を保存する。** 通信検査の扱いはモデル推論を行わない事前確認で修正済み。別の CI 起動確認と結果レビューを確認する。今回の学習・モデル推論は一回で終了する。
-2. 分類の対象 PC / WASM で時間・ピークメモリ・操作応答・中断と再開を確認する。WebGPU、Medium、検出は今回の成功から対応済みにしない。[ROADMAP](ROADMAP.md) の P1 の資源・継続性と P2 の保存・復元を段階的に進め、リリース判定は [VERIFICATION](VERIFICATION.md) の全ゲートに従う。
+1. 分類の対象 PC で、画像を取り込んでから学習・評価・ONNX 出力までの時間、メモリ、操作応答と保存後の復旧を確認する。[Cloud Chromium の計測](verification/2026-12-29-classification-browser-ef23147.md)と対象 PC の結果は分ける。実行前に条件と予算を決め、[固定特徴の再利用](decisions/0006-classification-feature-reuse.md)の試験は自動で繰り返さない。
+2. 分類の再現性を確認するときは、[基盤 ONNX の照合手順](verification/2026-12-29-classifier-model-provenance.md)で実測版・ビルド・配信版を識別する。PR #7 の比較結果と元 controller の ERROR は記録済み。実験は終了しており、通常の動作確認で再実行しない。
 
 検出は別の保留課題です。SGD から AdamW への変更だけでは学習改善条件に届きませんでした。再開時には学習対象と想定ラベル・データの適合性を先に見直します。#6 の 6012/12667 の Python export 不一致は未解決です。元 G1 FAIL、検出 UI 非公開を維持し、新たな測定には [ADR 0005](decisions/0005-bound-numerical-investigation.md) の問い・修正仮説・結果別判断・予算を必要とします。分類の次作業として detector replay や許容差調整を自動追加しません。
 
