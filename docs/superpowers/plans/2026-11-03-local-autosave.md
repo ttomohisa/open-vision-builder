@@ -32,4 +32,18 @@ OPFS copy-on-write staging and garbage collection, multi-project catalog, cross-
 
 ## Test record
 
-Pending latest-head CI verification. Do not mark as complete or mergeable solely because code is committed.
+### 2026-12-29 follow-up for [PR #10](https://github.com/ttomohisa/open-vision-builder/pull/10)
+
+All three supplied Playwright cases failed on `47f7b8f`. The last edit A was lost while B was committing, a storage permission response erased conflict instructions, and starting the demo replaced a saved custom image without confirmation. The same three cases passed after `84a7b19`.
+
+The regressions in `994324f` check the committed revision after a real delayed IndexedDB transaction, a quick undo before the delay expires, a second edit while a stale write is pending, and permission denial, failure and success. They also check sample replacement with and without consent, including edits to labels alone. The classification smoke test cancels sample replacement after training and downloads the resulting model for verification.
+
+For a focused check, install dependencies and build as in the README, then run the following with Playwright Chromium installed. These tests need no model weights.
+
+```bash
+npm run test:browser -- tests/draft-review.browser.spec.ts tests/local-draft.browser.spec.ts tests/project-backup.browser.spec.ts
+```
+
+On Linux with Chromium 156, all six new cases passed three consecutive times. In a separate compatibility check, main `1d90927` exported a project with the 12 demo images plus a generated PNG, an edited label, 33 epochs and a learning rate of 0.015. PR #10 restored it, saved it to IndexedDB, reloaded and exported it again. Restoring that ZIP on main and exporting again preserved the manifest and all 13 image byte sequences. All HTTP requests stayed on the respective local origins and used GET.
+
+The public MobileNetV4 Small classification smoke test and the independent Python CPU comparison of the exported ONNX passed. See [the PR checks](https://github.com/ttomohisa/open-vision-builder/pull/10/checks) for CI on the current head. The existing D-FINE G1 failure and the original real-image classification controller error remain recorded.
