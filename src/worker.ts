@@ -129,7 +129,7 @@ async function run(request: RunRequest): Promise<void> {
   const model = await prepared;
   check(id);
   const trainFeatures: number[] = [], trainLabels: number[] = [];
-  const tests: { input: Float32Array; features: Float32Array; id: string; actual: number }[] = [];
+  const tests: { input: Float32Array; features: Float32Array; id: string; actual: number; inputSha256: string }[] = [];
   const seenImages = new Set<string>();
   for (let i = 0; i < request.samples.length; i++) {
     check(id);
@@ -142,7 +142,7 @@ async function run(request: RunRequest): Promise<void> {
     const outputs = await infer(model.session, model.manifest.input.name, input);
     const features = outputs[model.manifest.features.name];
     if (sample.split === 'train') { trainFeatures.push(...features); trainLabels.push(sample.label); }
-    else tests.push({ input, features, id: sample.id, actual: sample.label });
+    else tests.push({ input, features, id: sample.id, actual: sample.label, inputSha256: imageHash });
   }
   check(id);
   const trained = await trainHead(new Float32Array(trainFeatures), new Int32Array(trainLabels), {
@@ -169,7 +169,7 @@ async function run(request: RunRequest): Promise<void> {
       const output = await infer(fresh, model.manifest.input.name, sample.input);
       exportError = Math.max(exportError, compare(output.logits, expected, '評価画像の書き出し結果'));
       const scores = probabilities(output.logits);
-      predictions.push({ id: sample.id, actual: sample.actual, predicted: scores.indexOf(Math.max(...scores)), scores });
+      predictions.push({ id: sample.id, actual: sample.actual, predicted: scores.indexOf(Math.max(...scores)), scores, inputSha256: sample.inputSha256 });
     }
   } finally { await fresh.release(); }
   check(id);
@@ -201,7 +201,8 @@ async function run(request: RunRequest): Promise<void> {
   check(id);
   const archiveBuffer = new Uint8Array(archive).buffer;
   const modelBuffer = new Uint8Array(bytes).buffer;
-  post({ type: 'result', id, summary, archive: archiveBuffer, model: modelBuffer, report: reportText }, [archiveBuffer, modelBuffer]);
+  post({ type: 'result', id, summary, backboneSha256: model.manifest.artifact.sha256,
+    archive: archiveBuffer, model: modelBuffer, report: reportText }, [archiveBuffer, modelBuffer]);
 }
 
 worker.onmessage = (event: MessageEvent<WorkerRequest>) => {

@@ -44,3 +44,27 @@
   .evaluation li dl { grid-template-columns: 1fr; gap: 3px; }
   .evaluation li dl div { display: grid; grid-template-columns: 61px 1fr; gap: 6px; }
 }
+
+.comparison-note, .run-comparison {
+  margin-bottom: 14px;
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: #425f6d;
+  background: #eff7f6;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.comparison-note { background: #f1f5f8; }
+.run-comparison h4 { margin: 0; font-size: 13px; color: var(--navy); }
+.run-comparison dl { grid-template-columns: repeat(4, 1fr); margin: 8px 0; }
+.run-comparison dd { font-size: 15px; }
+.previous-prediction { margin-top: 6px; color: #076968; }
+.previous-prediction strong { white-space: pre-wrap; }
+.evaluation-heading button:disabled { color: #607582; background: transparent; cursor: default; }
+
+@container (max-width: 490px) {
+  .evaluation-heading:has(button:nth-child(3)) { align-items: stretch; flex-direction: column; }
+  .evaluation-heading [role="group"] { flex-wrap: wrap; }
+  .evaluation-heading button { padding-inline: 6px; }
+  .run-comparison dl { grid-template-columns: 1fr 1fr; }
+}
