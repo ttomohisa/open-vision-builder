@@ -13,6 +13,7 @@ A browser-based vision model builder for image classification and object detecti
 - 2〜8クラスの画像を取り込み、学習用と評価用に分ける。
 - 事前学習済み **MobileNetV4 Conv Small** の特徴抽出部分を固定し、新しい分類ヘッドをブラウザで学習する。
 - 学習に使わない画像で結果を確認し、完全な FP32 ONNX をブラウザで生成する。
+- 学習直後に手元の画像を1枚ずつ試す。評価画像はクラス別の正解数を確認し、誤分類だけを表示できる。
 - モデル、ラベル、入出力仕様、検証レポート、Python 推論例、モデルのライセンスを ZIP で持ち出す。
 - 分類の元画像・ラベル・学習/評価の分割・学習設定を、別の **プロジェクトZIP** に手動バックアップし、復元する（PR #9）。復元前にファイルのSHA-256と画像を検証する。
 
@@ -60,7 +61,13 @@ npm run build
 npm run preview
 ```
 
-表示されたローカル URL の `/open-vision-builder/` を開き、**「サンプルで試す」→「学習してONNXを作成」→「モデル一式をダウンロード」**と操作します。自分の画像では各クラスに学習用・評価用を1枚以上、合計64枚までを指定します。画像は PNG / JPEG / WebP、1枚20 MiB・1600万画素以下です。
+表示されたローカル URL の `/open-vision-builder/` を開きます。画像は PNG / JPEG / WebP、1枚20 MiB・1600万画素以下です。
+
+1. 「サンプルで試す」→「学習してONNXを作成」を押します。手元のデータで学習する場合は、各クラスに学習用・評価用を1枚以上、合計64枚まで指定します。
+2. 学習後の「新しい画像で試す」で「画像を1枚選ぶ」を押します。プレビュー、予測クラス、クラスごとのスコアが表示されます。「別の画像を選ぶ」で何度でも試せます。処理中は「判定を中止」、表示後は「判定をクリア」で、学習結果を残したまま1枚の判定を取り消せます。
+3. 「モデル一式をダウンロード」で同じ完全な ONNX を含む ZIP を保存します。試した画像は学習・評価や保存の対象に含まれず、正解率や ZIP の内容も変わりません。
+
+「評価画像を確認」では、正解クラスごとの正解数 / 評価枚数を表示します。「誤分類のみ」と「すべて」を切り替え、画像・正解・予測・予測スコアを確認できます。画像を押すと拡大・縮小できます。スコアは各画像に対する softmax の出力で、正解率や実用時の品質を保証する値ではありません。再学習やデータの編集で以前の結果は消えます。
 
 公開モデルのソース revision と SHA-256 は固定しています。取得・一致検証が失敗した場合、準備処理は停止します。生成した重みやバイナリは git に含めません。
 
@@ -77,11 +84,11 @@ python predict.py --model model.onnx --image image.png --labels labels.json
 npm test
 .venv/bin/python -m unittest discover -s tests -p '*_test.py'
 npx playwright install --with-deps chromium
-npm run test:browser -- tests/browser.spec.ts tests/decode.browser.spec.ts
+npm run test:browser -- tests/browser.spec.ts tests/decode.browser.spec.ts tests/project-backup.browser.spec.ts tests/try-image.browser.spec.ts
 .venv/bin/python scripts/predict.py --model artifacts/browser/model.onnx --verify-report artifacts/browser/report.json
 ```
 
-上記は分類のブラウザテストです。`npm run build` と公開モデル準備後に、実際の事前学習済み重みで学習・ダウンロードを行い、その出力を Python CPU でも確認します。引数なしの `npm run test:browser` は検出試験も含むため、下記の D-FINE 調査用成果物も先に準備します。サブパスを変える場合はビルドとブラウザテストの両方に同じ `OVB_BASE` を指定します。
+上記は分類のブラウザテストです。`npm run build` と公開モデル準備後に、実際の事前学習済み重みで学習・ダウンロードを行い、その出力を Python CPU でも確認します。[1枚判定のテスト](docs/verification/2026-12-29-classifier-try-image.md)では、ダウンロードした ONNX で同じ生成 PNG を推論します。開発用の `.venv/bin/python` がない環境では `python` を使います。引数なしの `npm run test:browser` は検出試験も含むため、下記の D-FINE 調査用成果物も先に準備します。サブパスを変える場合はビルドとブラウザテストの両方に同じ `OVB_BASE` を指定します。
 
 `npm run prepare:deps` は、固定した `@jax-js/onnx` 配布物の全ファイル hash と MIT 表示を確認し、GridSample の隣接 index 計算を修正します。インストール時の自動スクリプトにはしていません。`npm run check:deps` は読み取り専用で適用結果を確認し、不明な版や変更済みの配布物は拒否します。`npm ci --ignore-scripts` のたびに準備をやり直します。
 
