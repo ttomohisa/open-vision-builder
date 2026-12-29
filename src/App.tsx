@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Evaluation } from './results/Evaluation';
 import { TryImage } from './results/TryImage';
 import type { Sample, Split, WorkerRequest, WorkerResponse } from './protocol';
+import { fitsProjectZip, MAX_IMAGES, validateImageSelection } from './project-images';
 import { checkRestoredImageDimensions, exportClassificationProject, importClassificationProject, MAX_PROJECT_ARCHIVE_BYTES } from './project-backup';
 import { DraftConflictError, describeStorage, loadWorkingDraft, requestPersistentStorage, saveWorkingDraft } from './local-draft';
 import type { LoadedDraft, WorkingDraft } from './local-draft';
@@ -10,10 +11,6 @@ const INITIAL_LABELS = ['クラス1', 'クラス2'];
 const INITIAL_EPOCHS = '40';
 const INITIAL_LEARNING_RATE = '0.01';
 const AUTOSAVE_DELAY_MS = 700;
-const MAX_IMAGES = 64;
-const MAX_FILE_BYTES = 20 * 1024 * 1024;
-const MAX_IMAGE_PIXELS = 16_000_000;
-const IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 type PreviewSample = Sample & { preview: string; synthetic: boolean };
 type Result = Extract<WorkerResponse, { type: 'result' }>;
 type Progress = Extract<WorkerResponse, { type: 'progress' }>;
@@ -88,6 +85,7 @@ export default function App() {
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [importError, setImportError] = useState('');
   const [backupError, setBackupError] = useState('');
   const [backupNotice, setBackupNotice] = useState('');
   const [buildInfo, setBuildInfo] = useState<BuildInfo | null>(null);
@@ -178,7 +176,9 @@ export default function App() {
       setStorageMessage('ブラウザに保存しています…');
       try {
         const saved = await saveWorkingDraft(draft, expectedRevision);
-        const message = 'このブラウザに保存済みです。ZIPバックアップも定期的に保存してください。';
+        const message = fitsProjectZip(draft.samples)
+          ? 'このブラウザに保存済みです。ZIPバックアップも定期的に保存してください。'
+          : 'このブラウザに保存済みです。';
         committedDraftRef.current = { ...saved, message };
         if (isCurrent()) {
           setStorageMessage(message);
@@ -198,7 +198,7 @@ export default function App() {
           const message = caught instanceof Error ? caught.message : '自動保存できませんでした。';
           setStorageMessage(
             caught instanceof DOMException && caught.name === 'QuotaExceededError'
-              ? 'ブラウザの容量が不足しています。変更を保存できませんでした。プロジェクトZIPをバックアップしてください。'
+              ? 'ブラウザの容量が不足しています。変更を保存できませんでした。空き容量を確保するか、画像の枚数を減らしてください。'
               : message,
           );
         }
@@ -248,6 +248,7 @@ export default function App() {
   const hasProject = samples.length > 0 || result !== null
     || labels.length !== INITIAL_LABELS.length || labels.some((name, i) => name !== INITIAL_LABELS[i])
     || epochs !== INITIAL_EPOCHS || learningRate !== INITIAL_LEARNING_RATE;
+  const canFitZip = fitsProjectZip(samples);
   const hasSyntheticImages = samples.some(sample => sample.synthetic);
   const fraction = Math.max(0, Math.min(1, progress?.fraction ?? 0));
 
@@ -258,6 +259,7 @@ export default function App() {
     setResult(null);
     setProgress(null);
     setError('');
+    setImportError('');
     setNotice('');
   }
 
@@ -267,13 +269,15 @@ export default function App() {
     return { ...sample, preview, synthetic };
   }
 
+  function releasePreview(sample: PreviewSample) {
+    URL.revokeObjectURL(sample.preview);
+    urlsRef.current.delete(sample.preview);
+  }
+
   function updateSamples(next: PreviewSample[]) {
     const retained = new Set(next.map(sample => sample.preview));
     for (const sample of samplesRef.current) {
-      if (!retained.has(sample.preview)) {
-        URL.revokeObjectURL(sample.preview);
-        urlsRef.current.delete(sample.preview);
-      }
+      if (!retained.has(sample.preview)) releasePreview(sample);
     }
     samplesRef.current = next;
     setSamples(next);
@@ -306,27 +310,20 @@ export default function App() {
 
   async function importImages(files: File[], label: number, split: Split) {
     if (disabled || !files.length) return;
+    setImportError('');
     setPreparing(true);
+    const additions: PreviewSample[] = [];
     try {
-      if (samplesRef.current.length + files.length > MAX_IMAGES) throw new Error('画像は合計64枚までです。追加する枚数を減らしてください。');
-      for (const file of files) {
-        if (!IMAGE_TYPES.has(file.type)) throw new Error(`「${file.name}」は対応していない形式です。PNG・JPEG・WebPを選んでください。`);
-        if (file.size > MAX_FILE_BYTES) throw new Error(`「${file.name}」は20MiBを超えています。画像を小さくしてください。`);
-        let bitmap: ImageBitmap;
-        try { bitmap = await createImageBitmap(file); }
-        catch { throw new Error(`「${file.name}」を画像として読み込めませんでした。別のファイルを選んでください。`); }
-        const pixels = bitmap.width * bitmap.height;
-        bitmap.close();
-        if (pixels > MAX_IMAGE_PIXELS) throw new Error(`「${file.name}」は16メガピクセルを超えています。画像を縮小してください。`);
-      }
+      await validateImageSelection(samplesRef.current, files);
       if (!mountedRef.current) return;
-      const additions = files.map(file => previewSample({
-        id: crypto.randomUUID(), name: file.name, label, split, file,
-      }, false));
+      for (const file of files) {
+        additions.push(previewSample({ id: crypto.randomUUID(), name: file.name, label, split, file }, false));
+      }
       invalidate();
       updateSamples([...samplesRef.current, ...additions]);
     } catch (caught) {
-      if (mountedRef.current) setError(caught instanceof Error ? caught.message : '画像を読み込めませんでした。');
+      additions.forEach(releasePreview);
+      if (mountedRef.current) setImportError(caught instanceof Error ? caught.message : '画像を読み込めませんでした。');
     } finally {
       if (mountedRef.current) setPreparing(false);
     }
@@ -518,13 +515,13 @@ export default function App() {
           <li className={busy ? 'is-current' : result ? 'is-complete' : ''}><a href="#training"><span>02</span><div><strong>ブラウザで学習</strong><small>分類部分の重みを更新</small></div></a></li>
           <li className={result ? 'is-current' : ''}><a href="#result"><span>03</span><div><strong>モデルを持ち出す</strong><small>検証済みのONNXを保存</small></div></a></li>
         </ol>
-        <div className="local-note"><Icon kind="shield" /><p><strong>画像はこの端末で処理します。</strong> アップロードは行いません。作業内容はブラウザに自動保存します。端末・ブラウザのデータ削除に備え、プロジェクトZIPも保存してください。</p></div>
+        <div className="local-note"><Icon kind="shield" /><p><strong>画像はこの端末で処理します。</strong> アップロードは行いません。作業内容はブラウザに自動保存します。{canFitZip && '端末・ブラウザのデータ削除に備え、プロジェクトZIPも保存してください。'}</p></div>
 
         <section className="panel dataset-panel" id="dataset" aria-labelledby="dataset-heading">
           <div className="section-heading"><div className="section-title"><span className="step-number">01</span><div><h2 id="dataset-heading">画像を準備する</h2><p>クラスごとに、学習用と評価用の画像を分けて追加します。</p></div></div><button type="button" className="button button-secondary sample-button" disabled={disabled} onClick={useSample}><Icon kind="image" />サンプルで試す</button></div>
           <div className="dataset-toolbar"><p>PNG・JPEG・WebP · 1枚20MiB / 16MPまで · 合計64枚まで</p><span className="count-pill">{samples.length} / 64 枚</span></div>
           <div className="project-actions">
-            <button type="button" className="button button-secondary" disabled={disabled} onClick={() => void downloadProject()}><Icon kind="download" />プロジェクトをバックアップ</button>
+            <button type="button" className="button button-secondary" disabled={disabled || !canFitZip} onClick={() => void downloadProject()}><Icon kind="download" />プロジェクトをバックアップ</button>
             <button type="button" className="button button-secondary" disabled={disabled} onClick={() => projectInputRef.current?.click()}>バックアップを復元</button>
             <input ref={projectInputRef} type="file" hidden accept=".zip,application/zip" aria-label="プロジェクトZIPを選択" onChange={event => {
               const file = event.currentTarget.files?.[0];
@@ -533,6 +530,7 @@ export default function App() {
             }} />
             <span>画像・ラベル・設定を保存 · ZIP上限512MiB · 学習途中の重みは含みません</span>
           </div>
+          {!canFitZip && <p className="inline-error" role="alert">この作業はプロジェクトZIPの上限（管理情報を含めて512MiB）を超えています。バックアップするには画像を減らしてください。</p>}
           <div className="local-storage-status" aria-live="polite">
             <p role="status">{storageMessage}</p>
             {storageInfo && <p className="storage-usage">推定使用量 {storageInfo.used === null ? '不明' : (storageInfo.used / 1024 / 1024).toFixed(1) + ' MiB'} / 保存可能容量 {storageInfo.quota === null ? '不明' : (storageInfo.quota / 1024 / 1024).toFixed(0) + ' MiB'} · 保存保護 {storageInfo.persisted === true ? '有効' : storageInfo.persisted === false ? '未許可' : '不明'}</p>}
@@ -540,6 +538,7 @@ export default function App() {
             {protectionMessage && <p>{protectionMessage}</p>}
           </div>
           {backupNotice && <p className="status-notice" role="status">{backupNotice}</p>}
+          {importError && <p className="inline-error" role="alert">画像を追加できませんでした。{importError}</p>}
           {backupError && <p className="inline-error" role="alert">{backupError}</p>}
           {labelError && <p className="inline-error" role="alert">{labelError}</p>}
           <div className="class-grid">
@@ -592,7 +591,7 @@ export default function App() {
           </section>
         </div>
       </main>
-      <footer className="site-footer"><span>Open Vision Builder <span className="footer-separator">/</span> Classification preview <span className="footer-separator">/</span> <a href={`${import.meta.env.BASE_URL}runtime/THIRD_PARTY_LICENSES.txt`} target="_blank" rel="noopener">ライセンス表示</a></span><span>作業はこのブラウザへ自動保存します。ZIPバックアップは別途保管してください。{(buildInfo?.commit || buildInfo?.sha) && <code>commit {(buildInfo.commit || buildInfo.sha)!.slice(0, 8)}</code>}{buildInfo?.pr && <span className="build-pr">PR #{buildInfo.pr}</span>}</span></footer>
+      <footer className="site-footer"><span>Open Vision Builder <span className="footer-separator">/</span> Classification preview <span className="footer-separator">/</span> <a href={`${import.meta.env.BASE_URL}runtime/THIRD_PARTY_LICENSES.txt`} target="_blank" rel="noopener">ライセンス表示</a></span><span>作業はこのブラウザへ自動保存します。{canFitZip && 'ZIPバックアップは別途保管してください。'}{(buildInfo?.commit || buildInfo?.sha) && <code>commit {(buildInfo.commit || buildInfo.sha)!.slice(0, 8)}</code>}{buildInfo?.pr && <span className="build-pr">PR #{buildInfo.pr}</span>}</span></footer>
     </div>
   );
 }
