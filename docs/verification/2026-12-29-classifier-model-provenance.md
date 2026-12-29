@@ -107,6 +107,14 @@ node scripts/check_classifier_provenance.ts --build-dir artifacts/provenance/cla
 
 保全 ZIP の `provenance/check.json` は 16:52 UTC の配信物と別保管の #7 基盤を含めた照合結果。変換時の Git SHA・スクリプトのハッシュ・CPU capability は当時の `preparation.json` にない。ビルドの commit から取得したコードのハッシュは `provenance/source.json` に分けた。
 
+#### 7d49b7a の変換記録
+
+2026-12-29 16:58 UTC に [#13 反映後の配信](https://github.com/ttomohisa/open-vision-builder/actions/runs/52568518942) と再照合した。[判定 JSON](evidence/2026-12-29-classifier-backbone-28857aef.json) の `build` は復元した `ef23147`、`pages` は `7d49b7a` で、`buildMatchesPages=true`。上の照合コマンドに `--target both --measurement-onnx artifacts/provenance/classifier-backbone-eb823aa24c3d/models/mobilenetv4-small/backbone.onnx` を追加した。`differences` は別保管の #7 基盤との比較を示す。
+
+[新しいビルド成果物](https://github.com/ttomohisa/open-vision-builder/actions/runs/52568518942/artifacts/18163514117) でも `backbone.onnx` と `model.json` は同一だが、`preparation.json` と合成入力の `reference.json` は異なる。変換時の commit とスクリプトの SHA-256 は `7d49b7a` の Git と一致し、PyTorch の CPU capability は AVX2。これらは新しいビルドだけの記録である。
+
+このビルドの記録は [補足 ZIP の SHA-256](evidence/classifier-records-7d49b7a.zip.sha256) で照合できる。補足 ZIP（40,786 bytes）は基盤本体を含まず、性能計測版の復元には不要。同梱の README に従って性能計測版の基盤と組み合わせ、`build-info.json` とモデル関連8ファイルが新しいビルドの原本と一致することを確認した。
+
 ### 花写真実験版の照合
 
 #7 版を展開した場合は次の1コマンドで `status=match`、`build.measurementModelMatches=true`（終了0）を確認した。
