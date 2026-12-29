@@ -168,6 +168,8 @@ jax-js の ONNX ローダーは initializer を内部に保持するため、学
 
 2026-10-25 の [実画像 own-prefix 比較](verification/2026-10-25-own-prefix-impact.md)は、同一特徴対照の成功と、学習改善条件・Python export の未達を保存した。条件・画像・分割を結果へ合わせて変更せず一回の完全測定で終了した。旧 G1 FAIL と完全 ONNX 必須の製品要件は維持する。
 
+[6012 の出力順の補助診断](verification/2026-12-29-dfine-export-6012.md)では、矩形と全クラスの logits を同じ query 同士で比較し、対応が曖昧なら判定を見送る。G6 の判定には元の順序での比較だけを使う。生出力がそろわず合成テストに限定したため、6012 の原因は未確定である。
+
 同日の [分類実画像比較](verification/2026-10-25-classification-real-images.md)は、[PR #7](https://github.com/ttomohisa/open-vision-builder/pull/7) の事前登録 commit `261fcc70c4d795963349bb1f15d1fd816e4fe1f7` の条件を維持して一回だけ実行した。[比較証拠](verification/evidence/2026-10-25-classification-real-images.json)の科学的判定は `completed` / PASS、数値323/323件・品質条件が合格で、完全 ONNX は固定 initializer92個・node88個の不変と head6,405パラメーターを確認した。tuning10枚は使用していない。
 
 **元の `status.json` は ERROR のまま保存する。** 科学的比較を保存した後、アプリが任意で読む同一 origin の `GET /open-vision-builder/build-info.json` 一件が strict harness の許可対象外となった。ローカル build にはこの CI 生成メタデータがない。`comparison.json` の PASS を controller 全体の正常終了や G9 全体の合格へ読み替えない。修正後はモデルを実行しない preflight で実際のローカル404応答を確認し、RED→GREEN を記録した。元の一回の結果・条件・エラーは変更していない。
