@@ -58,6 +58,37 @@ node scripts/check_classifier_provenance.ts --target both
 
 ## 保存したビルドから再確認する
 
+### 保全した基盤を使う
+
+Actions の保存期限後も照合できるよう、#7 の SHA-256 と一致した基盤を `classifier-backbone-eb823aa24c3d.zip`（13,931,638 bytes）として Git 外に保全した。入手先はリポジトリ所有者の非公開保管資料。Git には [保全 ZIP の SHA-256](evidence/classifier-backbone-eb823aa24c3d.zip.sha256) を記録した。下記の CI ビルド全体とは内容・ハッシュが異なる。
+
+ZIP には基盤とその manifest、`preparation.json`、`build-info.json`、合成入力の検証記録、利用条件、変換時点のスクリプト・依存一覧・固定計画を収録した。`provenance/source.json` から元の CI 成果物を特定できる。利用者のデータ、学習後のモデルは含まない。
+
+初回は ZIP を `artifacts/provenance/` に置き、リポジトリ直下で次を実行する（Linux / WSL）。展開前に Git の検査値と照合し、同名の展開先があれば上書きせず停止する。
+
+```bash
+(
+  set -eu
+  cd artifacts/provenance
+  name=classifier-backbone-eb823aa24c3d
+  sha256sum --check "../../docs/verification/evidence/$name.zip.sha256"
+  test ! -e "$name"
+  unzip -q "$name.zip"
+  cd "$name"
+  sha256sum --check SHA256SUMS
+)
+```
+
+照合は次の1コマンド。保存ファイルから15件のハッシュを確認し、`status=match`、`build.measurementModelMatches=true`（終了0）を確認した。`public/` と `dist/` の差し替えや再変換は不要。
+
+```bash
+node scripts/check_classifier_provenance.ts --build-dir artifacts/provenance/classifier-backbone-eb823aa24c3d
+```
+
+同じコマンドに `--target both` を追加すると、保全した基盤と実行時の Pages を照合できる。2026-12-29 11:35 UTC の再確認では、[#11 反映後の配信](https://github.com/ttomohisa/open-vision-builder/actions/runs/52509887733)（`ef23147362a8c06dc500c4590dc9744826d3ce1b`）も `28857aef…` で、判定は `different`（終了1）だった。10:42 UTC の判定 JSON は当時の観測として維持した。
+
+### 保持期間内の CI 成果物を使う
+
 今回確認した [静的ビルド ZIP](https://github.com/ttomohisa/open-vision-builder/actions/runs/52500776767/artifacts/18134823747) は PR の HEAD `1e455f5` に対するテスト用マージ `0cf59dc3868a29dddeee82e198a1026761d60154`。ZIP の SHA-256 は GitHub の記録と同じ `b577e676bbe18ee846e0187b192d728584b3b17c9cd66f1c18f9008e1ddcfe0c`。[保持7日](../DEPLOYMENT.md)で、当該 ZIP の期限は 2027-01-05 10:29:46 UTC。リポジトリ直下で GitHub CLI のダウンロード権限があれば次のように取得できる。
 
 ```bash
