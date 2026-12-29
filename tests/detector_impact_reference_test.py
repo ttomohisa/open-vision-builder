@@ -79,6 +79,51 @@ class ImpactReference(unittest.TestCase):
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, "criteria"):
                 self.module.validate_plan(changed, plan["datasetManifestSha256"])
 
+    def test_adamw_plan_binds_exact_bytes_and_leaves_the_sgd_plan_intact(self):
+        path = ROOT / "tests/fixtures/detector-head-adamw-plan.json"
+        plan = json.loads(path.read_bytes())
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        self.module.validate_plan(plan, plan["datasetManifestSha256"], digest)
+        with self.assertRaisesRegex(ValueError, "AdamW"):
+            self.module.validate_plan(plan, plan["datasetManifestSha256"], "a" * 64)
+        plan["recipe"]["betas"] = [.99, .999]
+        with self.assertRaisesRegex(ValueError, "recipe"):
+            self.module.validate_plan(plan, plan["datasetManifestSha256"], digest)
+
+    def test_adamw_control_uses_browser_moments_without_advancing_native_state(self):
+        import torch
+        names = self.module.TRAINABLE
+        weights = {name: torch.zeros(1, requires_grad=True) for name in names}
+        native = self.module.make_adamw(torch, weights)
+        for _ in range(6):
+            for weight in weights.values():
+                weight.grad = torch.ones(1)
+            native.step()
+        state = {"step": 6}
+        for key, field in [("expAvg", "exp_avg"), ("expAvgSq", "exp_avg_sq")]:
+            state[key] = {name: {"shape": [1], "data": native.state[w][field].tolist()} for name, w in weights.items()}
+        control = {name: w.detach().clone().requires_grad_() for name, w in weights.items()}
+        replay = self.module.make_adamw(torch, control, state, 6)
+        for weight in control.values():
+            weight.grad = -torch.ones(1)
+        replay.step()
+        for name in names:
+            self.assertEqual(native.state[weights[name]]["step"].item(), 6)
+            self.assertAlmostEqual(weights[name].item(), -.0006, places=9)
+            weights[name].grad = -torch.ones(1)
+        native.step()
+        for name in names:
+            self.assertTrue(torch.equal(control[name], weights[name]))
+        with self.assertRaises(ValueError):
+            self.module.make_adamw(torch, control, state, 12)
+        with self.assertRaises(ValueError):
+            self.module.make_adamw(torch, control, None, 0)
+        with self.assertRaises(ValueError):
+            self.module.make_adamw(torch, control, {**state, "step": 0}, 0)
+        state["expAvgSq"][names[0]]["data"] = [-1]
+        with self.assertRaises(ValueError):
+            self.module.make_adamw(torch, control, state, 6)
+
     def test_duplicate_detection_cannot_match_an_object_twice(self):
         images = [{"id": "a", "targets": {"labels": [0, 0], "boxes": [.2, .2, .1, .1, .8, .8, .1, .1]}}]
         detections = {"a": [
@@ -189,6 +234,20 @@ class ImpactReference(unittest.TestCase):
         browser["steps"].pop(3)
         with self.assertRaisesRegex(ValueError, "steps"):
             self.module.summarize_comparison(browser, native, plan)
+
+    def test_native_gate_measures_train_only_at_fixed_endpoints_and_separates_heads(self):
+        _, native, _ = self.traces()
+        native["initial"][4]["losses"]["total"] = 500
+        native["final"][9]["losses"]["total"] = 500
+        native["final"][0]["losses"]["total"] = 2
+        native["checkpoints"]["12"][self.module.TRAINABLE[0]]["data"] = [.2]
+        result = self.module.learning_summary(native)
+        self.assertEqual((result["trainTotalBefore"], result["trainTotalAfter"]), (2, 1.25))
+        self.assertAlmostEqual(result["parameterDeltaL2"]["localization"], np.sqrt(5) * .1)
+        self.assertAlmostEqual(result["parameterDeltaL2"]["classification"], np.sqrt(2) * .1)
+        native["final"].pop(1)
+        with self.assertRaises(ValueError):
+            self.module.learning_summary(native)
 
     def test_summary_independently_rejects_frozen_changes_and_checkpoint_substitution(self):
         browser, native, plan = self.traces()

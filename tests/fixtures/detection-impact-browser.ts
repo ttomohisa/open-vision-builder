@@ -7,6 +7,7 @@ import {
 } from '../../src/ml/detection/head';
 import { exportDFineOnnx } from '../../src/ml/detection/export';
 import { validateImpactPlan } from '../../scripts/detector-impact-state.mjs';
+import { initialAdamState, proposeAdamW, type AdamState } from './detector-adamw';
 
 type Tensor = { shape: number[]; data: number[] };
 type Artifact = { file: string; bytes: number; sha256: string; shape?: number[] };
@@ -17,7 +18,8 @@ let root: URL, planSha256: string, datasetManifestSha256: string;
 let manifest: ReturnType<typeof validateDetectorManifest>, model: Uint8Array, weights: DFineWeights, initial: DFineWeights;
 let config: DFineHeadConfig, prefix: ort.InferenceSession, samples: Sample[];
 const cached = new Map<string, DFineHeadFeatures>();
-let step = 0, pending: { id: string; weights: DFineWeights } | undefined;
+let step = 0, adam: AdamState | undefined;
+let pending: { id: string; weights: DFineWeights; state?: AdamState } | undefined;
 
 async function digest(bytes: Uint8Array) {
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array(bytes).buffer)), n => n.toString(16).padStart(2, '0')).join('');
@@ -78,7 +80,7 @@ function frozenUnchanged(value: DFineWeights) {
 export async function initialize(baseUrl: string, planDigest: string, dataDigest: string) {
   root = new URL(baseUrl); planSha256 = planDigest; datasetManifestSha256 = dataDigest;
   const plan = JSON.parse(new TextDecoder().decode(await bytes('plan.json', { sha256: planDigest })));
-  validateImpactPlan(plan, dataDigest);
+  validateImpactPlan(plan, dataDigest, planDigest);
   const data = JSON.parse(new TextDecoder().decode(await bytes('data.json', { sha256: dataDigest }))) as { images: Sample[] };
   samples = data.images;
   if (samples.length !== 10 || new Set(samples.map(item => item.id)).size !== 10 ||
@@ -97,6 +99,7 @@ export async function initialize(baseUrl: string, planDigest: string, dataDigest
   config = { ...saved.config, projection: new Float32Array(saved.config.projection) };
   weights = Object.fromEntries(Object.entries(saved.weights).map(([name, value]) => [name, { shape: [...value.shape], data: new Float32Array(value.data) }]));
   initial = Object.fromEntries(Object.entries(weights).map(([name, value]) => [name, { shape: [...value.shape], data: new Float32Array(value.data) }]));
+  if (plan.recipe.optimizer === 'AdamW') adam = initialAdamState(weights);
   ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false;
   ort.env.wasm.wasmPaths = new URL('runtime/', root).href;
   prefix = await ort.InferenceSession.create(prefixBytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
@@ -108,7 +111,8 @@ export async function initialize(baseUrl: string, planDigest: string, dataDigest
   };
 }
 
-export async function measure(id: string, proposeUpdate = false) {
+export async function measure(id: string, proposeUpdate = false, control = false) {
+  if (pending || (adam && adam.step !== step)) throw new Error('Unaccepted update or stale AdamW state');
   const item = sample(id), ownFeatures = await features(id);
   const targets = { labels: new Int32Array(item.targets.labels), boxes: new Float32Array(item.targets.boxes) };
   const measured = await computeDFineHeadGradients(ownFeatures, targets, weights, config);
@@ -120,9 +124,15 @@ export async function measure(id: string, proposeUpdate = false) {
     prediction: serialPrediction(measured.prediction), losses: measured.losses,
     matches: { predictionIndices: Array.from(measured.matches.predictionIndices), targetIndices: Array.from(measured.matches.targetIndices) },
     gradients: serialWeights(measured.gradients), nextWeights: undefined as Record<string, Tensor> | undefined,
+    optimizerState: control && adam ? { step, expAvg: serialWeights(adam.expAvg), expAvgSq: serialWeights(adam.expAvgSq) } : undefined,
     frozenUnchanged: frozenUnchanged(weights),
   };
-  if (proposeUpdate) {
+  if (proposeUpdate && adam) {
+    const proposal = proposeAdamW(weights, measured.gradients, adam);
+    if (!frozenUnchanged(proposal.weights)) throw new Error('AdamW changed frozen weights');
+    result.nextWeights = serialWeights(proposal.weights);
+    if (!control) pending = { id, ...proposal };
+  } else if (proposeUpdate) {
     const trained = await trainDFineHead(ownFeatures, targets, weights, config, { steps: 1, learningRate: 1e-4 });
     if (trained.stepsCompleted !== 1 || !frozenUnchanged(trained.weights)) throw new Error('Unexpected update or frozen change');
     for (const name of DFINE_TRAINABLE_NAMES) for (let i = 0; i < weights[name].data.length; i++) {
@@ -130,7 +140,7 @@ export async function measure(id: string, proposeUpdate = false) {
       if (!Object.is(trained.weights[name].data[i], expected)) throw new Error('Recorded gradient differs from actual SGD update');
     }
     result.nextWeights = serialWeights(trained.weights);
-    pending = { id, weights: trained.weights };
+    if (!control) pending = { id, weights: trained.weights };
   }
   if (!result.frozenUnchanged) throw new Error('Frozen LQE changed');
   return result;
@@ -139,7 +149,7 @@ export async function measure(id: string, proposeUpdate = false) {
 export function acceptUpdate(id: string, expectedStep: number) {
   const order = samples.filter(item => item.split === 'train').map(item => item.id);
   if (expectedStep !== step || step >= 12 || id !== order[step % 4] || pending?.id !== id) throw new Error('Unexpected browser update order');
-  weights = pending.weights; pending = undefined; step++;
+  weights = pending.weights; adam = pending.state; pending = undefined; step++;
   return step;
 }
 export function checkpoint() { return serialWeights(weights); }
