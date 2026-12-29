@@ -14,9 +14,10 @@ const pages = 'https://ttomohisa.github.io/open-vision-builder/';
 const directory = 'models/mobilenetv4-small/';
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 const json = (bytes: Buffer) => JSON.parse(bytes.toString('utf8'));
-type Site = 'public' | 'dist' | 'pages';
+type Site = 'public' | 'dist' | 'archive' | 'pages';
 type Read = (site: Site | 'cache', path: string) => Promise<Buffer>;
 type Plan = typeof import('../tests/fixtures/classification-real-plan.json');
+type Options = { measured?: Buffer; readBuild?: (path: string) => Promise<Buffer> };
 
 async function measurement() {
   const [planBytes, data, evidenceBytes] = await Promise.all([
@@ -119,14 +120,19 @@ async function inspect(site: Site, read: Read, plan: Plan) {
   return { report, bytes };
 }
 
-export async function check(plan: Plan, target: string, read: Read = readAsset, measured?: Buffer) {
+export async function check(plan: Plan, target: string, read: Read = readAsset, options: Options = {}) {
   if (!['local', 'pages', 'both'].includes(target)) throw new Error('Expected --target local, pages or both');
+  const { measured, readBuild } = options;
+  if (readBuild && target === 'pages') throw new Error('Use --target both to compare an archived build with Pages');
   if (measured && sha256(measured) !== plan.model.onnxSha256) {
     throw new Error('The supplied measurement ONNX does not match the pinned #7 backbone');
   }
-  const cachedCheckpoint = target !== 'pages' ? await localCheckpoint(read, plan) : null;
-  const prepared = target !== 'pages' ? await inspect('public', read, plan) : null;
-  const built = target !== 'pages' ? await inspect('dist', read, plan) : null;
+  // A downloaded CI build has no corresponding public/ or checkpoint cache on this machine.
+  const local = !readBuild && target !== 'pages';
+  const cachedCheckpoint = local ? await localCheckpoint(read, plan) : null;
+  const prepared = local ? await inspect('public', read, plan) : null;
+  const built = readBuild ? await inspect('archive', (_, path) => readBuild(path), plan) :
+    local ? await inspect('dist', read, plan) : null;
   const deployed = target !== 'local' ? await inspect('pages', read, plan) : null;
   const assets = [prepared, built, deployed].filter(item => item !== null);
   const reports = assets.map(item => item.report);
@@ -153,12 +159,14 @@ export async function check(plan: Plan, target: string, read: Read = readAsset, 
       differences.some(item => 'reason' in item && item.reason === 'unsupported-or-invalid-onnx')) {
     status = 'unavailable';
   }
-  if (cachedCheckpoint?.matchesPlan === false || preparedMatchesBuild === false || reports.some(item => item.sourceMatchesPlan === false ||
-      item.manifestMatches === false || item.preparationMatches === false)) {
+  const inconsistent = reports.some(item => item.sourceMatchesPlan === false ||
+    item.manifestMatches === false || item.preparationMatches === false);
+  if (cachedCheckpoint?.matchesPlan === false || preparedMatchesBuild === false || inconsistent) {
     status = 'inconsistent';
   }
   return {
-    status, cachedCheckpoint, prepared: prepared?.report, build: built?.report,
+    status, target, cachedCheckpoint, prepared: prepared?.report, build: built?.report,
+    ...(built && { buildSource: readBuild ? 'archive' : 'dist' }),
     pages: deployed && { url: pages, ...deployed.report },
     preparedMatchesBuild, buildMatchesPages, differences,
   };
@@ -167,23 +175,27 @@ export async function check(plan: Plan, target: string, read: Read = readAsset, 
 if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   try {
     const { values } = parseArgs({ options: {
-      target: { type: 'string', default: 'local' }, 'measurement-onnx': { type: 'string' }, help: { type: 'boolean' },
+      target: { type: 'string', default: 'local' }, 'measurement-onnx': { type: 'string' },
+      'build-dir': { type: 'string' }, help: { type: 'boolean' },
     } });
     if (values.help) {
-      console.log('node scripts/check_classifier_provenance.ts [--target local|pages|both] [--measurement-onnx FILE]\n' +
+      console.log('node scripts/check_classifier_provenance.ts [--target local|pages|both] [--measurement-onnx FILE] [--build-dir DIR]\n' +
         'Read-only JSON audit of the public backbone. Default local checks public/ and dist/.\n' +
+        'Use --build-dir for an extracted CI build with build-info.json instead of the local pair.\n' +
         'Exit 0 match, 1 different from #7, 2 inconsistent or unavailable evidence.');
       process.exit(0);
     }
-    const { target } = values;
+    const { target, 'build-dir': directory } = values;
+    if (directory === '') throw new Error('Expected a build directory');
     if (target !== 'local') http.setGlobalProxyFromEnv?.();
     const gitCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
     const { plan, record } = await measurement();
     const measured = values['measurement-onnx'] !== undefined ? await readFile(values['measurement-onnx']) : undefined;
-    const result = await check(plan, target, readAsset, measured);
-    console.log(JSON.stringify({ schemaVersion: 1, checkedAt: new Date().toISOString(), gitCommit,
+    const readBuild = directory ? (file: string) => readFile(resolve(directory, file)) : undefined;
+    const { status, ...result } = await check(plan, target, readAsset, { measured, readBuild });
+    console.log(JSON.stringify({ schemaVersion: 1, status, checkedAt: new Date().toISOString(), gitCommit,
       measurement: record, ...result }, null, 2));
-    process.exitCode = result.status === 'match' ? 0 : result.status === 'different' ? 1 : 2;
+    process.exitCode = status === 'match' ? 0 : status === 'different' ? 1 : 2;
   } catch (error) {
     console.log(JSON.stringify({ status: 'unavailable', error: (error as Error).message }));
     process.exitCode = 2;
