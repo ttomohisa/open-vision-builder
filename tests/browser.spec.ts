@@ -18,6 +18,14 @@ test('trains real pretrained features, exports a complete verified model, and in
   await expect(page.getByRole('button', { name: '学習してONNXを作成' })).toBeEnabled();
   await page.getByRole('button', { name: '学習してONNXを作成' }).click();
   await expect(page.getByRole('heading', { name: 'モデルを書き出せます' })).toBeVisible({ timeout: 150_000 });
+  // Cancelling sample replacement must keep the trained model downloadable.
+  let cancelled = false;
+  page.once('dialog', async dialog => {
+    cancelled = dialog.type() === 'confirm';
+    await dialog.dismiss();
+  });
+  await page.getByRole('button', { name: 'サンプルで試す' }).click();
+  expect(cancelled).toBe(true);
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'モデル一式をダウンロード' }).click();
   const download = await downloadPromise;
