@@ -33,6 +33,8 @@ P1a は全画像を224×224へ half-pixel bilinear で伸縮し、ImageNet mean/
 
 試した画像とスコアは結果欄のみで保持し、プロジェクトの画像、分割、評価指標、保存データに加えない。選択 ID で古い応答を無視し、画像を差し替えるとプレビュー URL を解放する。判定の中止・クリアや学習結果の破棄時に、待機中の Worker はセッションを解放して終了する。処理中の Worker は WASM の取得や推論の完了を待たずに画面側から終了させる。評価欄は `summary.predictions` の画像 ID で既存の評価用プレビューを参照する。集計の分母は絞り込み前の正解クラス別評価枚数とする。
 
+混同行列はラベル順に全評価画像を `[actual][predicted]` へ1枚ずつ集計する。同じ行の対角要素を正解数、行の合計を評価枚数として使う。全件・誤分類・セルのいずれかを選ぶと、元の順序と画像 ID を保ったまま表示対象だけを変える。選択と拡大状態は学習結果ごとに初期化し、保存やモデル出力には含めない。
+
 P1b の開発用検証は D-FINE Nano の640×640、RGB/255、既存80クラスを使う。ORT Web の固定 prefix から最終 hidden/bbox 入力・前段 corner residual・reference boxes を得て、jax-js で最終 pretrained bbox MLP / class projection を更新する。前段と LQE は固定、損失は最終段 VFL + 5 L1 + 2 GIoU、Hungarian matching と IoU/VFL の教師重みは微分しない。元レシピの補助損失・denoising・FGL/DDF・全層 matching 統合を含む完全 fine-tuning とは別の範囲である。
 
 検出 exporter は、checksummed source ONNX と実テンソルで検証した対応表から8テンソルだけを置換し、全固定グラフと重みを単一 FP32 ONNX に残す。新しい ORT Web session と Python CPU が同じ公開入力を計算する。中間特徴の元実装比較が失敗するため、準備コマンドは非0終了と診断用成果物を残す。調査用モデルを `public/` / `dist/` に配置せず、テスト専用 route だけでブラウザへ渡す。G1 FAIL は部品検証・生成 kit のレポートへ引き継ぐ。[ADR 0003](decisions/0003-dfine-foundation.md)
