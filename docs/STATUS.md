@@ -48,6 +48,14 @@ Chromium で IndexedDB の確定値と再読込を確認した。#9 と #10 の�
 
 ## 実装・検証の状態
 
+### 分類の基盤 ONNX の再現性（2026-12-29 JST）
+
+`node scripts/check_classifier_provenance.ts --target pages` で [#7 の実測版と配信中の基盤を照合](verification/2026-12-29-classifier-model-provenance.md) できます。確認時の Pages（`1d90927`、更新後の `3f474b7`）とローカルビルドは `28857aef…`、[CI の再生成物](https://github.com/ttomohisa/open-vision-builder/actions/runs/52500776767)（`0cf59dc`）は #7 の固定値と同じ `eb823aa2…` でした。[CI と Pages の判定 JSON](verification/evidence/2026-12-29-classifier-model-provenance.json) は **different（終了1）**。元重みの revision・SHA-256 は同じで、両方の基盤が自身の manifest と整合します。
+
+2版のグラフ構成と ONNX メタデータは一致し、94 個の initializer のうち 91 個で畳み込みの重みまたはバイアスの値が異なりました。変換時の原因と精度への影響は未確定です。固定値・許容差は維持し、2版の基盤と変換記録を Git 外で保全しました。花写真実験は再実行せず、下記の科学的比較 PASS と元 controller ERROR を維持しています。
+
+#7 の固定値に一致する基盤を変換時のコード・依存一覧とともに別途保全し、[ZIP からの復元と照合](verification/2026-12-29-classifier-model-provenance.md#保全した基盤を使う) で `match`（終了0）を確認しました。#11 反映後の Pages（`ef23147`）は引き続き `28857aef…` で `different`（終了1）でした。
+
 ### PR #7: 分類の科学的比較は PASS、元 controller の ERROR を保持
 
 [設計と固定条件](superpowers/specs/2026-10-25-classification-real-images-design.md)・[実装計画](superpowers/plans/2026-10-25-classification-real-images.md)・[データと出典](verification/2026-10-25-classification-data.md)を [PR #7](https://github.com/ttomohisa/open-vision-builder/pull/7)、commit `261fcc70c4d795963349bb1f15d1fd816e4fe1f7` で公開してから、一回の科学的比較を行いました。画像・分割・40 SGD updates・learning rate 0.01・判定条件は変更していません。選択60枚のうち train 30枚と evaluation 20枚を使い、tuning reserved 10枚は未使用です。
@@ -58,7 +66,7 @@ Chromium で IndexedDB の確定値と再読込を確認した。#9 と #10 の�
 
 この一回で実験を終了しました。任意メタデータの扱いは strict harness と推論しない事前確認で修正し、実際のローカル404応答を通す RED→GREEN を確認しています。モデル学習・推論は再実行していません。事前の JavaScript108/108件・Python112/112件・typecheck・build は成功しました。修正後は JavaScript109/109件・typecheck・厳密な `--check` と `--check-app` が成功し、独立した結果・修正レビューも完了しました。これらは元 controller の ERROR を取り消す証拠ではありません。
 
-[初回 CI 40151378784](https://github.com/ttomohisa/open-vision-builder/actions/runs/40151378784) は、再生成 ONNX が過去記録と同じ `28857aef081dbba9e038c04cd8f2dabce28f654c66ffa47af1444179194f21d7`（15,069,036 bytes）となり、実測・配信中の `eb823aa24c3d3308ae8e3d65074634aa96800831bb238114207315a79d540e8a` に固定した分類 `--check` で失敗しました。データ60枚の再現と既存の生成 fixture でのモデル一致は成功しましたが、bytes が異なる原因は未確定です。plan/hash/許容差を変えず、通常実行と `--check` の strict 条件を保持します。CI は別の非測定モード `--check-app` を使い、artifact 自身の manifest/hash・同じ checkpoint/revision・dist 整合と App/helper 起動だけを確認します。実測 artifact と異なる場合は `measurementModelMatches=false` を出し、科学的比較の再現とは扱いません。最新コミットの CI 判定とマージ状況は [PR #7](https://github.com/ttomohisa/open-vision-builder/pull/7) を参照してください。
+[初回 CI 40151378784](https://github.com/ttomohisa/open-vision-builder/actions/runs/40151378784) は、再生成 ONNX が過去記録と同じ `28857aef081dbba9e038c04cd8f2dabce28f654c66ffa47af1444179194f21d7`（15,069,036 bytes）となり、実測当時に配信されていた `eb823aa24c3d3308ae8e3d65074634aa96800831bb238114207315a79d540e8a` に固定した分類 `--check` で失敗しました。データ60枚の再現と既存の生成 fixture でのモデル一致は成功しましたが、bytes が異なる原因は未確定です。plan/hash/許容差を変えず、通常実行と `--check` の strict 条件を保持します。CI は別の非測定モード `--check-app` を使い、artifact 自身の manifest/hash・同じ checkpoint/revision・dist 整合と App/helper 起動だけを確認します。実測 artifact と異なる場合は `measurementModelMatches=false` を出し、科学的比較の再現とは扱いません。最新コミットの CI 判定とマージ状況は [PR #7](https://github.com/ttomohisa/open-vision-builder/pull/7) を参照してください。
 
 canonical PNG・花5クラス・Small の固定 backbone とヘッド学習・当該 Linux/Chromium WASM に限る部分結果です。一般の JPEG decode、WebGPU、検出、G4 全体・P1 全体・製品リリースを認定しません。次は分類のローカル保存・復元、資源量、中断・再開へ進みます。
 

@@ -92,7 +92,8 @@ Hugging Face の重みを選んだ後に、便宜上別の `.pth` を使う変�
 | 実装 | timm 1.0.15 / commit `e44f14d7d2f557b9f3add82ee4f1ed2beefbb30d` |
 | 利用条件 | 固定したカードと timm は Apache-2.0。LICENSE、NOTICE、カード、変更表示を公開モデルと出力キットへ同梱 |
 | 準備 ONNX | 15,069,036 bytes、IR8 / opset17、全 initializer 内包 |
-| ONNX SHA-256 | `28857aef081dbba9e038c04cd8f2dabce28f654c66ffa47af1444179194f21d7` |
+| 基盤 ONNX SHA-256（2026-10-24 の準備・2026-12-29 の Pages） | `28857aef081dbba9e038c04cd8f2dabce28f654c66ffa47af1444179194f21d7` |
+| [#7 実測時の基盤 ONNX SHA-256](verification/2026-12-29-classifier-model-provenance.md) | `eb823aa24c3d3308ae8e3d65074634aa96800831bb238114207315a79d540e8a`（同じ公開重み、15,069,036 bytes） |
 | 入出力 | `images [1,3,224,224]` → 元の `logits [1,1000]` と `features [1,1280]` |
 | 学習対象 | 新しい線形分類 W `[1280,C]` / b `[C]`。それ以前の重み・統計は固定 |
 | ユーザー出力 | 元分類ヘッドを除き、固定特徴抽出器と学習済みヘッドを内包した FP32 ONNX、logits `[1,C]` |

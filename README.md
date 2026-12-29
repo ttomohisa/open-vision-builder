@@ -126,6 +126,18 @@ npm run test:browser
 
 `dist/` は静的配信できます。GitHub Pages 用 CI・公開 workflow と Cloudflare 用の設定は [DEPLOYMENT](docs/DEPLOYMENT.md) を参照してください。Pages の初回設定と実際の公開確認は別工程です。公開確認前の URL はプレビューとして案内しません。
 
+### 分類の基盤 ONNX は実測版と同じか（開発者用）
+
+Node.js 24 と `npm ci --ignore-scripts` があれば、[PR #7](https://github.com/ttomohisa/open-vision-builder/pull/7) の固定値と GitHub Pages の実ファイルを照合できます。写真・Python・ブラウザは不要です。
+
+```bash
+node scripts/check_classifier_provenance.ts --target pages
+```
+
+上記のモデル準備・ビルド後は `--target both` で `public/`、`dist/`、Pages を同時に確認できます。引数なしはローカルだけを読みます。保存した CI ビルドも `--build-dir <展開先>` で指定できます。
+
+JSON の `status` と終了コードは、一致 `match`（0）、実測版と相違 `different`（1）、整合性エラー `inconsistent` または証拠不足 `unavailable`（2）です。2026-12-29 の Pages は **different** でした。[実ファイルのハッシュ、2版の比較と再確認手順](docs/verification/2026-12-29-classifier-model-provenance.md) を参照してください。
+
 ### 分類の実画像品質・同条件 PyTorch 比較（開発者用）
 
 [固定した設計](docs/superpowers/specs/2026-10-25-classification-real-images-design.md)と[実行計画](docs/superpowers/plans/2026-10-25-classification-real-images.md)を [PR #7](https://github.com/ttomohisa/open-vision-builder/pull/7)、commit `261fcc70c4d795963349bb1f15d1fd816e4fe1f7` で公開後、一回の科学的比較を完了しました。[結果と元 controller の失敗](docs/verification/2026-10-25-classification-real-images.md)を分けて記録しています。[出典・利用条件・選択規則](docs/verification/2026-10-25-classification-data.md)を固定した5クラス60枚から、30枚を学習、20枚を評価に使い、調整用の10枚は使用していません。最新コミットの CI 判定は PR に記録します。
@@ -142,7 +154,7 @@ node scripts/run_classification_real.mjs --check
 
 `--check` は実測に使った固定 artifact・入力 bytes・bundle・App/helper の起動を確認し、画像のモデル推論や学習は行いません。通常実行と同じ ONNX hash に厳密に一致する必要があります。
 
-[初回 CI](https://github.com/ttomohisa/open-vision-builder/actions/runs/40151378784) では、再生成 ONNX が過去記録の `28857aef…` となり、実測・配信中の `eb823aa2…` に固定した strict `--check` が失敗しました。データ60枚の再現とモデルの既存生成 fixture 比較は成功していますが、異なる bytes の原因は未確定です。実験の plan/hash/許容差は変更しません。
+[初回 CI](https://github.com/ttomohisa/open-vision-builder/actions/runs/40151378784) では、再生成 ONNX が過去記録の `28857aef…` となり、実測当時に配信されていた `eb823aa2…` に固定した strict `--check` が失敗しました。データ60枚の再現とモデルの既存生成 fixture 比較は成功していますが、異なる bytes の原因は未確定です。実験の plan/hash/許容差は変更しません。
 
 CI は別の非測定モード `--check-app` を使います。CI が生成した artifact 自身の manifest/hash、同じ checkpoint/revision、dist との一致を検査し、実際の App/helper を起動するだけで、画像のモデル推論・学習を行いません。
 

@@ -9,13 +9,23 @@ const hash = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
 function require(condition, message) { if (!condition) throw new Error(message); }
 function same(actual, expected, name) { require(isDeepStrictEqual(actual, expected), `Changed ${name}`); }
 
+// Keep the diagnostic and both preflights on the same identity checks.
+export function inspectPreparedArtifact(prepared, modelSha256, plan) {
+  return {
+    manifestHashMatches: hash(modelSha256) && prepared.artifact?.sha256 === modelSha256,
+    checkpointMatches: prepared.source?.sha256 === plan.model.checkpointSha256 &&
+      prepared.source?.revision === plan.model.sourceRevision,
+    measurementModelMatches: hash(modelSha256) && modelSha256 === plan.model.onnxSha256,
+  };
+}
+
 export function validatePreparedArtifact(prepared, modelSha256, builtSha256, plan, mode = 'experiment') {
   require(mode === 'experiment' || mode === 'app-startup', 'Unknown asset verification mode');
-  require(hash(modelSha256) && prepared.artifact?.sha256 === modelSha256 && builtSha256 === modelSha256,
+  const identity = inspectPreparedArtifact(prepared, modelSha256, plan);
+  require(identity.manifestHashMatches && builtSha256 === modelSha256,
     'Prepared model manifest/build hash mismatch');
-  require(prepared.source?.sha256 === plan.model.checkpointSha256 && prepared.source.revision === plan.model.sourceRevision,
-    'Prepared checkpoint source differs from fixed plan');
-  if (mode === 'experiment') require(modelSha256 === plan.model.onnxSha256, 'Prepared model differs from fixed measurement artifact');
+  require(identity.checkpointMatches, 'Prepared checkpoint source differs from fixed plan');
+  if (mode === 'experiment') require(identity.measurementModelMatches, 'Prepared model differs from fixed measurement artifact');
 }
 
 export function validatePlan(plan, manifest, manifestSha256) {
