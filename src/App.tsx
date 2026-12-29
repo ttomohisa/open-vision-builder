@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Evaluation } from './results/Evaluation';
+import { correctEvaluationLabel } from './results/evaluation-label';
 import { TryImage } from './results/TryImage';
 import type { Sample, Split, WorkerRequest, WorkerResponse } from './protocol';
 import { fitsProjectZip, MAX_IMAGES, validateImageSelection } from './project-images';
@@ -585,7 +586,15 @@ export default function App() {
               <TryImage key={`try-${result.id}`} model={result.model} labels={trimmedLabels} />
               <button type="button" className="button button-primary download-button" onClick={downloadModel}><Icon kind="download" />モデル一式をダウンロード<span aria-hidden="true">ZIP</span></button>
               <p className="download-note">完全なONNX、クラス名、入出力仕様、評価レポート、Python実行例、出典・ライセンスを含みます。</p>
-              <Evaluation key={`evaluation-${result.id}`} labels={trimmedLabels} predictions={result.summary.predictions} samples={samples} />
+              <Evaluation key={`evaluation-${result.id}`} labels={trimmedLabels} predictions={result.summary.predictions}
+                samples={samples} onCorrect={disabled ? undefined : (id, label) => {
+                  const next = correctEvaluationLabel(samplesRef.current, id, label, trimmedLabels.length);
+                  if (!next) return;
+                  invalidate();
+                  updateSamples(next);
+                  setBackupNotice('');
+                  setNotice('評価画像の正解ラベルを訂正しました。新しい評価結果を確認するには再学習してください。');
+                }} />
               <details className="verification-details"><summary>数値検証の詳細</summary><dl className="verification-values"><div><dt>元モデルとの最大絶対誤差</dt><dd>{result.summary.nativeMaxAbsError.toExponential(3)}</dd></div><div><dt>ONNX再読込時の最大絶対誤差</dt><dd>{result.summary.exportMaxAbsError.toExponential(3)}</dd></div><div><dt>分類部分の重みの変化（L2）</dt><dd>{result.summary.weightDeltaL2.toExponential(3)}</dd></div><div><dt>最初 / 最後の学習損失</dt><dd>{result.summary.losses.at(0)?.toFixed(5) ?? '—'} / {result.summary.losses.at(-1)?.toFixed(5) ?? '—'}</dd></div><div><dt>実行バックエンド</dt><dd>{result.summary.backend}</dd></div><div><dt>ONNXファイル</dt><dd>{(result.summary.modelBytes / 1024 / 1024).toFixed(2)} MiB</dd></div><div className="hash-value"><dt>モデルのSHA-256</dt><dd>{result.summary.modelSha256}</dd></div></dl><p>この画面の検証はブラウザ内の独立したONNX実行との比較です。Python環境での比較用データは評価レポートに含まれます。</p></details>
             </> : <div className="result-empty"><div className="result-icon"><Icon kind="download" /></div><h3>学習したモデルを、自分の環境へ。</h3><p>事前学習済みの特徴抽出部分と、学習後の分類部分をまとめたONNXを書き出します。</p><span>ONNX + ラベル + 実行例 + 検証レポート</span></div>}
           </section>
