@@ -30,13 +30,17 @@ export function TryImage({ model, labels }: { model: ArrayBuffer; labels: string
   const [trial, setTrial] = useState<Trial | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const choose = useRef<HTMLButtonElement>(null);
-  const current = useRef<Worker | null>(null);
+  const inference = useRef<{ worker: Worker; pending: boolean } | null>(null);
   const requestId = useRef(0);
 
   function dispose() {
-    const worker = current.current;
-    current.current = null;
-    worker?.postMessage({ type: 'dispose' } satisfies InferenceRequest);
+    const active = inference.current;
+    inference.current = null;
+    if (!active) return;
+    // A dispose message can wait forever behind a stalled worker script or WASM load.
+    // Stop in-flight work with its private WASM heap. An idle session can release normally.
+    if (active.pending) active.worker.terminate();
+    else active.worker.postMessage({ type: 'dispose' } satisfies InferenceRequest);
   }
 
   useEffect(() => dispose, [model]);
@@ -52,25 +56,28 @@ export function TryImage({ model, labels }: { model: ArrayBuffer; labels: string
     setTrial({ status: 'pending', name: file.name });
     function fail() {
       if (id !== requestId.current) return;
-      current.current?.terminate();
-      current.current = null;
+      inference.current?.worker.terminate();
+      inference.current = null;
       setTrial({ status: 'error', message: '判定を開始できませんでした。もう一度お試しください。' });
     }
     try {
-      if (!current.current) {
+      if (!inference.current) {
         const worker = new Worker(new URL('./inference.worker.ts', import.meta.url), { type: 'module' });
-        current.current = worker;
+        inference.current = { worker, pending: false };
         // Structured clone once per model. Never transfer the training result's buffer.
         worker.postMessage({ type: 'load', model } satisfies InferenceRequest);
       }
-      const worker = current.current;
+      const active = inference.current;
+      const { worker } = active;
+      active.pending = true;
       worker.onerror = event => {
         event.preventDefault();
-        if (current.current === worker) fail();
+        if (inference.current === active) fail();
       };
-      worker.onmessageerror = () => { if (current.current === worker) fail(); };
+      worker.onmessageerror = () => { if (inference.current === active) fail(); };
       worker.onmessage = ({ data }: MessageEvent<InferenceReply>) => {
-        if (current.current !== worker || id !== requestId.current || data.id !== id) return;
+        if (inference.current !== active || id !== requestId.current || data.id !== id) return;
+        active.pending = false;
         worker.onmessage = null;
         if ('error' in data) {
           // ORT caches a failed WASM initialization in this worker. Retry in a fresh one.
@@ -131,6 +138,11 @@ export function TryImage({ model, labels }: { model: ArrayBuffer; labels: string
         </div>}
       </div>
       {trial?.status === 'error' && <p role="alert" className="inline-error">{trial.message}</p>}
+      {trial && trial.status !== 'ready' && (
+        <button type="button" className="text-button" onClick={clear}>
+          {trial.status === 'pending' ? '判定を中止' : '判定をクリア'}
+        </button>
+      )}
     </section>
   );
 }

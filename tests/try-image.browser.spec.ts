@@ -65,6 +65,7 @@ test('tries a new image locally and matches the independently downloaded classif
   });
   page.on('websocket', socket => unexpected.push(socket.url()));
   page.on('pageerror', error => unexpected.push(error.message));
+  await page.clock.install();
   // Inspect the real Worker messages without exposing test state in the application.
   await page.addInitScript(() => {
     window.Worker = class extends Worker {
@@ -79,6 +80,16 @@ test('tries a new image locally and matches the independently downloaded classif
   });
   await page.goto('./');
   await page.getByRole('button', { name: 'サンプルで試す' }).click();
+  await expect(page.getByText('12 / 64 枚')).toBeVisible();
+  // Let the sample data commit before measuring the effect of an image trial.
+  const status = page.locator('.local-storage-status');
+  const autosave = await status.isVisible();
+  if (autosave) await expect(status).toContainText('このブラウザに保存済み');
+  const storage = () => context.storageState({ indexedDB: true });
+  const beforeTrial = await storage();
+  if (autosave) {
+    expect(beforeTrial.origins).toMatchObject([{ indexedDB: [{ name: 'open-vision-builder-classification-draft-v1' }] }]);
+  }
   await train(page);
   const panel = page.locator('#result');
   const evaluation = panel.getByRole('region', { name: '評価画像を確認' });
@@ -135,6 +146,19 @@ test('tries a new image locally and matches the independently downloaded classif
   await page.setViewportSize({ width: 390, height: 844 });
   await panel.screenshot({ path: 'artifacts/browser/try-after-narrow.png' });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.clock.runFor(1_000); // Beyond the 700 ms draft debounce.
+  expect(await storage()).toEqual(beforeTrial);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'サンプルで試す' })).toBeEnabled();
+  if (autosave) {
+    await expect(status).toContainText('前回の作業を復元');
+    await expect(page.locator('.dataset-totals strong')).toHaveText(['2', '8', '4']);
+  }
+  await expect(panel.getByText(file.name)).toHaveCount(0);
+  await expect(panel.locator('meter')).toHaveCount(0);
+  await expect(panel.getByRole('button', { name: 'モデル一式をダウンロード' })).toHaveCount(0);
+  await page.clock.runFor(1_000);
+  expect(await storage()).toEqual(beforeTrial);
   expect(unexpected).toEqual([]);
 });
 
@@ -179,6 +203,9 @@ test('rejects bad images, ignores stale predictions and releases previews and wo
   await expect(trial.locator('meter')).toHaveCount(0);
   await expect(preview).toHaveCount(0);
   expect(await revoked(url!)).toBe(true);
+  await trial.getByRole('button', { name: '判定をクリア' }).click();
+  await expect(trial.getByRole('alert')).toHaveCount(0);
+  await expect.poll(() => page.workers().length).toBe(0);
   await input.setInputFiles(orange);
   await input.setInputFiles(blue);
   await input.setInputFiles(orange);
@@ -189,6 +216,14 @@ test('rejects bad images, ignores stale predictions and releases previews and wo
   await expect(preview).not.toHaveAttribute('src', oldPreview!);
   await expect(trial.getByText(orange.name)).toBeVisible();
   expect(await revoked(oldPreview!)).toBe(true);
+  await page.evaluate(() => { window.holdPrediction = true; });
+  await input.setInputFiles(blue);
+  await page.waitForFunction(() => !!window.releasePrediction);
+  await trial.getByRole('button', { name: '判定を中止' }).click();
+  await page.evaluate(() => window.releasePrediction!());
+  await expect(trial.getByRole('button', { name: '画像を1枚選ぶ' })).toBeFocused();
+  await expect(trial.locator('meter')).toHaveCount(0);
+  await expect.poll(() => page.workers().length).toBe(0);
   await page.evaluate(() => { window.holdPrediction = true; });
   await input.setInputFiles(blue);
   await page.waitForFunction(() => !!window.releasePrediction);
@@ -214,6 +249,33 @@ test('rejects bad images, ignores stale predictions and releases previews and wo
   await expect(page.getByRole('button', { name: 'モデル一式をダウンロード' })).toHaveCount(0);
   await expect.poll(() => page.workers().length).toBe(0);
   expect(await revoked(finalUrl!)).toBe(true);
+});
+
+test('editing a project stops inference even if the WASM module never arrives', async ({ page, context }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'サンプルで試す' }).click();
+  await train(page);
+  const png = await picture(page, 'waiting.png', '#ed632e');
+  let blocked = false;
+  let resume!: () => void;
+  const pending = new Promise<void>(resolve => { resume = resolve; });
+  await context.route('**/runtime/onnxruntime/*.mjs', async route => {
+    blocked = true;
+    await pending;
+    await route.continue();
+  }, { times: 1 });
+  try {
+    await page.getByLabel('判定する画像を選択').setInputFiles(png);
+    await expect.poll(() => blocked, { timeout: 30_000 }).toBe(true);
+    await expect(page.getByText(/waiting.png を判定中/)).toBeVisible();
+    await expect.poll(() => page.workers().length).toBe(1);
+    await page.getByLabel('クラス1の名前').fill('編集中');
+    await expect(page.getByLabel('判定する画像を選択')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'モデル一式をダウンロード' })).toHaveCount(0);
+    await expect.poll(() => page.workers().length, { timeout: 3_000 }).toBe(0);
+  } finally {
+    resume();
+  }
 });
 
 test('retries with the same model after an interrupted WASM runtime load', async ({ page, context }) => {
