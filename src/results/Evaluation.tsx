@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { Prediction, Sample } from '../protocol';
+import { ConfusionMatrix } from './ConfusionMatrix';
+import type { ConfusionCell } from './confusion-matrix';
 import { formatScore } from './scores';
 import './evaluation.css';
 
@@ -9,41 +11,42 @@ interface Props {
   samples: (Pick<Sample, 'id' | 'name' | 'split'> & { preview: string })[];
 }
 
+type Filter = 'all' | 'mistakes' | ConfusionCell;
+
 export function Evaluation({ labels, predictions, samples }: Props) {
-  const [mistakesOnly, setMistakesOnly] = useState(true);
+  const [filter, setFilter] = useState<Filter>('mistakes');
   const [expanded, setExpanded] = useState<string | null>(null);
+  function select(next: Filter) {
+    setFilter(next);
+    setExpanded(null);
+  }
+
   // The dataset owns these URLs. Names can repeat, even within the same class.
   const images = new Map(samples.filter(sample => sample.split === 'test').map(sample => [sample.id, sample]));
-  const totals = labels.map(() => ({ correct: 0, count: 0 }));
-  const rows = predictions.map((prediction, index) => {
-    const { actual, predicted, id } = prediction;
-    const correct = actual === predicted;
-    totals[actual].count++;
-    if (correct) totals[actual].correct++;
-    return { prediction, image: images.get(id), number: index + 1, correct };
-  });
+  const rows = predictions.map((prediction, index) => ({
+    prediction, image: images.get(prediction.id), number: index + 1, correct: prediction.actual === prediction.predicted,
+  }));
   const mistakes = rows.filter(row => !row.correct);
-  const visible = mistakesOnly ? mistakes : rows;
+  const selected = typeof filter === 'object' ? filter : null;
+  const visible = selected
+    ? rows.filter(({ prediction }) => prediction.actual === selected.actual && prediction.predicted === selected.predicted)
+    : filter === 'mistakes' ? mistakes : rows;
 
   return (
     <section className="evaluation" aria-labelledby="evaluation-heading">
       <div className="evaluation-heading">
         <h3 id="evaluation-heading">評価画像を確認</h3>
         <div role="group" aria-label="評価画像の絞り込み">
-          <button type="button" aria-pressed={!mistakesOnly} onClick={() => setMistakesOnly(false)}>
+          <button type="button" aria-pressed={filter === 'all'} onClick={() => select('all')}>
             すべて <span>{rows.length}</span>
           </button>
-          <button type="button" aria-pressed={mistakesOnly} onClick={() => setMistakesOnly(true)}>
+          <button type="button" aria-pressed={filter === 'mistakes'} onClick={() => select('mistakes')}>
             誤分類のみ <span>{mistakes.length}</span>
           </button>
         </div>
       </div>
-      <p>クラス別の正解数 / 評価枚数</p>
-      <dl className="evaluation-totals">
-        {totals.map(({ correct, count }, index) => <div key={index}>
-          <dt>{labels[index]}</dt><dd>{correct} / {count} 枚</dd>
-        </div>)}
-      </dl>
+      <ConfusionMatrix labels={labels} predictions={predictions} selected={selected}
+        onSelect={cell => select(cell ?? 'all')} />
       {visible.length === 0 ? <p role="status" className="evaluation-empty">誤分類はありません。</p> :
         <ol aria-label="画像ごとの評価">
           {visible.map(({ prediction, image, number, correct }) => (

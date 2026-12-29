@@ -1,0 +1,40 @@
+.matrix-key { display: inline-block; margin-right: 6px; color: var(--navy); font-weight: 700; }
+.confusion-matrix { margin: 18px 0 10px; }
+.matrix-heading { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
+.matrix-heading h4 { margin: 0 auto 0 0; color: var(--navy); font-size: 13px; }
+.matrix-heading span { display: inline-flex; gap: 5px; align-items: center; font-size: 11px; }
+.matrix-heading span::before { content: ''; width: 9px; height: 9px; border-radius: 2px; background: var(--marker); }
+.matrix-match { --marker: #24847a; --fill: #e1f4ee; --ink: #106357; }
+.matrix-mistake { --marker: #c96832; --fill: #ffe9da; --ink: #933d18; }
+
+.matrix-scroll { overflow-x: auto; scroll-padding-inline-start: 104px; }
+.matrix-scroll table { width: 100%; border-spacing: 0; text-align: center; }
+.matrix-scroll th { padding: 5px 3px; font-weight: 600; }
+.matrix-scroll th:first-child {
+  position: sticky;
+  left: 0;
+  width: 104px;
+  min-width: 104px;
+  background: white;
+  text-align: left;
+}
+.matrix-scroll .matrix-axes { font-size: 11px; white-space: nowrap; }
+.matrix-scroll td { min-width: 52px; padding: 2px; }
+.matrix-scroll button {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: var(--fill);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+.matrix-scroll button:disabled { background: #f3f6f8; color: #677b88; font-weight: 400; cursor: default; }
+.matrix-scroll button:enabled:hover { border-color: var(--marker); }
+.matrix-scroll button[aria-pressed="true"] { background: var(--ink); color: white; }
+.matrix-scroll button:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+.matrix-selection { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-top: 6px; min-height: 30px; }
+.matrix-selection strong { color: var(--navy); }
+.matrix-selection button { flex-shrink: 0; color: #076968; }
