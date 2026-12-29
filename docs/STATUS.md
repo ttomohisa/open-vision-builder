@@ -77,11 +77,17 @@ canonical PNG・花5クラス・Small の固定 backbone とヘッド学習・�
 | 検出の未解決 | **G1: 中間特徴量の一致は FAIL**。全3入力の元 PyTorch / ORT 比較を保存。最初の Conv の FP32 差と後段での増幅を確認したが、全演算の同等性を証明したものではない。検出 UI・独自クラス・完全 fine-tuning・精度は未実装/未検証 |
 | 実データ品質 | 分類の花5クラスは browser/native とも評価15/20、macro F1 0.7504761905で限定条件内。controller ERROR は保持し、G4全体・一般化品質を認定しない。検出は事前の学習改善条件未達。Mediumは未検証 |
 | 環境 | Linux x86_64 / Headless Chrome 156.0.8078.4 / WASM、非隔離サブパス。一般 PC、Edge、WebGPU、edge 端末は未認定 |
-| 資源と継続性 | 経路の経過時間をレポート。ピークメモリ未測定。中断・古い結果の無効化は検証済み。分類 ZIP バックアップは #9 でマージ済み。IndexedDB の作業自動保存は #10 で確認。optimizerの再開・OPFS連携は未実装 |
+| 資源と継続性 | 分類 Small の Cloud Chromium で時間・応答・ピークメモリを測定。一般 PC は未確認。中断・古い結果の無効化は検証済み。分類 ZIP バックアップは #9 でマージ済み。IndexedDB の作業自動保存は #10 で確認。optimizerの再開・OPFS連携は未実装 |
 | データ非送信 | 既存の公開生成データ試験に加え、花写真試験でも記録した要求は同一 origin の GET。strict controller は任意 build-info GET 一件で ERROR を保持。運営 API / DB なし |
 | GitHub Pages | PR #3 の実サイトで分類学習・ZIP・Python 一致を検証済み。新しい公開は commit と Actions を再確認。検出の未認定モデルは Pages に含めない |
 | Cloudflare | 静的 dist と base 指定手順を用意。Cloudflare への実デプロイは未実施 |
 | 利用条件 | 分類 Small と検証用 D-FINE Nano COCO の正確な重み・変換元・Apache 表示を固定し、成果物に同梱。Objects365 重みは使わない。アプリ本体のライセンスは未選定 |
+
+### 分類の再学習で固定特徴を再利用する試験（2026-12-29 UTC）
+
+[PR #15](https://github.com/ttomohisa/open-vision-builder/pull/15) で main `ef23147` の計測用ビルドを比較した。[12・32・64枚の結果と手順](verification/2026-12-29-classification-feature-reuse.md) と [集計](verification/evidence/2026-12-29-classification-feature-reuse.json) を参照。64枚は4組中3組で再実行が短縮したが、組ごとの短縮率の中央値13.6%は目標の20%に届かず、再利用時の中央値も13.26秒だった。32枚・64枚で初回の時間比も条件を外れた。
+
+同じ入力で完全 ONNX と各評価予測は一致した。差し替えた1枚だけを再計算し、中断後のやり直しと再読込後の全件再計算も確認した。[ADR 0006](decisions/0006-classification-feature-reuse.md) に従い、製品への採用は保留する。製品は各回全件を計算する。64枚上限・IndexedDB 保存は維持し、途中の重みからの再開は未対応。
 
 ### 分類の1枚判定と誤分類の確認（2026-12-29）
 
