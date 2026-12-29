@@ -1,21 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { storedDraft } from './draft-storage';
 
 const saved = 'このブラウザに保存済みです。ZIPバックアップも定期的に保存してください。';
-
-async function savedClassName(page: import('@playwright/test').Page): Promise<string | undefined> {
-  return page.evaluate(() => new Promise<string | undefined>((resolve, reject) => {
-    const request = indexedDB.open('open-vision-builder-classification-draft-v1', 1);
-    request.onsuccess = () => {
-      const db = request.result;
-      const tx = db.transaction('drafts', 'readonly');
-      const data = tx.objectStore('drafts').get('current');
-      data.onsuccess = () => resolve(data.result?.labels?.[0]);
-      tx.oncomplete = () => db.close();
-      tx.onabort = () => { db.close(); reject(tx.error); };
-    };
-    request.onerror = () => reject(request.error);
-  }));
-}
 
 test('autosave survives reload with source images, class names and unfinished settings', async ({ page }) => {
   await page.goto('./');
@@ -24,14 +10,14 @@ test('autosave survives reload with source images, class names and unfinished se
   await page.getByLabel('クラス1の名前').fill('ローカル保存');
   await page.locator('details.settings summary').click();
   await page.locator('input[type="number"]').first().fill('27');
-  await expect.poll(() => savedClassName(page), { timeout: 20_000 }).toBe('ローカル保存');
+  await expect.poll(() => storedDraft(page), { timeout: 20_000 }).toMatchObject({ labels: ['ローカル保存', '寒色'], epochs: '27' });
   await page.reload();
   await expect(page.getByLabel('クラス1の名前')).toHaveValue('ローカル保存');
   await page.locator('details.settings summary').click();
   await expect(page.locator('input[type="number"]').first()).toHaveValue('27');
   await expect(page.getByText('12 / 64 枚')).toBeVisible();
   await page.getByLabel('クラス1の名前').fill(''); // incomplete drafts must still autosave
-  await expect.poll(() => savedClassName(page), { timeout: 20_000 }).toBe('');
+  await expect.poll(async () => (await storedDraft(page))?.labels[0], { timeout: 20_000 }).toBe('');
   await page.reload();
   await expect(page.getByLabel('クラス1の名前')).toHaveValue('');
   await expect(page.getByText('12 / 64 枚')).toBeVisible();
@@ -45,7 +31,7 @@ test('stale second tab cannot silently overwrite a newer local draft', async ({ 
   await second.goto('./');
   await expect(second.getByText('12 / 64 枚')).toBeVisible();
   await page.getByLabel('クラス1の名前').fill('先に更新したタブ');
-  await expect.poll(() => savedClassName(page), { timeout: 20_000 }).toBe('先に更新したタブ');
+  await expect.poll(async () => (await storedDraft(page))?.labels[0], { timeout: 20_000 }).toBe('先に更新したタブ');
   await second.getByLabel('クラス1の名前').fill('古いタブからの変更');
   await expect(second.getByText('別のタブで保存内容が更新されました。', { exact: false })).toBeVisible({ timeout: 20_000 });
   await second.reload();
@@ -77,6 +63,7 @@ test('aborted IndexedDB write leaves the previous successful draft recoverable',
 });
 
 test('corrupted saved image hash blocks autoload rather than silently overwriting the record', async ({ page }) => {
+  await page.clock.install();
   await page.goto('./');
   await page.getByRole('button', { name: 'サンプルで試す' }).click();
   await expect(page.getByText(saved)).toBeVisible({ timeout: 20_000 });
@@ -101,18 +88,9 @@ test('corrupted saved image hash blocks autoload rather than silently overwritin
   await page.reload();
   await expect(page.getByText('保存した画像のSHA-256が一致しません。')).toBeVisible();
   await expect(page.getByText('0 / 64 枚')).toBeVisible();
-  // The unchanged browser record is recoverable through an external ZIP backup;
-  // the app must not write a blank draft over the corrupted record.
-  const count = await page.evaluate(async () => new Promise<number>((resolve, reject) => {
-    const request = indexedDB.open('open-vision-builder-classification-draft-v1', 1);
-    request.onsuccess = () => {
-      const db = request.result;
-      const tx = db.transaction('drafts');
-      const value = tx.objectStore('drafts').get('current');
-      value.onsuccess = () => resolve(value.result.images.length);
-      tx.oncomplete = () => db.close();
-    };
-    request.onerror = () => reject(request.error);
-  }));
-  expect(count).toBe(12);
+  // Give a mistaken autosave time to overwrite the damaged record.
+  await page.clock.runFor(1_000);
+  const record = await storedDraft(page);
+  expect(record?.imageHashes).toHaveLength(12);
+  expect(record?.imageHashes[0]).toBe('0'.repeat(64));
 });
