@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Evaluation } from './results/Evaluation';
 import { TryImage } from './results/TryImage';
+import { TabFeatures } from './ml/job-features';
 import type { Sample, Split, WorkerRequest, WorkerResponse } from './protocol';
 import { fitsProjectZip, MAX_IMAGES, validateImageSelection } from './project-images';
 import { checkRestoredImageDimensions, exportClassificationProject, importClassificationProject, MAX_PROJECT_ARCHIVE_BYTES } from './project-backup';
@@ -12,7 +13,7 @@ const INITIAL_EPOCHS = '40';
 const INITIAL_LEARNING_RATE = '0.01';
 const AUTOSAVE_DELAY_MS = 700;
 type PreviewSample = Sample & { preview: string; synthetic: boolean };
-type Result = Extract<WorkerResponse, { type: 'result' }>;
+type Result = Omit<Extract<WorkerResponse, { type: 'result' }>, 'updates'>;
 type Progress = Extract<WorkerResponse, { type: 'progress' }>;
 type BuildInfo = { commit?: string; sha?: string; pr?: number | string };
 
@@ -97,6 +98,7 @@ export default function App() {
   const committedDraftRef = useRef<(LoadedDraft & { message: string }) | null>(null);
   const draftSaveTicketRef = useRef(0);
   const draftWriteRef = useRef<Promise<void>>(Promise.resolve());
+  const [features] = useState(() => new TabFeatures());
   const workerRef = useRef<Worker | null>(null);
   const projectInputRef = useRef<HTMLInputElement | null>(null);
   const jobIdRef = useRef(0);
@@ -127,6 +129,7 @@ export default function App() {
       jobIdRef.current += 1;
       for (const url of urlsRef.current) URL.revokeObjectURL(url);
       urlsRef.current.clear();
+      features.clear();
     };
   }, []);
 
@@ -277,7 +280,10 @@ export default function App() {
   function updateSamples(next: PreviewSample[]) {
     const retained = new Set(next.map(sample => sample.preview));
     for (const sample of samplesRef.current) {
-      if (!retained.has(sample.preview)) releasePreview(sample);
+      if (!retained.has(sample.preview)) {
+        features.remove(sample.file);
+        releasePreview(sample);
+      }
     }
     samplesRef.current = next;
     setSamples(next);
@@ -367,7 +373,9 @@ export default function App() {
         if (!isCurrent() || data.id !== id) return;
         if (data.type === 'progress') setProgress(data);
         else if (data.type === 'result') {
-          setResult(data);
+          const { updates, ...completed } = data;
+          features.publish(samples, updates);
+          setResult(completed);
           setProgress(null);
           finish();
         } else if (data.type === 'cancelled') {
@@ -398,7 +406,7 @@ export default function App() {
         finish();
       };
       const request: WorkerRequest = {
-        type: 'run', id, labels: trimmedLabels,
+        type: 'run', id, labels: trimmedLabels, previous: features.select(samples),
         samples: samples.map(({ id: sampleId, name, label, split, file }) => ({ id: sampleId, name, label, split, file })),
         epochs: epochCount, learningRate: rate,
       };

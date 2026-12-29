@@ -5,6 +5,7 @@ import { trainHead, predictHead } from './ml/head';
 import { exportClassifier } from './ml/onnx';
 import { preprocessRgba, referenceRgba } from './ml/preprocess';
 import { decodeImage } from './ml/decode';
+import { featureSpace, lookup, validVector, type FeatureUpdate } from './ml/job-features';
 import type { ModelManifest, NativeReference } from './ml/types';
 import type { RunRequest, RunSummary, WorkerRequest, WorkerResponse, Prediction } from './protocol';
 
@@ -55,11 +56,15 @@ function compare(actual: ArrayLike<number>, expected: ArrayLike<number>, context
   return maxAbs;
 }
 
-async function infer(session: ort.InferenceSession, name: string, input: Float32Array): Promise<Record<string, Float32Array>> {
+async function infer(session: ort.InferenceSession, name: string, input: Float32Array, features?: ModelManifest['features']): Promise<Record<string, Float32Array>> {
   const tensor = new ort.Tensor('float32', input, [1, 3, 224, 224]);
   let outputs: ort.InferenceSession.OnnxValueMapType | undefined;
   try {
     outputs = await session.run({ [name]: tensor });
+    if (features) {
+      const dims = outputs[features.name]?.dims;
+      if (dims?.length !== 2 || dims[0] !== 1 || dims[1] !== features.size) throw new Error('基盤モデルの特徴出力が一致しません。');
+    }
     const copies: Record<string, Float32Array> = {};
     for (const [key, value] of Object.entries(outputs)) {
       if (!(value.data instanceof Float32Array)) throw new Error('FP32 以外のモデル出力です。');
@@ -87,7 +92,7 @@ async function loadModel(): Promise<Prepared> {
   const session = await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
   try {
     const referenceInput = preprocessRgba(referenceRgba(), 40, 32);
-    const outputs = await infer(session, manifest.input.name, referenceInput);
+    const outputs = await infer(session, manifest.input.name, referenceInput, manifest.features);
     const nativeError = Math.max(compare(outputs[manifest.features.name], reference.native.features, '元モデルの特徴'), compare(outputs[manifest.originalOutput], reference.native.logits, '元モデルの分類'));
     return { manifest, bytes, reference, session, nativeError, referenceInput, referenceFeatures: outputs[manifest.features.name] };
   } catch (error) { await session.release(); throw error; }
@@ -131,6 +136,8 @@ async function run(request: RunRequest): Promise<void> {
   const trainFeatures: number[] = [], trainLabels: number[] = [];
   const tests: { input: Float32Array; features: Float32Array; id: string; actual: number }[] = [];
   const seenImages = new Set<string>();
+  const space = await sha256(new TextEncoder().encode(featureSpace(model.manifest)));
+  const updates: FeatureUpdate[] = [];
   for (let i = 0; i < request.samples.length; i++) {
     check(id);
     const sample = request.samples[i];
@@ -139,8 +146,14 @@ async function run(request: RunRequest): Promise<void> {
     const imageHash = await sha256(new Uint8Array(input.buffer));
     if (seenImages.has(imageHash)) throw new Error('同一の画像が重複しています。学習用と評価用には別の画像を使ってください。');
     seenImages.add(imageHash);
-    const outputs = await infer(model.session, model.manifest.input.name, input);
-    const features = outputs[model.manifest.features.name];
+    let features = lookup(request.previous?.[i], space, imageHash);
+    if (!features) {
+      const outputs = await infer(model.session, model.manifest.input.name, input, model.manifest.features);
+      const values = outputs[model.manifest.features.name];
+      if (!validVector(values)) throw new Error('基盤モデルの特徴量を確認できませんでした。');
+      updates.push({ index: i, feature: { inputHash: imageHash, space, values } });
+      features = values;
+    }
     if (sample.split === 'train') { trainFeatures.push(...features); trainLabels.push(sample.label); }
     else tests.push({ input, features, id: sample.id, actual: sample.label });
   }
@@ -201,7 +214,8 @@ async function run(request: RunRequest): Promise<void> {
   check(id);
   const archiveBuffer = new Uint8Array(archive).buffer;
   const modelBuffer = new Uint8Array(bytes).buffer;
-  post({ type: 'result', id, summary, archive: archiveBuffer, model: modelBuffer, report: reportText }, [archiveBuffer, modelBuffer]);
+  post({ type: 'result', id, summary, archive: archiveBuffer, model: modelBuffer, report: reportText, updates },
+    [archiveBuffer, modelBuffer, ...updates.map(update => update.feature.values.buffer)]);
 }
 
 worker.onmessage = (event: MessageEvent<WorkerRequest>) => {
