@@ -174,15 +174,15 @@ node scripts/run_classification_real.mjs
 
 ### 検出の公開実画像での限定した学習影響比較（開発者用）
 
-[事前登録した計画](docs/superpowers/plans/2026-10-25-dfine-own-prefix-impact.md)に従い、各 runtime 自身の frozen-prefix 特徴を使う12 step の比較を行うコードを用意しています。[画像・注釈・分割・利用条件](docs/verification/2026-10-25-impact-data.md)を固定し、同じ特徴・重みの対照が失敗した場合は停止します。
+[公開 COCO 画像・注釈・分割](docs/verification/2026-10-25-impact-data.md)を固定し、[SGD の比較](docs/verification/2026-10-25-own-prefix-impact.md)と [AdamW の限定比較](docs/verification/2026-12-29-dfine-head-adamw.md)を各1回実施しました。検出用モデルを準備した後、以下で入力と Chromium 内のモジュール読込を確認できます。どちらの `--check` も推論・学習を行いません。
 
 ```bash
 artifacts/p1b/.venv-detector/bin/python scripts/prepare_detector_impact_data.py
 node scripts/run_detector_impact.mjs --check
-node scripts/run_detector_impact.mjs
+node scripts/run_detector_impact.mjs --adamw --check
 ```
 
-`--check` は固定ファイルと Chromium 内の module 読込までの事前確認です。推論・学習は行いません。引数なしの実験は最大15分で、既存の出力先 `artifacts/p1d/run/` を上書きしません。`status.json`、途中対照、全勾配・更新、比較、完全 ONNX を保存します。数値条件外の結果も保存し、構造・hash・実行エラーは非0終了します。実測の有無と結果は [STATUS](docs/STATUS.md)を確認してください。これらの開発用モデル・画像を Pages に公開したり、元の G1 FAIL を変更したりする処理ではありません。
+両計画とも上限の1回を使用済みで、AdamW の測定は PyTorch の学習改善条件で停止しました。引数なしは [#6 の計画](docs/superpowers/plans/2026-10-25-dfine-own-prefix-impact.md)（`artifacts/p1d/run/`）、`--adamw --run` は [PyTorch の改善を先に判定する計画](docs/verification/2026-12-29-dfine-head-adamw-plan.md)（`artifacts/p1f/head-adamw/`）の本測定を開始するので、通常の検証では使いません。各15分以内で、既存の結果は上書きしません。構造・ハッシュ・実行エラーは非0終了します。数値条件の未達は各出力先の `status.json` の `passed` と `decision` に残ります。調査用ファイルは Pages に含めず、G1 の不合格を維持します。
 
 ## 製品として守る方針
 

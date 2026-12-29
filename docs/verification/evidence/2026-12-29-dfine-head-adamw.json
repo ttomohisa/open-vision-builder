@@ -1,0 +1,364 @@
+{
+  "schemaVersion": 1,
+  "scope": "Single AdamW experiment stopped after the native learning gate. No browser measurement, controls, evaluation AP50 or export.",
+  "baseCommit": "d0a312b0fda2559f49a5c96f6f1a4810df0331a5",
+  "preregistrationCommit": "5523d0823cb8e17e11aa2998b5ac6964d4d5de55",
+  "codeCommit": "74ed6a222322cd033381669236493f34e0154a6a",
+  "rawEvidence": {
+    "status.json": {
+      "sha256": "10412ea152b87d48ed9b89aa6d8c148d6c1131975d6e08486a5983ded504005e",
+      "bytes": 2164
+    },
+    "network.json": {
+      "sha256": "47e8ad350938469497b0433643007579db7f2cf5a93332904735229c93ed530b",
+      "bytes": 56
+    },
+    "browser.json": {
+      "sha256": "43a8a6b4ee4274449d744f40c54492ae8685701ab7d0d0c0d8d77aa4f50dd894",
+      "bytes": 5845
+    },
+    "reference/summary.json": {
+      "sha256": "a7719e49b1760edbd3f7c14cdc60fac5d8bfc901ee0d27380838e903bfbfd920",
+      "bytes": 641
+    },
+    "reference/reference.json": {
+      "sha256": "3c1976a866877be02af58a49420744e720e9714a82e3b4fb501e84e056876ea3",
+      "bytes": 88535648
+    },
+    "reference/source-state-hashes.json": {
+      "sha256": "2fe6bed14b7de22ccd2601d554ec62fa6885f4eea3486a125b52bf48cb15369f",
+      "bytes": 240881
+    }
+  },
+  "execution": {
+    "schemaVersion": 1,
+    "planSha256": "c0097ddfc27e1159803b2ea2880e35051c88c8153c51b634851400b6f43aa19e",
+    "datasetManifestSha256": "464570f5138ddfdd159892a9e3a9a4723d45ee335de1bc93965bc93fc6b289a6",
+    "status": "stopped",
+    "passed": false,
+    "detectorQualification": "FAIL",
+    "releaseReady": false,
+    "controls": [],
+    "startedAt": "2026-12-29T17:56:02.917Z",
+    "environment": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "architecture": "x64",
+      "browser": "156.0.8078.4"
+    },
+    "harnessSha256": "87f3e3b2f0c4ac814226bdbcd723ab16f6ba8fe1ce1dcdca27b19abe3bb0eb94",
+    "codeSha256": {
+      "scripts/run_detector_impact.mjs": "213024c0b1e23ed9e161e86fa2351986f18e8d2745cfd3b25e825b6cc62da63e",
+      "scripts/detector-impact-state.mjs": "9d13559833bd869379c4263f6045af29b7bba58d83f917bc97cb76d6fc55320b",
+      "scripts/detector_impact_reference.py": "b0f2c6621326c081c53d63f3d8a66ee597b21e2cdba0ce744e39087f1cc55a6f",
+      "scripts/verify_detector_impact_export.py": "9cc1d413180daff27a86c61745a66e7ad3bf6f8eb84ddb17e9c0926b16bcb844",
+      "tests/fixtures/detection-impact-browser.ts": "c37fb528141824aa9d023a4ba10bfed41778b6c00e0b8cbde9673a96df67dd9a",
+      "tests/fixtures/detector-training-tolerances.json": "f2dad71eb0d26ef02a1164632d169783ff7f392089c6a036f5c2b4001df1ee5c",
+      "tests/fixtures/detector-adamw.ts": "34b6e45fafbb129ac4df1b8f3124569a1c0966e9e33b86150f025b6abfda1cc1"
+    },
+    "progress": {
+      "status": "stopped",
+      "completedSteps": 0,
+      "controls": [],
+      "reason": "native-learning-gate-failure"
+    },
+    "durationSeconds": 37.800745375,
+    "native": {
+      "schemaVersion": 1,
+      "status": "completed",
+      "planSha256": "c0097ddfc27e1159803b2ea2880e35051c88c8153c51b634851400b6f43aa19e",
+      "datasetManifestSha256": "464570f5138ddfdd159892a9e3a9a4723d45ee335de1bc93965bc93fc6b289a6",
+      "steps": 12,
+      "frozenUnchanged": true,
+      "durationSeconds": 33.76158724200013,
+      "trace": {
+        "file": "reference.json",
+        "sha256": "3c1976a866877be02af58a49420744e720e9714a82e3b4fb501e84e056876ea3",
+        "bytes": 88535648
+      },
+      "detectorQualification": "FAIL",
+      "releaseReady": false,
+      "learning": {
+        "trainTotalBefore": 0.905443012714386,
+        "trainTotalAfter": 0.8985624462366104,
+        "parameterDeltaL2": {
+          "localization": 0.12088316209405821,
+          "classification": 0.06258052082207595
+        }
+      },
+      "passed": false,
+      "trainLossReduction": 0.007599115992014384
+    },
+    "decision": "native-learning-gate-failure"
+  },
+  "network": {
+    "requests": [],
+    "unexpectedRequests": [],
+    "pageErrors": []
+  },
+  "reference": {
+    "runtime": {
+      "torch": "2.6.0+cpu",
+      "numpy": "2.2.3",
+      "threads": 1
+    },
+    "sourceCheckpointSha256": "19e06bdc873da819920a8d373b879721a5b9759d822f8213220bb09abbdab58b",
+    "preparedArtifacts": {
+      "headWeights": {
+        "sha256": "5d69993cf89f6d9d23ddce01ae8033f761e6c4b40f99931bb85b741180b68953",
+        "bytes": 1829485
+      },
+      "detector.onnx": {
+        "sha256": "4f282002c297af2835e038ea928e40cbcf56380321a914f85fd165e5aded8248",
+        "bytes": 16161249
+      },
+      "frozen-prefix.onnx": {
+        "sha256": "71f3591bcd5f33b6e23d152816e7eea7f81296771625bc932bcf0ccd6a7bdcf3",
+        "bytes": 15883227
+      }
+    },
+    "unchangedSourceTensors": 668,
+    "frozenLqeTensors": 4,
+    "initialReconstructionPassed": 10,
+    "trainingEndpoints": [
+      {
+        "id": "000000000785",
+        "inputSha256": "f6fbbbaa4b4acf0eeba4a06609d6c98e4faac5b831227292c478cc5d44ed1141",
+        "initial": {
+          "vfl": 0.2851109206676483,
+          "l1": 0.01684090867638588,
+          "giou": 0.08436831831932068,
+          "total": 0.5380520820617676
+        },
+        "final": {
+          "vfl": 0.2804296314716339,
+          "l1": 0.016216162592172623,
+          "giou": 0.081748366355896,
+          "total": 0.5250071883201599
+        },
+        "matchingUnchanged": true
+      },
+      {
+        "id": "000000000885",
+        "inputSha256": "7b2dfbddffe438b38c30e2932f6450adf5f51ab8a809287be013dd0761e3b15b",
+        "initial": {
+          "vfl": 0.5016231536865234,
+          "l1": 0.036343589425086975,
+          "giou": 0.2637993097305298,
+          "total": 1.210939645767212
+        },
+        "final": {
+          "vfl": 0.4987318217754364,
+          "l1": 0.03618445619940758,
+          "giou": 0.26254701614379883,
+          "total": 1.2047481536865234
+        },
+        "matchingUnchanged": true
+      },
+      {
+        "id": "000000001268",
+        "inputSha256": "bc64a2fffa171e3b4e0d6d08f187e34d9699afdb6834515098bcddeb7cb65187",
+        "initial": {
+          "vfl": 0.7394599914550781,
+          "l1": 0.029740246012806892,
+          "giou": 0.1771639734506607,
+          "total": 1.242489218711853
+        },
+        "final": {
+          "vfl": 0.7368923425674438,
+          "l1": 0.029595015570521355,
+          "giou": 0.17606672644615173,
+          "total": 1.2370009422302246
+        },
+        "matchingUnchanged": true
+      },
+      {
+        "id": "000000002473",
+        "inputSha256": "0d86bd81359d5576a3de11119ded7eff7727040abd338f728a0618ca1a30671b",
+        "initial": {
+          "vfl": 0.33529868721961975,
+          "l1": 0.01300095021724701,
+          "giou": 0.11499384790658951,
+          "total": 0.6302911043167114
+        },
+        "final": {
+          "vfl": 0.33380910754203796,
+          "l1": 0.012937232851982117,
+          "giou": 0.11449912935495377,
+          "total": 0.6274935007095337
+        },
+        "matchingUnchanged": true
+      }
+    ],
+    "stepsBeforeUpdate": [
+      {
+        "step": 1,
+        "id": "000000000785",
+        "losses": {
+          "vfl": 0.2851109206676483,
+          "l1": 0.01684090867638588,
+          "giou": 0.08436831831932068,
+          "total": 0.5380520820617676
+        }
+      },
+      {
+        "step": 2,
+        "id": "000000000885",
+        "losses": {
+          "vfl": 0.5016593337059021,
+          "l1": 0.036346111446619034,
+          "giou": 0.2638271152973175,
+          "total": 1.2110440731048584
+        }
+      },
+      {
+        "step": 3,
+        "id": "000000001268",
+        "losses": {
+          "vfl": 0.739004373550415,
+          "l1": 0.02973734214901924,
+          "giou": 0.17716021835803986,
+          "total": 1.242011547088623
+        }
+      },
+      {
+        "step": 4,
+        "id": "000000002473",
+        "losses": {
+          "vfl": 0.3350220024585724,
+          "l1": 0.01299526821821928,
+          "giou": 0.1149604469537735,
+          "total": 0.6299192309379578
+        }
+      },
+      {
+        "step": 5,
+        "id": "000000000785",
+        "losses": {
+          "vfl": 0.2831322252750397,
+          "l1": 0.01659456267952919,
+          "giou": 0.08330413699150085,
+          "total": 0.5327132940292358
+        }
+      },
+      {
+        "step": 6,
+        "id": "000000000885",
+        "losses": {
+          "vfl": 0.5005161762237549,
+          "l1": 0.03628232330083847,
+          "giou": 0.26332366466522217,
+          "total": 1.2085751295089722
+        }
+      },
+      {
+        "step": 7,
+        "id": "000000001268",
+        "losses": {
+          "vfl": 0.7381608486175537,
+          "l1": 0.0296818595379591,
+          "giou": 0.17673230171203613,
+          "total": 1.240034818649292
+        }
+      },
+      {
+        "step": 8,
+        "id": "000000002473",
+        "losses": {
+          "vfl": 0.3345179557800293,
+          "l1": 0.012972943484783173,
+          "giou": 0.11477675288915634,
+          "total": 0.6289361715316772
+        }
+      },
+      {
+        "step": 9,
+        "id": "000000000785",
+        "losses": {
+          "vfl": 0.2817401587963104,
+          "l1": 0.016400951892137527,
+          "giou": 0.08249947428703308,
+          "total": 0.5287438631057739
+        }
+      },
+      {
+        "step": 10,
+        "id": "000000000885",
+        "losses": {
+          "vfl": 0.4995102286338806,
+          "l1": 0.036226652562618256,
+          "giou": 0.2628844380378723,
+          "total": 1.2064123153686523
+        }
+      },
+      {
+        "step": 11,
+        "id": "000000001268",
+        "losses": {
+          "vfl": 0.7373319864273071,
+          "l1": 0.029625805094838142,
+          "giou": 0.1763039082288742,
+          "total": 1.2380688190460205
+        }
+      },
+      {
+        "step": 12,
+        "id": "000000002473",
+        "losses": {
+          "vfl": 0.33396607637405396,
+          "l1": 0.012945523485541344,
+          "giou": 0.11456374824047089,
+          "total": 0.6278212070465088
+        }
+      }
+    ],
+    "trainedTensors": {
+      "model.decoder.bbox_embed.2.layers.0.weight": {
+        "elements": 16384,
+        "changedElements": 16256,
+        "squaredDeltaL2": 0.0053969824834283215
+      },
+      "model.decoder.bbox_embed.2.layers.0.bias": {
+        "elements": 128,
+        "changedElements": 127,
+        "squaredDeltaL2": 4.693432500358243e-05
+      },
+      "model.decoder.bbox_embed.2.layers.1.weight": {
+        "elements": 16384,
+        "changedElements": 12042,
+        "squaredDeltaL2": 0.003562780765494467
+      },
+      "model.decoder.bbox_embed.2.layers.1.bias": {
+        "elements": 128,
+        "changedElements": 119,
+        "squaredDeltaL2": 4.7076964405819155e-05
+      },
+      "model.decoder.bbox_embed.2.layers.2.weight": {
+        "elements": 16896,
+        "changedElements": 15676,
+        "squaredDeltaL2": 0.005498362955123233
+      },
+      "model.decoder.bbox_embed.2.layers.2.bias": {
+        "elements": 132,
+        "changedElements": 132,
+        "squaredDeltaL2": 6.060138440293034e-05
+      },
+      "model.decoder.class_embed.2.weight": {
+        "elements": 10240,
+        "changedElements": 10240,
+        "squaredDeltaL2": 0.0038663555004090798
+      },
+      "model.decoder.class_embed.2.bias": {
+        "elements": 80,
+        "changedElements": 80,
+        "squaredDeltaL2": 4.99660859532014e-05
+      }
+    }
+  },
+  "browser": {
+    "initialImages": 0,
+    "steps": 0,
+    "finalImages": 0,
+    "checkpoints": 0
+  }
+}

@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { ImpactProgress, validateImpactPlan, remainingTimeoutMs } from '../scripts/detector-impact-state.mjs';
 import plan from './fixtures/detector-impact-plan.json';
 import adam from './fixtures/detector-head-adamw-plan.json';
+import inputs from './fixtures/detector-impact-data.json';
+import evidence from '../docs/verification/evidence/2026-12-29-dfine-head-adamw.json';
 
 describe('bounded detector experiment controller', () => {
   it('provides an integer child-process timeout from a fractional monotonic clock', () => {
@@ -63,6 +65,24 @@ describe('native-first head experiment', () => {
     frozenUnchanged: true, learning: { trainTotalBefore: 100, trainTotalAfter: 99, parameterDeltaL2: { localization: 1, classification: 2 } },
   };
   const progress = () => new ImpactProgress(['a', 'b', 'c', 'd'], adam);
+
+  it('reconstructs the recorded stop from the four saved endpoints without running a model', () => {
+    const { execution, reference, browser } = evidence;
+    const train = inputs.images.filter(image => image.split === 'train').map(image => image.id);
+    expect(reference.trainingEndpoints.map(row => row.id)).toEqual(train);
+    expect(reference.stepsBeforeUpdate.map(row => row.id)).toEqual([...train, ...train, ...train]);
+    const mean = (key: 'initial' | 'final') => reference.trainingEndpoints.reduce((sum, row) => sum + row[key].total, 0) / train.length;
+    const norm = (group: string) => Math.sqrt(Object.entries(reference.trainedTensors)
+      .filter(([name]) => name.includes(group)).reduce((sum, [, tensor]) => sum + tensor.squaredDeltaL2, 0));
+    const learning = { trainTotalBefore: mean('initial'), trainTotalAfter: mean('final'),
+      parameterDeltaL2: { localization: norm('bbox_embed'), classification: norm('class_embed') } };
+    expect(learning).toEqual(execution.native.learning);
+    const state = new ImpactProgress(train, adam);
+    expect(state.recordNative({ ...execution.native, learning })).toEqual({ passed: false, trainLossReduction: execution.native.trainLossReduction });
+    expect(state.snapshot()).toEqual(execution.progress);
+    expect(browser).toEqual({ initialImages: 0, steps: 0, finalImages: 0, checkpoints: 0 });
+    expect(execution.decision).toBe('native-learning-gate-failure');
+  });
 
   it('binds the exact new plan and rejects optimizer substitution in either experiment', () => {
     expect(() => validateImpactPlan(adam, adam.datasetManifestSha256, hash)).not.toThrow();
