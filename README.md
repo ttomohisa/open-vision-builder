@@ -73,6 +73,10 @@ npm run preview
 
 「評価画像を確認」では、正解クラスごとの正解数 / 評価枚数を表示します。「誤分類のみ」と「すべて」を切り替え、画像・正解・予測・予測スコアを確認できます。画像を押すと拡大・縮小できます。スコアは各画像に対する softmax の出力で、正解率や実用時の品質を保証する値ではありません。再学習やデータの編集で以前の結果は消えます。
 
+**混同行列**は行が正解、列が予測です。たとえば「暖色」の行と「寒色」の列が交わる枚数を押すと、暖色を寒色と判定した画像だけが表示されます。対角線上の枚数を押すと正解した画像を確認できます。0枚のセルは選択できません。クラス名が長い場合や、連続する空白を詰めると同じ名前になる場合は、表の軸・クラス別集計・評価画像に共通の番号を表示します。書き出すクラス名は変わりません。
+
+同じセルをもう一度押すか「選択を解除」で全件に戻ります。「誤分類のみ」でもセル選択を取り消せます。絞り込みは一覧だけに反映され、正解率や表の枚数は変わりません。
+
 公開モデルのソース revision と SHA-256 は固定しています。取得・一致検証が失敗した場合、準備処理は停止します。生成した重みやバイナリは git に含めません。
 
 ZIP を展開した配備先では次のように推論できます。PyTorch やモデル変換は不要です。
@@ -92,6 +96,7 @@ npm run test:browser -- tests/browser.spec.ts tests/decode.browser.spec.ts tests
   tests/local-draft.browser.spec.ts tests/draft-review.browser.spec.ts tests/project-backup.browser.spec.ts \
   tests/try-image.browser.spec.ts tests/rejected-image.browser.spec.ts
 .venv/bin/python scripts/predict.py --model artifacts/browser/model.onnx --verify-report artifacts/browser/report.json
+npm run test:browser -- tests/confusion-matrix.browser.spec.ts
 ```
 
 上記は分類のブラウザテストです。`npm run build` と公開モデル準備後に、実際の事前学習済み重みで学習・ダウンロードを行い、その出力を Python CPU でも確認します。[1枚判定のテスト](docs/verification/2026-12-29-classifier-try-image.md)では、ダウンロードした ONNX で同じ生成 PNG を推論します。開発用の `.venv/bin/python` がない環境では `python` を使います。引数なしの `npm run test:browser` は検出試験も含むため、下記の D-FINE 調査用成果物も先に準備します。サブパスを変える場合はビルドとブラウザテストの両方に同じ `OVB_BASE` を指定します。

@@ -13,7 +13,7 @@
 .evaluation [role="group"] { display: flex; gap: 4px; padding: 3px; border-radius: 8px; background: #eff3f5; }
 .evaluation-heading button { flex: auto; border: 1px solid transparent; border-radius: 6px; padding: 7px 11px; background: transparent; color: #4a6170; font-weight: 650; }
 .evaluation-heading button:hover { background: #e1eceb; }
-.evaluation button[aria-pressed="true"] { background: white; color: #076968; border-color: #adcfca; box-shadow: 0 1px 3px #1933470a; }
+.evaluation-heading button[aria-pressed="true"] { background: white; color: #076968; border-color: #adcfca; box-shadow: 0 1px 3px #1933470a; }
 .evaluation-heading button span { margin-left: 4px; }
 .evaluation dl { margin: 0; display: grid; gap: 8px; }
 .evaluation dd { margin: 0; color: var(--navy); font-weight: 650; }
