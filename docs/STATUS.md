@@ -56,6 +56,8 @@ Chromium で IndexedDB の確定値と再読込を確認した。#9 と #10 の�
 
 #7 の固定値に一致する基盤を変換時のコード・依存一覧とともに別途保全し、[ZIP からの復元と照合](verification/2026-12-29-classifier-model-provenance.md#保全した基盤を使う) で `match`（終了0）を確認しました。#11 反映後の Pages（`ef23147`）は引き続き `28857aef…` で `different`（終了1）でした。
 
+2026-12-29 16:52 UTC に Pages（`ef23147`）と一致した `28857aef…` も別の ZIP に保全しました。[復元した基盤](verification/2026-12-29-classifier-model-provenance.md#性能計測版の照合) は #13・#15 の性能計測記録のサイズと SHA-256 に一致し、#7 の固定値との照合では `different`（終了1）です。
+
 ### PR #7: 分類の科学的比較は PASS、元 controller の ERROR を保持
 
 [設計と固定条件](superpowers/specs/2026-10-25-classification-real-images-design.md)・[実装計画](superpowers/plans/2026-10-25-classification-real-images.md)・[データと出典](verification/2026-10-25-classification-data.md)を [PR #7](https://github.com/ttomohisa/open-vision-builder/pull/7)、commit `261fcc70c4d795963349bb1f15d1fd816e4fe1f7` で公開してから、一回の科学的比較を行いました。画像・分割・40 SGD updates・learning rate 0.01・判定条件は変更していません。選択60枚のうち train 30枚と evaluation 20枚を使い、tuning reserved 10枚は未使用です。
