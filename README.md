@@ -6,6 +6,8 @@ A browser-based vision model builder for image classification and object detecti
 
 画像の取り込み、アノテーション、追加学習、評価、モデルの持ち出しをブラウザで行うアプリを開発しています。学習にはユーザーの計算資源を使い、生成したモデルは Python、ユーザーの API サーバー、検証したエッジ端末へ持ち出す構成です。Browser Kitty とは独立したプロジェクトです。
 
+[ブラウザで分類を試す](https://ttomohisa.github.io/open-vision-builder/) · [機能別の進捗と関連 PR](docs/STATUS.md) · [開発中の PR](https://github.com/ttomohisa/open-vision-builder/pulls)
+
 ## 現在できること
 
 **P1a の分類画面を実装済み。P1b は D-FINE の限定した学習・完全 ONNX の基礎検証を追加しています。製品の初期版と P1 全体は未完成です。**
