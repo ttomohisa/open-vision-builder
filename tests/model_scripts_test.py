@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import onnx
@@ -24,6 +25,17 @@ SPEC.loader.exec_module(PREPARE)
 
 
 class ModelPreparationContract(unittest.TestCase):
+    def test_conversion_identity_is_recorded_without_requiring_git(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(PREPARE, "ROOT", Path(tmp)):
+            self.assertIsNone(PREPARE.conversion_code()["gitCommit"])
+            (Path(tmp) / ".git").mkdir()
+            with patch.object(subprocess, "check_output", return_value="a" * 40 + "\n"):
+                record = PREPARE.conversion_code()
+                self.assertEqual(record["gitCommit"], "a" * 40)
+                self.assertEqual(record["prepareScriptSha256"], PREPARE.sha256_file(ROOT / "scripts/prepare_model.py"))
+            with patch.object(subprocess, "check_output", side_effect=FileNotFoundError):
+                self.assertIsNone(PREPARE.conversion_code()["gitCommit"])
+
     def test_half_pixel_stretch_preserves_edges_and_fractional_center(self):
         pixels = np.array([0, 0, 0, 255, 255, 255, 255, 255], dtype=np.uint8)
         actual = PREPARE.preprocess_rgba(pixels, 2, 1, 3)

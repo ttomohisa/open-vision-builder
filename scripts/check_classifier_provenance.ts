@@ -7,6 +7,7 @@ import * as http from 'node:http';
 import { resolve } from 'node:path';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { inspectPreparedArtifact, validatePlan } from './classification-real-state.mjs';
+import { compareClassifierOnnx } from './compare_classifier_onnx.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const pages = 'https://ttomohisa.github.io/open-vision-builder/';
@@ -14,7 +15,7 @@ const directory = 'models/mobilenetv4-small/';
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 const json = (bytes: Buffer) => JSON.parse(bytes.toString('utf8'));
 type Site = 'public' | 'dist' | 'pages';
-type Read = (site: Site, path: string) => Promise<Buffer>;
+type Read = (site: Site | 'cache', path: string) => Promise<Buffer>;
 type Plan = typeof import('../tests/fixtures/classification-real-plan.json');
 
 async function measurement() {
@@ -42,11 +43,23 @@ async function measurement() {
 
 // Only fixed paths; neither metadata nor local files supply URLs or request bodies.
 const readAsset: Read = async (site, path) => {
+  if (site === 'cache') return readFile(resolve(root, '.venv/model-source-cache', path));
   if (site !== 'pages') return readFile(resolve(root, site, path));
   const response = await fetch(pages + path, { redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(60_000) });
   if (response.status !== 200) throw new Error(`HTTP ${response.status}`);
   return Buffer.from(await response.arrayBuffer());
 };
+
+async function localCheckpoint(read: Read, plan: Plan) {
+  try {
+    const bytes = await read('cache', 'model.safetensors');
+    const hash = sha256(bytes);
+    return { bytes: bytes.length, sha256: hash, matchesPlan: hash === plan.model.checkpointSha256 };
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null; // Optional local cache.
+    throw error;
+  }
+}
 
 async function inspect(site: Site, read: Read, plan: Plan) {
   const missing: string[] = [];
@@ -97,6 +110,8 @@ async function inspect(site: Site, read: Read, plan: Plan) {
       identity.manifestHashMatches && artifact.file === 'backbone.onnx' && artifact.bytes === actual.bytes : null,
     preparationMatches: manifest && preparation ? preparation.status === 'native-to-onnx-verified' &&
       isDeepStrictEqual(preparation.source, source) && isDeepStrictEqual(preparation.artifact, artifact) : null,
+    preparationCommit: preparation?.code?.gitCommit ?? null,
+    prepareScriptSha256: preparation?.code?.prepareScriptSha256 ?? null,
     conversionEnvironment: environment ?? null,
     measurementModelMatches: actual ? identity.measurementModelMatches : null,
     missingOrInvalid: missing,
@@ -104,33 +119,68 @@ async function inspect(site: Site, read: Read, plan: Plan) {
   return { report, bytes };
 }
 
-export async function check(plan: Plan, target: string, read: Read = readAsset) {
+export async function check(plan: Plan, target: string, read: Read = readAsset, measured?: Buffer) {
   if (!['local', 'pages', 'both'].includes(target)) throw new Error('Expected --target local, pages or both');
+  if (measured && sha256(measured) !== plan.model.onnxSha256) {
+    throw new Error('The supplied measurement ONNX does not match the pinned #7 backbone');
+  }
+  const cachedCheckpoint = target !== 'pages' ? await localCheckpoint(read, plan) : null;
   const prepared = target !== 'pages' ? await inspect('public', read, plan) : null;
   const built = target !== 'pages' ? await inspect('dist', read, plan) : null;
   const deployed = target !== 'local' ? await inspect('pages', read, plan) : null;
-  const reports = [prepared, built, deployed].flatMap(item => item ? [item.report] : []);
+  const assets = [prepared, built, deployed].filter(item => item !== null);
+  const reports = assets.map(item => item.report);
   const preparedMatchesBuild = prepared?.bytes && built?.bytes ? prepared.bytes.equals(built.bytes) : null;
   const buildMatchesPages = built?.bytes && deployed?.bytes ? built.bytes.equals(deployed.bytes) : null;
-  const unavailable = reports.some(item => item.missingOrInvalid.length);
-  const inconsistent = preparedMatchesBuild === false ||
-    reports.some(item => !item.sourceMatchesPlan || !item.manifestMatches || !item.preparationMatches);
-  const status = unavailable ? 'unavailable' : inconsistent ? 'inconsistent' :
-    reports.every(item => item.measurementModelMatches) ? 'match' : 'different';
+  // Do not pair two matching rebuilds and call that a comparison with #7.
+  const reference = measured ?? assets.find(item => item.report.measurementModelMatches)?.bytes;
+  const different = new Map<string, Buffer>();
+  for (const { report, bytes } of assets) {
+    if (bytes && report.actual && !report.measurementModelMatches) different.set(report.actual.sha256, bytes);
+  }
+  const differences = [...different].map(([sha256, bytes]) => {
+    const unknown = { sha256, graphMatches: null, initializerValuesMatch: null, metadataMatches: null };
+    if (!reference) return { ...unknown, reason: 'measurement-onnx-unavailable' };
+    try {
+      return { sha256, ...compareClassifierOnnx(reference, bytes) };
+    } catch {
+      return { ...unknown, reason: 'unsupported-or-invalid-onnx' };
+    }
+  });
+  // Preserve a proven integrity violation even if its bytes also fail to decode.
+  let status = reports.every(item => item.measurementModelMatches) ? 'match' : 'different';
+  if (reports.some(item => item.missingOrInvalid.length) ||
+      differences.some(item => 'reason' in item && item.reason === 'unsupported-or-invalid-onnx')) {
+    status = 'unavailable';
+  }
+  if (cachedCheckpoint?.matchesPlan === false || preparedMatchesBuild === false || reports.some(item => item.sourceMatchesPlan === false ||
+      item.manifestMatches === false || item.preparationMatches === false)) {
+    status = 'inconsistent';
+  }
   return {
-    status, prepared: prepared?.report, build: built?.report,
+    status, cachedCheckpoint, prepared: prepared?.report, build: built?.report,
     pages: deployed && { url: pages, ...deployed.report },
-    preparedMatchesBuild, buildMatchesPages,
+    preparedMatchesBuild, buildMatchesPages, differences,
   };
 }
 
-if (import.meta.main) {
+if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   try {
-    const { values: { target } } = parseArgs({ options: { target: { type: 'string', default: 'local' } } });
+    const { values } = parseArgs({ options: {
+      target: { type: 'string', default: 'local' }, 'measurement-onnx': { type: 'string' }, help: { type: 'boolean' },
+    } });
+    if (values.help) {
+      console.log('node scripts/check_classifier_provenance.ts [--target local|pages|both] [--measurement-onnx FILE]\n' +
+        'Read-only JSON audit of the public backbone. Default local checks public/ and dist/.\n' +
+        'Exit 0 match, 1 different from #7, 2 inconsistent or unavailable evidence.');
+      process.exit(0);
+    }
+    const { target } = values;
     if (target !== 'local') http.setGlobalProxyFromEnv?.();
     const gitCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
     const { plan, record } = await measurement();
-    const result = await check(plan, target);
+    const measured = values['measurement-onnx'] !== undefined ? await readFile(values['measurement-onnx']) : undefined;
+    const result = await check(plan, target, readAsset, measured);
     console.log(JSON.stringify({ schemaVersion: 1, checkedAt: new Date().toISOString(), gitCommit,
       measurement: record, ...result }, null, 2));
     process.exitCode = result.status === 'match' ? 0 : result.status === 'different' ? 1 : 2;

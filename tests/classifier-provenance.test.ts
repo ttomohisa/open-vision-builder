@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto';
+import { create, toBinary } from '@bufbuild/protobuf';
+import { ModelProtoSchema } from 'onnx-buf';
 import { describe, expect, it } from 'vitest';
 import { check } from '../scripts/check_classifier_provenance.ts';
+import { compareClassifierOnnx } from '../scripts/compare_classifier_onnx.ts';
 import plan from './fixtures/classification-real-plan.json';
 
 const directory = 'models/mobilenetv4-small/';
@@ -49,6 +52,8 @@ describe('classification backbone provenance without inference or network', () =
     expect(await check(fixed, 'both', fixture(rebuilt).read)).toMatchObject({
       status: 'different', preparedMatchesBuild: true, buildMatchesPages: true,
       pages: { manifestMatches: true, sourceMatchesPlan: true, measurementModelMatches: false },
+      differences: [{ sha256: digest(rebuilt), graphMatches: null, initializerValuesMatch: null,
+        metadataMatches: null, reason: 'measurement-onnx-unavailable' }],
     });
   });
 
@@ -84,6 +89,38 @@ describe('classification backbone provenance without inference or network', () =
     });
   });
 
+  it('treats cache bytes, manifest claims and the measurement as independent evidence', async () => {
+    const { files, read } = fixture();
+    const result = await check(fixed, 'local', read);
+    expect(result.cachedCheckpoint).toBeNull();
+    files.set('model.safetensors', Buffer.from('bad checkpoint'));
+    expect(await check(fixed, 'local', read)).toMatchObject({
+      status: 'inconsistent', cachedCheckpoint: { matchesPlan: false },
+      prepared: { sourceMatchesPlan: true, measurementModelMatches: true },
+    });
+    expect(await check(fixed, 'pages', read)).toMatchObject({ status: 'match', cachedCheckpoint: null });
+  });
+
+  it('does not attribute another preparation record or a partial environment to a build', async () => {
+    const { read, files, manifest } = fixture();
+    const file = directory + 'preparation.json';
+    const { source, artifact } = manifest;
+    const code = { gitCommit: '2'.repeat(40), prepareScriptSha256: '3'.repeat(64) };
+    const record = { source, artifact, environment, code, status: 'native-to-onnx-verified' };
+    files.set(file, encode(record));
+    expect((await check(fixed, 'pages', read)).pages).toMatchObject({
+      buildCommit: commit, preparationCommit: code.gitCommit, prepareScriptSha256: code.prepareScriptSha256,
+    });
+    files.set(file, encode({ ...record, artifact: { ...artifact, sha256: digest(rebuilt) } }));
+    expect(await check(fixed, 'pages', read)).toMatchObject({
+      status: 'inconsistent', pages: { preparationMatches: false, manifestMatches: true },
+    });
+    for (const invalid of [Buffer.from('{'), encode(null), encode({ ...record, environment: { toolVersions: {} } })]) {
+      files.set(file, invalid);
+      expect(await check(fixed, 'pages', read)).toMatchObject({ status: 'unavailable', pages: { missingOrInvalid: [file] } });
+    }
+  });
+
   it('rejects a stale dist even when each directory is internally consistent', async () => {
     const original = fixture(), stale = fixture(rebuilt);
     const result = await check(fixed, 'local', (site, path) =>
@@ -102,5 +139,53 @@ describe('classification backbone provenance without inference or network', () =
     const result = await check(fixed, 'pages', async (site, file) =>
       file === 'build-info.json' ? encode({ schemaVersion: 1, commit: String(++builds).repeat(40) }) : read(site, file));
     expect(result.status).toBe('unavailable');
+  });
+});
+
+function tiny({ op = 'Mul', weight = 1, producer = 'test', raw = false, dims = [1n] } = {}) {
+  const data = Buffer.alloc(4);
+  data.writeFloatLE(weight);
+  const value = (name: string) => ({ name, type: { value: { case: 'tensorType' as const,
+    value: { elemType: 1, shape: { dim: [{ value: { case: 'dimValue' as const, value: 1n } }] } } } } });
+  return Buffer.from(toBinary(ModelProtoSchema, create(ModelProtoSchema, {
+    irVersion: 8n, opsetImport: [{ domain: '', version: 17n }], producerName: producer,
+    graph: { name: 'test', input: [value('input')], output: [value('output')],
+      node: [{ name: 'apply', opType: op, input: ['input', 'w'], output: ['output'] }],
+      initializer: [{ name: 'w', dataType: 1, dims, ...(raw ? { rawData: data } : { floatData: [weight] }) }] },
+  })));
+}
+
+describe('static comparison with a verified measurement file', () => {
+  const reference = tiny();
+  const pinned = { ...plan, model: { ...plan.model, onnxSha256: digest(reference) } };
+
+  it('requires the full measurement hash and refuses an unsupported comparison', async () => {
+    await expect(check(pinned, 'pages', fixture().read, rebuilt)).rejects.toThrow(/pinned/);
+    expect(await check(pinned, 'pages', fixture().read, reference)).toMatchObject({
+      status: 'unavailable', differences: [{ graphMatches: null, initializerValuesMatch: null, metadataMatches: null }],
+    });
+  });
+
+  it('keeps the byte mismatch even if only the protobuf storage differs', async () => {
+    const result = await check(pinned, 'both', fixture(tiny({ raw: true })).read, reference);
+    expect(result).toMatchObject({ status: 'different', differences: [
+      { graphMatches: true, initializerValuesMatch: true, changedInitializers: 0, metadataMatches: true },
+    ] });
+  });
+
+  it('distinguishes graph, FP32 value, metadata and incompatible layout changes', () => {
+    expect(compareClassifierOnnx(reference, tiny({ op: 'Add' }))).toMatchObject({
+      graphMatches: false, initializerValuesMatch: true, metadataMatches: true,
+    });
+    expect(compareClassifierOnnx(reference, tiny({ weight: 2 }))).toMatchObject({
+      graphMatches: true, initializerValuesMatch: false, changedInitializers: 1, metadataMatches: true,
+    });
+    expect(compareClassifierOnnx(reference, tiny({ producer: 'other' }))).toMatchObject({
+      graphMatches: true, initializerValuesMatch: true, metadataMatches: false,
+    });
+    expect(compareClassifierOnnx(reference, tiny({ dims: [] }))).toMatchObject({
+      graphMatches: false, initializerLayoutMatches: false, initializerValuesMatch: null,
+    });
+    expect(() => compareClassifierOnnx(reference, tiny({ weight: NaN }))).toThrow(/finite/);
   });
 });
