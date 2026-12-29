@@ -1,17 +1,19 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { MAX_IMAGES } from '../project-images';
 import './label-correction.css';
 
 interface Props {
   labels: string[];
   actual: number;
   image: { name: string; preview: string };
+  imageCount: number;
   lastInClass: boolean;
   disabled: boolean;
   onCancel: () => void;
   onConfirm: (label: number) => void;
 }
 
-export function LabelCorrection({ labels, actual, image, lastInClass, disabled, onCancel, onConfirm }: Props) {
+export function LabelCorrection({ labels, actual, image, imageCount, lastInClass, disabled, onCancel, onConfirm }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   // A prediction is not a suggested ground truth. Require an explicit choice.
   const [choice, setChoice] = useState<number | null>(null);
@@ -40,7 +42,10 @@ export function LabelCorrection({ labels, actual, image, lastInClass, disabled, 
         ))}
       </fieldset>
       <div id="correction-note">
-        {lastInClass && <p>「{labels[actual]}」の評価画像が0枚になります。再学習には、このクラスの評価画像を追加してください。</p>}
+        {lastInClass && <p>
+          「{labels[actual]}」の評価画像が0枚になります。再学習には、このクラスの評価画像を追加してください。
+          {imageCount >= MAX_IMAGES && `現在は上限の${MAX_IMAGES}枚です。追加するには1枚分の空きが必要です。`}
+        </p>}
         <p>確定すると今の学習結果と1枚判定が消えます。モデルが必要な場合は、先にダウンロードしてください。</p>
       </div>
       <div className="correction-actions">

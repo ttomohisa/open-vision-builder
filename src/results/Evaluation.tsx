@@ -84,7 +84,7 @@ export function Evaluation({ labels, predictions, samples, onCorrect }: Props) {
             </li>
           ))}
         </ol>}
-      {editing && <LabelCorrection labels={labels} actual={editing.actual} image={editing.image}
+      {editing && <LabelCorrection labels={displayLabels} actual={editing.actual} image={editing.image} imageCount={samples.length}
         lastInClass={predictions.filter(item => item.actual === editing.actual).length === 1}
         disabled={!onCorrect} onCancel={() => setEditing(null)}
         onConfirm={label => onCorrect?.(editing.image.id, label)} />}
