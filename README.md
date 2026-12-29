@@ -85,10 +85,18 @@ npm run preview
 
 公開モデルのソース revision と SHA-256 は固定しています。取得・一致検証が失敗した場合、準備処理は停止します。生成した重みやバイナリは git に含めません。
 
-ZIP を展開した配備先では次のように推論できます。PyTorch やモデル変換は不要です。
+「モデル一式をダウンロード」で保存した ZIP を展開し、そのフォルダーで次を実行します。初回に推論用の依存パッケージを用意すれば、画像や開発リポジトリがない別の PC でもオフラインで確認できます。PyTorch やモデル変換は不要です。
 
 ```bash
-pip install onnxruntime numpy Pillow
+python -m pip install onnxruntime numpy Pillow
+python predict.py --model model.onnx --verify-report report.json
+```
+
+同じ ZIP のモデル、ラベル、manifest、レポートを照合し、同梱の合成入力で参照出力を再現できるか確認します。成功時は JSON の `passed` が `true` になり、`comparison` に比較件数と最大絶対誤差が出ます。失敗時は `error` を確認してください。実写真での精度やファイルの作成者は保証しません。
+
+手元の画像を 1 枚判定するには、`image.png` を画像のパスに置き換えます。
+
+```bash
 python predict.py --model model.onnx --image image.png --labels labels.json
 ```
 
