@@ -107,6 +107,12 @@ canonical PNG・花5クラス・Small の固定 backbone とヘッド学習・�
 
 #10 を含む main `3f474b7` と組み合わせた再確認で、WASM の取得が止まるとデータ編集後も推論 Worker が残る問題を修正した。処理中は「判定を中止」でも停止できる。試した画像が自動保存に入らず、再読込後に元のデータだけが復元されることをブラウザテストで確認した。
 
+### 分類の再学習とタブ内の固定特徴（2026-12-29 UTC）
+
+[PR #18](https://github.com/ttomohisa/open-vision-builder/pull/18) で #12・#14 を含む `91d9e19` と、成功した現行ジョブから新規分だけを受け取る候補を比較した。[事前計画](verification/2026-12-29-classification-job-cache-plan.md)・[結果と手順](verification/2026-12-29-classification-job-cache.md)・[集計](verification/evidence/2026-12-29-classification-job-cache.json)。生成 PNG 64枚の再実行は中央値17.71秒から12.95秒、組ごとの短縮率の中央値は28.5%。全件の基盤推論を省いても10秒を超え、32枚の別 context への ZIP 復元も増加上限を4.1 ms超えた。Cloud Chromium での実測であり、復元の差の原因は未確定。
+
+**通常配信への適用は見送り。** 画像変更・別の基盤 SHA・失敗・中断・再読込時の再計算と、完全 ONNX・評価予測の一致は確認した。試験案は専用スクリプト内に隔離した。通常版は毎回全件を計算する。上限64枚、IndexedDB と手動 ZIP、学習は最初からやり直す仕様を維持する。
+
 ## 証拠
 
 - [ブラウザ分類・Python 一致の記録](verification/2026-10-24-browser-classification.md): 実行コマンド、環境、測定結果、制約。
