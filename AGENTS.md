@@ -73,7 +73,7 @@ P1a は分類の固定バックボーン + ヘッド更新です。P1b の部分
 
 `python scripts/prepare_classification_data.py` と `node scripts/run_classification_real.mjs --check` はデータ準備・推論しない事前確認です。引数なしの分類実験は既に一回実行済みで、controller 修正の確認や通常のテストのためにモデル学習・推論を再実行しません。計画・画像・レシピ・判定条件は変更しません。分類の次作業はローカル保存・復元、対象環境の資源量、中断・再開の確認であり、検出調査の自動延長ではありません。花5クラス・固定 backbone とヘッド学習・canonical PNG・WASM の部分結果として扱い、G4 全体やリリースを認定しません。
 
-PR #7 の初回 CI は分類の strict `--check` で停止しました。CI が再生成した ONNX は過去記録と同じ `28857aef…`、実測・配信中の artifact は `eb823aa2…` です。同じ checkpoint/revision の生成 fixture 比較とデータ60枚の再現は成功しましたが、異なる bytes の原因は未確定です。実験の固定 hash を変えて CI を通しません。CI が使う `--check-app` は、CI artifact 自身の manifest/hash・checkpoint/revision・dist 整合と App/helper の起動だけを確認する別の非測定モードです。`measurementModelMatches=false` を明示する場合があり、元実験の再現・数値合格を意味しません。通常実行と `--check` は元の固定 artifact に対して strict のままです。最新コミットの CI 判定とマージ状況は [PR #7](https://github.com/ttomohisa/open-vision-builder/pull/7) を参照してください。
+PR #7 の初回 CI は分類の strict `--check` で停止しました。CI が再生成した ONNX は過去記録と同じ `28857aef…`、実測当時に配信していた artifact は `eb823aa2…` でした。[基盤 ONNX の照合手順と2026-12-29時点の判定](docs/verification/2026-12-29-classifier-model-provenance.md)を参照してください。同じ checkpoint/revision の生成 fixture 比較とデータ60枚の再現は成功しましたが、異なる bytes の原因は未確定です。実験の固定 hash を変えて CI を通しません。CI が使う `--check-app` は、CI artifact 自身の manifest/hash・checkpoint/revision・dist 整合と App/helper の起動だけを確認する別の非測定モードです。`measurementModelMatches=false` を明示する場合があり、元実験の再現・数値合格を意味しません。通常実行と `--check` は元の固定 artifact に対して strict のままです。最新コミットの CI 判定とマージ状況は [PR #7](https://github.com/ttomohisa/open-vision-builder/pull/7) を参照してください。
 
 ## PR とマージ
 
