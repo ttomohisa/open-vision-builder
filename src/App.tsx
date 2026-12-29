@@ -306,7 +306,6 @@ export default function App() {
 
   async function importImages(files: File[], label: number, split: Split) {
     if (disabled || !files.length) return;
-    invalidate();
     setPreparing(true);
     try {
       if (samplesRef.current.length + files.length > MAX_IMAGES) throw new Error('画像は合計64枚までです。追加する枚数を減らしてください。');
@@ -324,6 +323,7 @@ export default function App() {
       const additions = files.map(file => previewSample({
         id: crypto.randomUUID(), name: file.name, label, split, file,
       }, false));
+      invalidate();
       updateSamples([...samplesRef.current, ...additions]);
     } catch (caught) {
       if (mountedRef.current) setError(caught instanceof Error ? caught.message : '画像を読み込めませんでした。');
