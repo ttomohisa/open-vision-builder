@@ -14,7 +14,7 @@ function checkDimensions(width: number, height: number): void {
 }
 
 /** Read only the container's size fields, before allocating decoded pixels. */
-function checkEncodedDimensions(bytes: Uint8Array, type: string): void {
+export function checkEncodedDimensions(bytes: Uint8Array, type: string): void {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const tag = (offset: number, text: string) => [...text].every((letter, i) => bytes[offset + i] === letter.charCodeAt(0));
   if (type === 'image/png' && bytes.length >= 24 && bytes[0] === 137 && tag(1, 'PNG\r\n\x1a\n') && tag(12, 'IHDR')) {

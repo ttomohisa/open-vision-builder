@@ -1,13 +1,12 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import type { Sample } from './protocol';
+import {
+  fitsProjectZip, IMAGE_TYPES, MAX_FILE_BYTES, MAX_IMAGE_PIXELS, MAX_IMAGES,
+  MAX_MANIFEST_BYTES, MAX_PROJECT_BYTES, validateImageName,
+} from './project-images';
 
 // Project backups are separate from inference-only model ZIPs and training checkpoints.
-export const MAX_PROJECT_ARCHIVE_BYTES = 512 * 1024 * 1024;
-const MAX_IMAGES = 64;
-const MAX_FILE_BYTES = 20 * 1024 * 1024;
-const MAX_PIXELS = 16_000_000;
-const MAX_MANIFEST_BYTES = 64 * 1024;
-const IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+export const MAX_PROJECT_ARCHIVE_BYTES = MAX_PROJECT_BYTES;
 const encoder = new TextEncoder();
 
 export interface ClassificationProject {
@@ -60,10 +59,6 @@ async function sha256(bytes: Uint8Array): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new Uint8Array(bytes));
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
 }
-function validateImageName(name: unknown): name is string {
-  return typeof name === 'string' && name.length > 0 && name.length <= 255
-    && !/[\x00-\x1f\x7f]/.test(name);
-}
 function validateSampleMeta(sample: Sample, labels: string[], seen: Set<string>) {
   if (!validId(sample.id) || seen.has(sample.id)) fail('画像IDが重複または不正です。');
   seen.add(sample.id);
@@ -83,17 +78,13 @@ function validateProject(project: ClassificationProject) {
 
 export async function exportClassificationProject(project: ClassificationProject): Promise<Uint8Array> {
   validateProject(project);
+  if (!fitsProjectZip(project.samples)) fail('バックアップの上限512MiBを超えます。画像を減らしてください。');
   const entries: Record<string, Uint8Array> = {};
   const images: ImageEntry[] = [];
-  let total = 0;
   const synthetic = new Set(project.syntheticIds ?? []);
   for (const [index, sample] of project.samples.entries()) {
     const bytes = new Uint8Array(await sample.file.arrayBuffer());
     if (bytes.byteLength !== sample.file.size) fail('保存中に画像サイズが変わりました。');
-    total += bytes.byteLength;
-    if (total > MAX_PROJECT_ARCHIVE_BYTES - MAX_MANIFEST_BYTES - 16384) {
-      fail('バックアップの上限512MiBを超えます。画像を減らしてください。');
-    }
     const path = pathFor(index);
     entries[path] = bytes;
     images.push({
@@ -218,6 +209,6 @@ export async function checkRestoredImageDimensions(project: ClassificationProjec
     catch { fail('ZIP内の画像をデコードできません。'); }
     const width = bitmap.width, height = bitmap.height;
     bitmap.close();
-    if (!width || !height || width * height > MAX_PIXELS) fail('ZIP内の画像が16メガピクセルを超えています。');
+    if (!width || !height || width * height > MAX_IMAGE_PIXELS) fail('ZIP内の画像が16メガピクセルを超えています。');
   }
 }
