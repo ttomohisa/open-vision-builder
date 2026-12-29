@@ -1,0 +1,42 @@
+.evaluation .correct-label { margin-top: 6px; font-size: 12px; color: #076968; }
+.label-correction {
+  box-sizing: border-box;
+  width: min(432px, 100% - 28px);
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  padding: clamp(16px, 4vw, 24px);
+  border: none;
+  border-radius: 14px;
+  box-shadow: 0 12px 48px #19334733;
+  color: #4a6170;
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.label-correction::backdrop { background: #132e43a6; }
+.label-correction h3 { font-size: 17px; margin-bottom: 6px; }
+.correction-image { display: flex; align-items: center; gap: 14px; padding: 12px; margin: 16px 0; border-radius: 9px; background: #f5f8fa; }
+.correction-image img { flex: none; width: 88px; height: 88px; object-fit: contain; background: white; border-radius: 6px; }
+.correction-image p { margin-bottom: 4px; font-size: 12px; }
+.correction-image strong { color: var(--navy); }
+.label-correction fieldset { min-inline-size: 0; margin: 0; border: 0; padding: 0; }
+.label-correction legend { padding: 0; color: var(--navy); font-weight: 700; }
+.label-correction label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 8px 12px;
+  margin-top: 6px;
+  border: 1px solid #ccd9df;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.label-correction label:hover { background: #f5faf9; }
+.label-correction label:has(:checked) { background: #e5f5f1; border-color: var(--teal); color: #076968; }
+.label-correction input { flex: none; accent-color: var(--teal); width: 16px; height: 16px; margin: 0; }
+#correction-note { margin: 16px 0; padding: 10px 12px; border-radius: 7px; background: #fff6ed; color: #83481e; font-size: 12px; }
+#correction-note p + p { margin-top: 6px; }
+.correction-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.correction-actions button { padding-inline: 12px; }
