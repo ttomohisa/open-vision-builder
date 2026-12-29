@@ -9,7 +9,8 @@ declare global {
   interface Window {
     trainedModel: ArrayBuffer;
     trialLogits: number[];
-    releaseFirstPrediction?: () => void;
+    holdPrediction: boolean;
+    releasePrediction?: () => void;
   }
 }
 
@@ -138,17 +139,20 @@ test('tries a new image locally and matches the independently downloaded classif
 });
 
 test('rejects bad images, ignores stale predictions and releases previews and workers on edits', async ({ page }) => {
-  // Hold a genuine first reply so a late arrival is deterministic even on a fast device.
+  // Hold real replies so late arrivals are deterministic even on a fast device.
   await page.addInitScript(() => {
-    let hold = true;
+    window.holdPrediction = true;
     window.Worker = class extends Worker {
       constructor(...args: ConstructorParameters<typeof Worker>) {
         super(...args);
         this.addEventListener('message', event => {
-          if (!hold || !event.data.logits) return;
-          hold = false;
+          if (!window.holdPrediction || !event.data.logits) return;
+          window.holdPrediction = false;
           event.stopImmediatePropagation();
-          window.releaseFirstPrediction = () => this.dispatchEvent(new MessageEvent('message', { data: event.data }));
+          window.releasePrediction = () => {
+            window.releasePrediction = undefined;
+            this.dispatchEvent(new MessageEvent('message', { data: event.data }));
+          };
         });
       }
     };
@@ -162,10 +166,10 @@ test('rejects bad images, ignores stale predictions and releases previews and wo
   const orange = await picture(page, 'orange.png', '#ed632e');
   const blue = await picture(page, 'blue.png', '#2764c7');
   await input.setInputFiles(orange);
-  await page.waitForFunction(() => !!window.releaseFirstPrediction);
+  await page.waitForFunction(() => !!window.releasePrediction);
   await input.setInputFiles(blue);
   await expect(trial.getByText(blue.name)).toBeVisible();
-  await page.evaluate(() => window.releaseFirstPrediction!());
+  await page.evaluate(() => window.releasePrediction!());
   await expect(trial.getByText(blue.name)).toBeVisible();
   await expect(trial.locator('.try-prediction strong')).toHaveText('寒色');
   const url = await preview.getAttribute('src');
@@ -185,10 +189,23 @@ test('rejects bad images, ignores stale predictions and releases previews and wo
   await expect(preview).not.toHaveAttribute('src', oldPreview!);
   await expect(trial.getByText(orange.name)).toBeVisible();
   expect(await revoked(oldPreview!)).toBe(true);
+  await page.evaluate(() => { window.holdPrediction = true; });
+  await input.setInputFiles(blue);
+  await page.waitForFunction(() => !!window.releasePrediction);
+  await expect(trial.getByText(/判定中/)).toBeVisible();
   await train(page);
+  await page.evaluate(() => window.releasePrediction!());
   await expect(preview).toHaveCount(0);
   await expect(trial.locator('meter')).toHaveCount(0);
   await expect.poll(() => page.workers().length).toBe(0);
+  await input.setInputFiles(orange);
+  await expect(preview).toBeVisible();
+  const cleared = await preview.getAttribute('src');
+  await trial.getByRole('button', { name: '判定をクリア' }).click();
+  await expect(trial.getByRole('button', { name: '画像を1枚選ぶ' })).toBeFocused();
+  await expect(trial.locator('meter')).toHaveCount(0);
+  await expect.poll(() => page.workers().length).toBe(0);
+  expect(await revoked(cleared!)).toBe(true);
   await input.setInputFiles(blue);
   await expect(preview).toBeVisible();
   const finalUrl = await preview.getAttribute('src');
@@ -232,6 +249,13 @@ test('joins repeated filenames by ID and counts all evaluation images per actual
   await page.setViewportSize({ width: 390, height: 844 });
   await evaluation.screenshot({ path: 'artifacts/browser/evaluation-all-narrow.png' });
   await evaluation.getByRole('button', { name: /誤分類のみ/ }).click();
+  const zoom = rows.getByRole('button', { name: /拡大/ });
+  const size = await zoom.evaluate(button => button.clientWidth);
+  await zoom.press('Enter');
+  const shrink = rows.getByRole('button', { name: /縮小/ });
+  expect(await shrink.evaluate(button => button.clientWidth)).toBeGreaterThan(size);
+  await evaluation.screenshot({ path: 'artifacts/browser/evaluation-zoom-narrow.png' });
+  await shrink.click();
   await expect(rows).toHaveCount(1);
   await expect(totals.locator('dd')).toHaveText(['3 / 4 枚', '2 / 2 枚']);
   await expect(rows.getByRole('img')).toHaveAttribute('src', coolURL);

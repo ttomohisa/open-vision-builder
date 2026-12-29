@@ -8,27 +8,44 @@ type Trial =
   | { status: 'ready'; file: File; scores: number[]; predicted: number }
   | { status: 'error'; message: string };
 
-function Preview({ file }: { file: File }) {
+function Preview({ file, clear }: { file: File; clear: () => void }) {
   const image = useRef<HTMLImageElement>(null);
   useEffect(() => {
     const url = URL.createObjectURL(file);
     image.current!.src = url;
     return () => URL.revokeObjectURL(url);
   }, [file]);
-  return <figure><img ref={image} alt="選んだ画像" /><figcaption>{file.name}</figcaption></figure>;
+  return (
+    <figure>
+      <img ref={image} alt="選んだ画像" />
+      <figcaption>
+        {file.name}<br />
+        <button type="button" className="text-button" onClick={clear}>判定をクリア</button>
+      </figcaption>
+    </figure>
+  );
 }
 
 export function TryImage({ model, labels }: { model: ArrayBuffer; labels: string[] }) {
   const [trial, setTrial] = useState<Trial | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const choose = useRef<HTMLButtonElement>(null);
   const current = useRef<Worker | null>(null);
   const requestId = useRef(0);
 
-  useEffect(() => () => {
+  function dispose() {
     const worker = current.current;
     current.current = null;
     worker?.postMessage({ type: 'dispose' } satisfies InferenceRequest);
-  }, [model]);
+  }
+
+  useEffect(() => dispose, [model]);
+
+  function clear() {
+    dispose();
+    setTrial(null);
+    choose.current?.focus();
+  }
 
   function predict(file: File) {
     const id = ++requestId.current;
@@ -78,7 +95,7 @@ export function TryImage({ model, labels }: { model: ArrayBuffer; labels: string
           <h3 id="try-heading">新しい画像で試す</h3>
           <p>PNG・JPEG・WebP · 20 MiB / 16 MPまで</p>
         </div>
-        <button type="button" className="button button-secondary" onClick={() => input.current?.click()}>
+        <button ref={choose} type="button" className="button button-secondary" onClick={() => input.current?.click()}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
             <rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="8" cy="8" r="1.5" /><path d="m4 17 5-5 4 4 3-3 5 5" />
           </svg>
@@ -95,7 +112,7 @@ export function TryImage({ model, labels }: { model: ArrayBuffer; labels: string
       <div role="status">
         {trial?.status === 'pending' && <p className="try-pending">{trial.name} を判定中…</p>}
         {trial?.status === 'ready' && <div className="try-output">
-          <Preview file={trial.file} />
+          <Preview file={trial.file} clear={clear} />
           <div>
             <p className="try-prediction">予測クラス <strong>{labels[trial.predicted]}</strong></p>
             <ul aria-label="クラス別スコア">

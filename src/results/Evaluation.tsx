@@ -11,6 +11,7 @@ interface Props {
 
 export function Evaluation({ labels, predictions, samples }: Props) {
   const [mistakesOnly, setMistakesOnly] = useState(true);
+  const [expanded, setExpanded] = useState<string | null>(null);
   // The dataset owns these URLs. Names can repeat, even within the same class.
   const images = new Map(samples.filter(sample => sample.split === 'test').map(sample => [sample.id, sample]));
   const totals = labels.map(() => ({ correct: 0, count: 0 }));
@@ -47,7 +48,14 @@ export function Evaluation({ labels, predictions, samples }: Props) {
         <ol aria-label="画像ごとの評価">
           {visible.map(({ prediction, image, number, correct }) => (
             <li key={prediction.id} value={number}>
-              {image ? <img src={image.preview} loading="lazy" alt={`評価画像${number}`} /> : <span>画像なし</span>}
+              {image ? (
+                <button type="button" className="evaluation-photo" aria-expanded={expanded === image.id}
+                  aria-label={`評価画像${number}を${expanded === image.id ? '縮小' : '拡大'}`}
+                  onClick={() => setExpanded(expanded === image.id ? null : image.id)}>
+                  <img src={image.preview} loading="lazy" alt={`評価画像${number}`} />
+                  <span aria-hidden="true">{expanded === image.id ? '−' : '＋'}</span>
+                </button>
+              ) : <span>画像なし</span>}
               <div>
                 <div className="evaluation-file">
                   <span>{image?.name ?? prediction.id}</span>
