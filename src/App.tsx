@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Evaluation } from './results/Evaluation';
 import { correctEvaluationLabel } from './results/evaluation-label';
+import { compareRuns, evaluationChange, snapshotRun, type RunComparison, type RunSnapshot } from './results/run-comparison';
 import { TryImage } from './results/TryImage';
 import type { Sample, Split, WorkerRequest, WorkerResponse } from './protocol';
 import { fitsProjectZip, MAX_IMAGES, validateImageSelection } from './project-images';
@@ -13,7 +14,7 @@ const INITIAL_EPOCHS = '40';
 const INITIAL_LEARNING_RATE = '0.01';
 const AUTOSAVE_DELAY_MS = 700;
 type PreviewSample = Sample & { preview: string; synthetic: boolean };
-type Result = Extract<WorkerResponse, { type: 'result' }>;
+type Result = Extract<WorkerResponse, { type: 'result' }> & { comparison: RunComparison | null };
 type Progress = Extract<WorkerResponse, { type: 'progress' }>;
 type BuildInfo = { commit?: string; sha?: string; pr?: number | string };
 
@@ -84,6 +85,7 @@ export default function App() {
   const [preparing, setPreparing] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  const [lastRun, setLastRun] = useState<RunSnapshot | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [importError, setImportError] = useState('');
@@ -227,6 +229,7 @@ export default function App() {
 
   const disabled = busy || preparing || !storageReady;
   const trimmedLabels = labels.map(label => label.trim().normalize('NFC'));
+  const change = !result && lastRun ? evaluationChange(lastRun, trimmedLabels, samples) : null;
   const labelError = trimmedLabels.some(label => !label)
     ? 'すべてのクラスに名前を付けてください。空白だけの名前は使えません。'
     : trimmedLabels.some(label => label.length > 80)
@@ -301,6 +304,7 @@ export default function App() {
       invalidate();
       setLabels(['暖色', '寒色']);
       updateSamples(generated.map(sample => previewSample(sample, true)));
+      setLastRun(null);
       setNotice('サンプルを用意しました。「学習してONNXを作成」から試せます。');
     } catch (caught) {
       if (mountedRef.current) setError(caught instanceof Error ? caught.message : 'サンプルを用意できませんでした。');
@@ -368,7 +372,10 @@ export default function App() {
         if (!isCurrent() || data.id !== id) return;
         if (data.type === 'progress') setProgress(data);
         else if (data.type === 'result') {
-          setResult(data);
+          // Only a current, successful job advances the comparison, even after a change of conditions.
+          const current = snapshotRun(trimmedLabels, samples, data);
+          setResult({ ...data, comparison: lastRun && compareRuns(lastRun, current, samples) });
+          setLastRun(current);
           setProgress(null);
           finish();
         } else if (data.type === 'cancelled') {
@@ -473,6 +480,7 @@ export default function App() {
       setLearningRate(String(project.learningRate));
       const synthetic = new Set(project.syntheticIds);
       updateSamples(project.samples.map(sample => previewSample(sample, synthetic.has(sample.id))));
+      setLastRun(null);
       setBackupNotice('プロジェクトを復元しました。学習結果はバックアップに含まれないため、必要なら再学習してください。');
     } catch (caught) {
       if (mountedRef.current) setBackupError(caught instanceof Error ? caught.message : 'プロジェクトを復元できませんでした。');
@@ -579,6 +587,7 @@ export default function App() {
           </section>
           <section className={`panel result-panel${result ? ' has-result' : ''}`} id="result" aria-labelledby="result-heading">
             <div className="section-title"><span className="step-number">03</span><div><h2 id="result-heading" tabIndex={-1}>{result ? 'モデルを書き出せます' : '結果を確認して、持ち出す'}</h2><p>{result ? '書き出したONNXを読み直し、学習後のモデルと出力が一致することを確認しました。' : '学習が完了すると、評価結果とダウンロードがここに表示されます。'}</p></div></div>
+            {change && <p className="comparison-note" role="status">{change}前回とは比較せず、次に完了した学習を基準にします。</p>}
             {result ? <>
               <div className="verified-badge"><Icon kind="check" /><span>完全なONNXモデル · 独立した再読込検証 OK</span></div>
               <div className="result-metrics"><div className="accuracy-metric"><span>評価用画像の正解率</span><strong>{(result.summary.accuracy * 100).toFixed(1)}<small>%</small></strong><p>{result.summary.predictions.filter(item => item.actual === item.predicted).length} / {result.summary.testCount}枚が正解</p></div><dl><div><dt>学習 / 評価</dt><dd>{result.summary.trainingCount}枚 / {result.summary.testCount}枚</dd></div><div><dt>学習回数</dt><dd>{result.summary.epochs}エポック</dd></div><div><dt>処理時間</dt><dd>{formatDuration(result.summary.durationMs)}</dd></div></dl></div>
@@ -586,7 +595,7 @@ export default function App() {
               <TryImage key={`try-${result.id}`} model={result.model} labels={trimmedLabels} />
               <button type="button" className="button button-primary download-button" onClick={downloadModel}><Icon kind="download" />モデル一式をダウンロード<span aria-hidden="true">ZIP</span></button>
               <p className="download-note">完全なONNX、クラス名、入出力仕様、評価レポート、Python実行例、出典・ライセンスを含みます。</p>
-              <Evaluation key={`evaluation-${result.id}`} labels={trimmedLabels} predictions={result.summary.predictions}
+              <Evaluation key={`evaluation-${result.id}`} labels={trimmedLabels} predictions={result.summary.predictions} comparison={result.comparison}
                 samples={samples} onCorrect={disabled ? undefined : (id, label) => {
                   const next = correctEvaluationLabel(samplesRef.current, id, label, trimmedLabels.length);
                   if (!next) return;
