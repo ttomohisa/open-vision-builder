@@ -45,12 +45,20 @@ function stop(reason: string) {
   void browser?.close().catch(() => {});
 }
 
+// A signal can arrive while setup or browser shutdown is still pending.
+// Never replace a saved stop with "running" or append an unstarted attempt.
+function checkActive() {
+  if (state.reason) throw new Error(state.reason);
+}
+
 async function main() {
   save();
   assert(!stopReason(null, remainingMemory()), 'Insufficient free memory before preparation');
   const site = await buildSite(join(out, 'site'));
+  checkActive();
   const inputs = prepareImages(images);
   browser = await chromium.launch();
+  checkActive();
   const info = {
     schema: 1, appSha, checkout: git('rev-parse', 'HEAD'), harnessSha256, workerSha256: site.workerSha,
     autosave, environment: { ...environment, chromium: browser.version(),
@@ -76,22 +84,25 @@ async function main() {
     return;
   }
   await browser.close();
+  checkActive();
   state.status = 'running';
   const deadline = performance.now() + limits.suiteMs;
   const results = [];
   for (const data of inputs) {
     for (let attempt = 1; attempt <= limits.trials; attempt++) {
+      checkActive();
+      const budget = Math.min(limits.caseMs, deadline - performance.now());
+      assert(budget > 0 && !stopReason(null, remainingMemory()), 'Time or memory budget exhausted');
       const trial = trialRecord(data.count, attempt);
       trials.push(trial);
       save();
-      const budget = Math.min(limits.caseMs, deadline - performance.now());
-      assert(budget > 0 && !stopReason(null, remainingMemory()), 'Time or memory budget exhausted');
       const timer = setTimeout(() => stop('Time budget exhausted'), budget);
       try {
         browser = await chromium.launch({ timeout: Math.ceil(budget) });
-        assert(!state.reason && browser.version() === info.environment.chromium);
+        checkActive();
+        assert.equal(browser.version(), info.environment.chromium);
         await runTrial(browser, site, data, images, autosave, trial, save, stop);
-        assert(!state.reason);
+        checkActive();
         console.log(data.count, attempt, trial.phase, Math.round(trial.ms.first), 'ms', trial.peak);
       } finally {
         clearTimeout(timer);
@@ -100,7 +111,7 @@ async function main() {
     }
     results.push(summarize(data, trials.slice(-limits.trials), autosave));
   }
-  assert(!state.reason);
+  checkActive();
   const summary = { ...info, finished: new Date().toISOString(), results, network: networkSummary(trials) };
   writeFileSync(join(out, 'summary.json'), JSON.stringify(summary, (_, v) =>
     typeof v === 'number' && !Number.isInteger(v) ? +v.toFixed(2) : v) + '\n', { flag: 'wx' });
