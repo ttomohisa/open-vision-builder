@@ -1,5 +1,7 @@
 # 分類の処理時間と中断後の復元
 
+この記録は #9 と #10 の比較。[#11 マージ後の main `ef23147` の結果と再実行手順](2026-12-29-classification-browser-ef23147.md)は別に記載した。
+
 2026-12-29 UTC。対象は **Cloud VM 上の Headless Chromium 156.0.8078.4**。MobileNetV4 Conv Small の固定特徴と2クラスのヘッド、WASM、生成した 640×480 PNG に限る。一般の PC の推奨枚数や製品の対応環境は確定していない。
 
 **この環境で繰り返し編集するなら、測定した3条件のうち12枚と32枚が事前の目安内だった。** 32枚でも学習開始から結果表示までの中央値は9秒台で、10秒を超す試行がある。64枚は全件完走したが、両版で学習から出力までとプロジェクト ZIP 作成が目安を超えた。#10 は下書きの再読込も2秒を超えた。33〜63枚の境界は未測定。
@@ -117,7 +119,7 @@ Node.js 24、Python 3.12、Playwright Chromium が必要。Linux では `/proc` 
 計測スクリプトのあるツリーで公開モデルの準備と `npm run build` を済ませたら、次のコマンドでそのチェックアウトを測れる。最初の2行は学習を行わない。3行目はコストがかかるため通常 CI の対象外。
 
 ```bash
-npm test -- tests/classification-perf.test.ts
+npm test -- tests/classification-perf.test.ts tests/classification-perf-stop.test.ts
 node scripts/classification-perf/run.ts --check
 node scripts/classification-perf/run.ts --run
 ```

@@ -124,7 +124,7 @@ jax-js の ONNX ローダーは initializer を内部に保持するため、学
 
 ## 8. G8–G9: 実機、継続性、非送信
 
-分類の [事前条件](verification/2026-12-29-classification-browser-plan.md)と[実測・再実行手順](verification/2026-12-29-classification-browser.md)では、初回と同一ページ再実行、保存の確定と復元、入力を戻して最初から学習する操作を区別する。#9 の手動 ZIP は両版、IndexedDB の下書きは #10（マージ直後の main `3f474b7` と同一ツリー）のみが対象。ページの JS ヒープ、ブラウザのプロセス別 RSS 合計、ストレージ推定値は相互に代用しない。開発者が明示的に実行する試験で、以下のゲート全体の条件は変更しない。
+分類の[事前条件](verification/2026-12-29-classification-browser-plan.md)、[先行2版の実測](verification/2026-12-29-classification-browser.md)、[#11 マージ後の実測・再実行手順](verification/2026-12-29-classification-browser-ef23147.md)では、初回と同一ページ再実行、保存の確定と復元、入力を戻して最初から学習する操作を区別する。#9 の手動 ZIP は3版とも計測し、IndexedDB の下書きは #10 とそれを含む main `ef23147` で計測した。ページの JS ヒープ、ブラウザのプロセス別 RSS 合計、ストレージ推定値は相互に代用しない。開発者が明示的に実行する試験で、以下のゲート全体の条件は変更しない。
 
 - 対象実機で初期化、初回／継続 step、評価、保存、書き出しの時間とメモリーを測る。
 - GPU・CPU・タブ内メモリーと保存容量を区別し、device lost・OOM・未対応環境を確認する。
