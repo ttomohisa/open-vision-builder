@@ -30,6 +30,8 @@ python scripts/predict.py --model artifacts/browser/model.onnx --verify-report a
 
 `npm run build` は依存修正の確認、ローカル配信用 runtime のコピー、TypeScript、Vite を含みます。ブラウザ検証が保存した分類・検出の完全 ONNX を Python CPU でも確認します。検出では `scripts/verify_detector.py --model artifacts/p1b/browser/model.onnx --report artifacts/p1b/browser/report.json` を実行します。CI が使うのは開発用の公開・生成 fixture で、利用者の画像・モデルを CI へ送る仕組みはありません。
 
+ビルド時に `public/` をコピーする際は、Python の `__pycache__/` と `*.pyc` を除外します。テスト後に手元のキャッシュを削除する必要はありません。`dist/kit/` には推論用の `predict.py`、`detect.py` と両方の説明書が残ります。
+
 未認定の検出モデルは `artifacts/p1b/detector-assets/unqualified/` に保存し、ブラウザ試験内の route だけで提供します。`dist/models/dfine-nano/` が存在すると配布確認を失敗させます。Pages に検出モデルや検証用画面は公開しません。
 
 成功した run の `static-build-<commit>-<attempt>` artifact に `dist/` の内容を保存します。公開モデル、必要な利用条件の表示、WASM runtime を含みます。検証記録と診断情報は `browser-evidence-<attempt>` artifact に保存し、いずれも保持期間は7日です。モデルのバイナリや runtime は git にコミットしません。
