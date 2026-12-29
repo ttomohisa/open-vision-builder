@@ -7,7 +7,9 @@ export type InferenceRequest =
   | { type: 'load'; model: ArrayBuffer }
   | { type: 'predict'; id: number; file: Blob }
   | { type: 'dispose' };
-export type InferenceReply = { id: number; logits: Float32Array } | { id: number; error: string };
+export type InferenceReply =
+  | { id: number; logits: Float32Array }
+  | { id: number; error: string; stage: 'decode' | 'inference' };
 
 const worker = self as unknown as DedicatedWorkerGlobalScope;
 const base = new URL(import.meta.env.BASE_URL, worker.location.origin);
@@ -15,7 +17,7 @@ ort.env.wasm.numThreads = 1;
 ort.env.wasm.proxy = false;
 ort.env.wasm.wasmPaths = new URL('runtime/onnxruntime/', base).href;
 
-// One worker per training result. Keep the session across selections, not the source images.
+// Reuse a session for selections made with the same trained model.
 let model: ArrayBuffer | undefined;
 let session: ort.InferenceSession | undefined;
 let latest: number | null = null;
@@ -33,7 +35,7 @@ async function predict(id: number, file: Blob) {
   } catch (error) {
     const message = error instanceof Error && !(error instanceof DOMException)
       ? error.message : '画像を読み込めませんでした。別の画像を選んでください。';
-    reply({ id, error: message });
+    reply({ id, stage: 'decode', error: message });
     return;
   }
   if (latest !== id) return;
@@ -72,7 +74,7 @@ worker.onmessage = ({ data }: MessageEvent<InferenceRequest>) => {
   } else {
     latest = data.id;
     queue = queue.then(() => predict(data.id, data.file)).catch(() => {
-      reply({ id: data.id, error: '画像を判定できませんでした。もう一度お試しください。' });
+      reply({ id: data.id, stage: 'inference', error: '画像を判定できませんでした。もう一度お試しください。' });
     });
   }
 };

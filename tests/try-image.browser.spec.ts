@@ -216,6 +216,22 @@ test('rejects bad images, ignores stale predictions and releases previews and wo
   expect(await revoked(finalUrl!)).toBe(true);
 });
 
+test('retries with the same model after an interrupted WASM runtime load', async ({ page, context }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'サンプルで試す' }).click();
+  await train(page);
+  await context.route('**/runtime/onnxruntime/*.mjs', route => route.abort('failed'), { times: 1 });
+  const trial = page.getByRole('region', { name: '新しい画像で試す' });
+  const input = trial.getByLabel('判定する画像を選択');
+  const file = await picture(page, 'retry.png', '#ed632e');
+  await input.setInputFiles(file);
+  await expect(trial.getByRole('alert')).toContainText('判定できませんでした');
+  await expect(page.getByRole('button', { name: 'モデル一式をダウンロード' })).toBeEnabled();
+  await input.setInputFiles(file);
+  await expect(trial.locator('.try-prediction strong')).toHaveText('暖色', { timeout: 30_000 });
+  await expect(trial.getByRole('alert')).toHaveCount(0);
+});
+
 test('joins repeated filenames by ID and counts all evaluation images per actual class', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'サンプルで試す' }).click();

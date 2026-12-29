@@ -73,12 +73,15 @@ export function TryImage({ model, labels }: { model: ArrayBuffer; labels: string
         if (current.current !== worker || id !== requestId.current || data.id !== id) return;
         worker.onmessage = null;
         if ('error' in data) {
+          // ORT caches a failed WASM initialization in this worker. Retry in a fresh one.
+          if (data.stage === 'inference') dispose();
           setTrial({ status: 'error', message: data.error });
           return;
         }
         try {
           setTrial({ status: 'ready', file, ...classify(data.logits, labels.length) });
         } catch {
+          dispose();
           setTrial({ status: 'error', message: 'モデルの出力とクラスを確認できませんでした。' });
         }
       };
