@@ -1,0 +1,451 @@
+{
+  "schema": 1,
+  "appSha": "1d9092719a4f1000019fdd8c313631eda98fa20f",
+  "checkout": "1df9dbde770ad681dfbff14ab2d6115c6cfff40d",
+  "harnessSha256": "814a6b20ccbab7adb9d1d058054207b91de132ae6fd27b8dcfe3ba0f0ac6f29d",
+  "workerSha256": "a4fa106be259066341921a2c6c8887a98abc665c54ee22c9e4836d15fc2851f9",
+  "autosave": false,
+  "environment": {
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "kernel": "6.18.64",
+    "arch": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logicalCpus": 5,
+    "cpuMax": "400000 100000",
+    "osBytes": 18882637824,
+    "cgroupBytes": 17179869184,
+    "node": "v24.22.3",
+    "zlib": "1.3.2.1-motley-285e94b",
+    "chromium": "156.0.8078.4",
+    "playwright": "1.64.1"
+  },
+  "backend": "WASM",
+  "ortThreads": 1,
+  "source": {
+    "modelId": "timm/mobilenetv4_conv_small.e2400_r224_in1k",
+    "revision": "331fb803779522b685cf942e15f914fb6741c1eb",
+    "file": "model.safetensors",
+    "sha256": "7a7102ec18f62bbfb555b6fe829bbb5af749516b84174926c29ffdfdfc03aec4",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/timm/mobilenetv4_conv_small.e2400_r224_in1k/resolve/331fb803779522b685cf942e15f914fb6741c1eb/model.safetensors"
+  },
+  "onnx": {
+    "file": "backbone.onnx",
+    "sha256": "28857aef081dbba9e038c04cd8f2dabce28f654c66ffa47af1444179194f21d7",
+    "bytes": 15069036
+  },
+  "png": {
+    "width": 640,
+    "height": 480,
+    "seed": 20261229
+  },
+  "recipe": {
+    "labels": [
+      "amber",
+      "blue"
+    ],
+    "epochs": 40,
+    "learningRate": 0.01
+  },
+  "limits": {
+    "trials": 3,
+    "caseMs": 120000,
+    "suiteMs": 900000,
+    "sampleMs": 50,
+    "stopRss": 3221225472,
+    "reserve": 2147483648,
+    "targetRss": 2147483648,
+    "operationMs": 2000,
+    "runMs": 10000,
+    "frameP95Ms": 100,
+    "frameMaxMs": 500,
+    "cancelMs": 250
+  },
+  "started": "2026-12-29T10:26:09.458Z",
+  "finished": "2026-12-29T10:32:51.696Z",
+  "results": [
+    {
+      "count": 12,
+      "train": 8,
+      "test": 4,
+      "bytes": 10712488,
+      "sha256": "e45a0f8ab20e163fc2af15243e61f44db6a6a56f4fadab9374c7300ca46841cb",
+      "completed": 3,
+      "outside": [],
+      "ms": {
+        "import": [254.4, 292.8, 358.9],
+        "backup": [487.01, 574.31, 628.19],
+        "first": [5221.1, 5913.6, 6229.6],
+        "first.frameP95": [26.2, 27.7, 36.7],
+        "first.frameMax": [99.9, 129.1, 134.1],
+        "first.init": [916.7, 1522.7, 1525.7],
+        "first.features": [1317.3, 1379, 1873.7],
+        "first.train": [256, 274.9, 338.3],
+        "first.onnx": [41.6, 52.8, 70.8],
+        "first.verify": [62.7, 164.9, 277.6],
+        "first.evaluate": [146.6, 230.3, 358.2],
+        "first.report": [52.1, 75.2, 146],
+        "first.kit": [1724.1, 1762.7, 1927.8],
+        "first.firstStep": [65.1, 67.2, 103.1],
+        "first.laterStepMedian": [0.7, 0.8, 0.9],
+        "repeat": [5920.2, 6296.7, 7253],
+        "repeat.frameP95": [24.7, 26.3, 38],
+        "repeat.frameMax": [47.4, 132.1, 146.9],
+        "repeat.init": [895.2, 1069.4, 1267.8],
+        "repeat.features": [1559.6, 1959.8, 2182.5],
+        "repeat.train": [342.3, 377.7, 456.9],
+        "repeat.onnx": [67.6, 68.7, 236.9],
+        "repeat.verify": [176.5, 274.5, 282.2],
+        "repeat.evaluate": [208.7, 259.4, 294.7],
+        "repeat.report": [111.3, 139.9, 159.9],
+        "repeat.kit": [1931.1, 1945.8, 2359.1],
+        "repeat.firstStep": [64.4, 105.6, 167.8],
+        "repeat.laterStepMedian": [1, 1.4, 1.5],
+        "cancel": [2, 3.8, 4.6],
+        "reload": [107.13, 144.48, 246.75],
+        "restore": [286.36, 300.62, 472.38],
+        "retry": [6360.4, 6828.7, 6865.6],
+        "retry.frameP95": [27, 29.9, 33],
+        "retry.frameMax": [83.4, 94.8, 151.3],
+        "retry.init": [1250.5, 1255, 1267.9],
+        "retry.features": [1361.4, 1470.8, 1641.5],
+        "retry.train": [369.3, 492.1, 516.4],
+        "retry.onnx": [82.2, 148.3, 195.5],
+        "retry.verify": [213.9, 224.1, 240.5],
+        "retry.evaluate": [193.1, 330.3, 436.9],
+        "retry.report": [65.9, 133, 297.4],
+        "retry.kit": [2228.2, 2454.2, 2525.8],
+        "retry.firstStep": [90.1, 139.8, 217.7],
+        "retry.laterStepMedian": [0.9, 1.6, 2.2]
+      },
+      "peak": {
+        "rss": 809201664,
+        "pageHeap": 14430860
+      },
+      "phasePeak": {
+        "open": {
+          "rss": 443645952,
+          "pageHeap": 3465240
+        },
+        "import": {
+          "rss": 497164288,
+          "pageHeap": 5055148
+        },
+        "backup": {
+          "rss": 587972608,
+          "pageHeap": 5442520
+        },
+        "first": {
+          "rss": 772440064,
+          "pageHeap": 9556248
+        },
+        "repeat": {
+          "rss": 809201664,
+          "pageHeap": 12959140
+        },
+        "cancel": {
+          "rss": 783093760,
+          "pageHeap": 13638916
+        },
+        "reload": {
+          "rss": 610344960,
+          "pageHeap": 14430860
+        },
+        "openZip": {
+          "rss": 455872512,
+          "pageHeap": 3703028
+        },
+        "restore": {
+          "rss": 575217664,
+          "pageHeap": 4083668
+        },
+        "retry": {
+          "rss": 797417472,
+          "pageHeap": 8431268
+        }
+      },
+      "storageEstimate": {
+        "before": [0, 0, 0],
+        "reload": [0, 0, 0]
+      },
+      "quotaEstimate": [10737418240, 10737418240, 10737418240],
+      "persisted": [false, false, false],
+      "projectBytes": [10716992, 10716992, 10716992],
+      "modelSha256": "cb5588932d812e0208e62460969e9913ad6b734bb935fe6b4a6cdca669505d51",
+      "modelTransfers": {
+        "first": [1, 1, 1],
+        "repeat": [1, 1, 1],
+        "cancel": [1, 1, 1],
+        "retry": [1, 1, 1]
+      },
+      "cancelledAtSteps": [32, 23, 23]
+    },
+    {
+      "count": 32,
+      "train": 24,
+      "test": 8,
+      "bytes": 28567511,
+      "sha256": "bcb1a765b6ebccc345ca516259e8de7e2f4aad230a71bfa39caab21ce3825647",
+      "completed": 3,
+      "outside": [],
+      "ms": {
+        "import": [544.8, 955.5, 1211.1],
+        "backup": [909.06, 972.77, 1173.46],
+        "first": [8999.7, 9147.1, 10152.7],
+        "first.frameP95": [26.2, 26.9, 29.3],
+        "first.frameMax": [64, 230.7, 261.6],
+        "first.init": [1036.9, 1305.9, 1772.1],
+        "first.features": [4242.7, 4753.6, 4932],
+        "first.train": [318.9, 341.7, 428],
+        "first.onnx": [65.3, 97.5, 144],
+        "first.verify": [125.6, 206.1, 245.4],
+        "first.evaluate": [293.1, 462.3, 574.1],
+        "first.report": [71.2, 106.9, 142],
+        "first.kit": [1638.3, 1946.4, 2544.5],
+        "first.firstStep": [61.4, 123.1, 127.9],
+        "first.laterStepMedian": [0.8, 1.1, 2.9],
+        "repeat": [8443.7, 9450.6, 10175.5],
+        "repeat.frameP95": [27.7, 29, 31.7],
+        "repeat.frameMax": [147.1, 156.7, 242.1],
+        "repeat.init": [714.1, 866.9, 1610.3],
+        "repeat.features": [4293.9, 5101.4, 5130.2],
+        "repeat.train": [370.8, 381.2, 483.3],
+        "repeat.onnx": [61.4, 106.3, 189.6],
+        "repeat.verify": [79.1, 369.8, 521.6],
+        "repeat.evaluate": [375.9, 446.1, 653.7],
+        "repeat.report": [52, 79.1, 189.2],
+        "repeat.kit": [1591.3, 1621, 2075.1],
+        "repeat.firstStep": [96.3, 128.8, 144.6],
+        "repeat.laterStepMedian": [1.2, 1.3, 1.3],
+        "cancel": [5.6, 6.4, 7.3],
+        "reload": [96.41, 292.48, 379.49],
+        "restore": [515.95, 909.78, 942.36],
+        "retry": [8244.7, 8664.2, 10115.1],
+        "retry.frameP95": [26.7, 27.4, 29.3],
+        "retry.frameMax": [91.6, 120.5, 143.9],
+        "retry.init": [1007.8, 1038.4, 1385.8],
+        "retry.features": [3617.7, 4339.7, 4561.2],
+        "retry.train": [336.3, 345, 404.1],
+        "retry.onnx": [59.1, 62.7, 96.3],
+        "retry.verify": [86.7, 178.3, 222.3],
+        "retry.evaluate": [373.4, 390, 405.7],
+        "retry.report": [47.1, 120.1, 123.5],
+        "retry.kit": [1885.2, 1891.4, 3394.3],
+        "retry.firstStep": [96.7, 97.1, 111.2],
+        "retry.laterStepMedian": [1.2, 1.4, 1.5]
+      },
+      "peak": {
+        "rss": 894091264,
+        "pageHeap": 14100296
+      },
+      "phasePeak": {
+        "open": {
+          "rss": 441872384,
+          "pageHeap": 3482604
+        },
+        "import": {
+          "rss": 555208704,
+          "pageHeap": 5158224
+        },
+        "backup": {
+          "rss": 691380224,
+          "pageHeap": 5400956
+        },
+        "first": {
+          "rss": 894091264,
+          "pageHeap": 8863260
+        },
+        "repeat": {
+          "rss": 837746688,
+          "pageHeap": 12746500
+        },
+        "cancel": {
+          "rss": 839573504,
+          "pageHeap": 13913304
+        },
+        "reload": {
+          "rss": 797233152,
+          "pageHeap": 14100296
+        },
+        "openZip": {
+          "rss": 456073216,
+          "pageHeap": 3449860
+        },
+        "restore": {
+          "rss": 704507904,
+          "pageHeap": 3750948
+        },
+        "retry": {
+          "rss": 876077056,
+          "pageHeap": 8549936
+        }
+      },
+      "storageEstimate": {
+        "before": [0, 0, 0],
+        "reload": [0, 0, 0]
+      },
+      "quotaEstimate": [10737418240, 10737418240, 10737418240],
+      "persisted": [false, false, false],
+      "projectBytes": [28579025, 28579025, 28579025],
+      "modelSha256": "bd7c85e8043b421e79341e153eb39e9707946e7f3e4fdc329ec3eba1976d05a8",
+      "modelTransfers": {
+        "first": [1, 1, 1],
+        "repeat": [1, 1, 1],
+        "cancel": [1, 1, 1],
+        "retry": [1, 1, 1]
+      },
+      "cancelledAtSteps": [39, 20, 23]
+    },
+    {
+      "count": 64,
+      "train": 48,
+      "test": 16,
+      "bytes": 57135194,
+      "sha256": "9a59a29ed66a5c7af2379d2d20649b9dfc5b7e2d564fdb8cacb30d8557efc7ee",
+      "completed": 3,
+      "outside": [
+        "backup",
+        "first",
+        "repeat"
+      ],
+      "ms": {
+        "import": [1396.1, 1564.5, 1639.5],
+        "backup": [1655.26, 2060.54, 2342.18],
+        "first": [12820.9, 14879.8, 15044.9],
+        "first.frameP95": [25.4, 28, 28.7],
+        "first.frameMax": [125.1, 166.3, 185.8],
+        "first.init": [1088.3, 1425.5, 1674],
+        "first.features": [8524.7, 9830.3, 10317.7],
+        "first.train": [272.8, 353, 805.1],
+        "first.onnx": [61.7, 99, 285.2],
+        "first.verify": [110.2, 180.8, 188.3],
+        "first.evaluate": [561, 627, 740.1],
+        "first.report": [68.6, 84.8, 100],
+        "first.kit": [1426, 1444.9, 1875],
+        "first.firstStep": [50.1, 110.2, 140.5],
+        "first.laterStepMedian": [1, 1.5, 1.6],
+        "repeat": [11947.1, 13259, 16577.2],
+        "repeat.frameP95": [25.4, 25.6, 30.1],
+        "repeat.frameMax": [168.6, 173, 184.4],
+        "repeat.init": [702.7, 719.4, 757.8],
+        "repeat.features": [8080.6, 8420.5, 11798.8],
+        "repeat.train": [303.5, 328.1, 486.6],
+        "repeat.onnx": [82.4, 125.3, 276.9],
+        "repeat.verify": [107.6, 213.6, 486.9],
+        "repeat.evaluate": [576.1, 1185.3, 1191.2],
+        "repeat.report": [45.9, 67.1, 68.3],
+        "repeat.kit": [1572.8, 1671.3, 2062.5],
+        "repeat.firstStep": [62.1, 83.4, 132.5],
+        "repeat.laterStepMedian": [1.4, 1.4, 3],
+        "cancel": [3.6, 6.3, 6.6],
+        "reload": [167.18, 193.78, 839.72],
+        "restore": [1352.13, 1469.54, 1570.8],
+        "retry": [13020, 14258.9, 14967.3],
+        "retry.frameP95": [25.8, 26.2, 27.9],
+        "retry.frameMax": [90.4, 175.6, 386.6],
+        "retry.init": [1066.4, 1260.8, 1634.6],
+        "retry.features": [7944.6, 8992.6, 10588.9],
+        "retry.train": [385.8, 423.1, 523.4],
+        "retry.onnx": [79, 147.3, 157.7],
+        "retry.verify": [130.8, 201, 393.7],
+        "retry.evaluate": [634.6, 698.8, 773.7],
+        "retry.report": [43, 65.9, 80.8],
+        "retry.kit": [1463.8, 1918.4, 2015.9],
+        "retry.firstStep": [56.3, 88.4, 115.8],
+        "retry.laterStepMedian": [1.5, 1.5, 2.1]
+      },
+      "peak": {
+        "rss": 1074536448,
+        "pageHeap": 14570432
+      },
+      "phasePeak": {
+        "open": {
+          "rss": 446615552,
+          "pageHeap": 3483464
+        },
+        "import": {
+          "rss": 634118144,
+          "pageHeap": 5244648
+        },
+        "backup": {
+          "rss": 895426560,
+          "pageHeap": 4650100
+        },
+        "first": {
+          "rss": 1074536448,
+          "pageHeap": 8587660
+        },
+        "repeat": {
+          "rss": 953954304,
+          "pageHeap": 12651640
+        },
+        "cancel": {
+          "rss": 949055488,
+          "pageHeap": 13370612
+        },
+        "reload": {
+          "rss": 766160896,
+          "pageHeap": 14570432
+        },
+        "openZip": {
+          "rss": 456630272,
+          "pageHeap": 3448080
+        },
+        "restore": {
+          "rss": 804499456,
+          "pageHeap": 3750708
+        },
+        "retry": {
+          "rss": 1036652544,
+          "pageHeap": 8840364
+        }
+      },
+      "storageEstimate": {
+        "before": [0, 0, 0],
+        "reload": [0, 0, 0]
+      },
+      "quotaEstimate": [10737418240, 10737418240, 10737418240],
+      "persisted": [false, false, false],
+      "projectBytes": [57157932, 57157932, 57157932],
+      "modelSha256": "2f1cf7ec288dfb9d13345f3b384d86fb7ade789a55e359d8adca660af8b99459",
+      "modelTransfers": {
+        "first": [1, 1, 1],
+        "repeat": [1, 1, 1],
+        "cancel": [1, 1, 1],
+        "retry": [1, 1, 1]
+      },
+      "cancelledAtSteps": [25, 26, 22]
+    }
+  ],
+  "network": {
+    "origins": [
+      "http://127.0.0.1:41219",
+      "http://127.0.0.1:37739",
+      "http://127.0.0.1:34371",
+      "http://127.0.0.1:40277",
+      "http://127.0.0.1:36253",
+      "http://127.0.0.1:37013",
+      "http://127.0.0.1:45427",
+      "http://127.0.0.1:38749",
+      "http://127.0.0.1:40343"
+    ],
+    "unexpected": 0,
+    "gets": {
+      "/open-vision-builder/": [27, 27],
+      "/open-vision-builder/assets/index-BiRZ3NyG.css": [27, 18],
+      "/open-vision-builder/assets/index-lV75uNRW.js": [27, 18],
+      "/open-vision-builder/assets/worker-a8N8M_d5.js": [36, 18],
+      "/open-vision-builder/build-info.json": [27, 27],
+      "/open-vision-builder/kit/README.txt": [27, 18],
+      "/open-vision-builder/kit/predict.py": [27, 18],
+      "/open-vision-builder/models/mobilenetv4-small/LICENSE.txt": [27, 18],
+      "/open-vision-builder/models/mobilenetv4-small/MODEL_CARD.md": [27, 18],
+      "/open-vision-builder/models/mobilenetv4-small/NOTICE.txt": [27, 18],
+      "/open-vision-builder/models/mobilenetv4-small/backbone.onnx?sha256=28857aef081dbba9e038c04cd8f2dabce28f654c66ffa47af1444179194f21d7": [36, 36],
+      "/open-vision-builder/models/mobilenetv4-small/model.json": [36, 18],
+      "/open-vision-builder/models/mobilenetv4-small/reference.json": [36, 18],
+      "/open-vision-builder/runtime/onnxruntime/ort-wasm-simd-threaded.mjs": [36, 18],
+      "/open-vision-builder/runtime/onnxruntime/ort-wasm-simd-threaded.wasm": [36, 36]
+    }
+  }
+}
