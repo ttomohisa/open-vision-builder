@@ -2,8 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { Sample, Split, WorkerRequest, WorkerResponse } from './protocol';
 import { checkRestoredImageDimensions, exportClassificationProject, importClassificationProject, MAX_PROJECT_ARCHIVE_BYTES } from './project-backup';
 import { DraftConflictError, describeStorage, loadWorkingDraft, requestPersistentStorage, saveWorkingDraft } from './local-draft';
-import type { WorkingDraft } from './local-draft';
+import type { LoadedDraft, WorkingDraft } from './local-draft';
 
+const INITIAL_LABELS = ['クラス1', 'クラス2'];
+const INITIAL_EPOCHS = '40';
+const INITIAL_LEARNING_RATE = '0.01';
+const AUTOSAVE_DELAY_MS = 700;
 const MAX_IMAGES = 64;
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const MAX_IMAGE_PIXELS = 16_000_000;
@@ -53,8 +57,7 @@ function syntheticImage(label: number, index: number): Promise<Blob> {
   }, 'image/png'));
 }
 
-function sameDraft(a: WorkingDraft | null, b: WorkingDraft): boolean {
-  if (!a) return false;
+function sameDraft(a: WorkingDraft, b: WorkingDraft): boolean {
   return a.epochs === b.epochs && a.learningRate === b.learningRate
     && a.labels.length === b.labels.length && a.labels.every((name, i) => name === b.labels[i])
     && a.syntheticIds.length === b.syntheticIds.length
@@ -73,10 +76,10 @@ function formatDuration(ms: number) {
 }
 
 export default function App() {
-  const [labels, setLabels] = useState(['クラス1', 'クラス2']);
+  const [labels, setLabels] = useState(INITIAL_LABELS);
   const [samples, setSamples] = useState<PreviewSample[]>([]);
-  const [epochs, setEpochs] = useState('40');
-  const [learningRate, setLearningRate] = useState('0.01');
+  const [epochs, setEpochs] = useState(INITIAL_EPOCHS);
+  const [learningRate, setLearningRate] = useState(INITIAL_LEARNING_RATE);
   const [busy, setBusy] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -89,11 +92,11 @@ export default function App() {
   const [storageReady, setStorageReady] = useState(false);
   const [storageBlocked, setStorageBlocked] = useState(false);
   const [storageMessage, setStorageMessage] = useState('ブラウザ内の保存を確認しています…');
+  const [protectionMessage, setProtectionMessage] = useState('');
   const [storageInfo, setStorageInfo] = useState<{ used: number | null; quota: number | null; persisted: boolean | null } | null>(null);
-  const draftRevisionRef = useRef<number | null>(null);
-  const lastSavedDraftRef = useRef<WorkingDraft | null>(null);
+  const committedDraftRef = useRef<(LoadedDraft & { message: string }) | null>(null);
   const draftSaveTicketRef = useRef(0);
-  const draftSaveQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const draftWriteRef = useRef<Promise<void>>(Promise.resolve());
   const workerRef = useRef<Worker | null>(null);
   const projectInputRef = useRef<HTMLInputElement | null>(null);
   const jobIdRef = useRef(0);
@@ -134,14 +137,14 @@ export default function App() {
         const saved = await loadWorkingDraft();
         if (stopped || !mountedRef.current) return;
         if (saved) {
-          draftRevisionRef.current = saved.revision;
-          lastSavedDraftRef.current = saved.draft;
+          const message = 'このブラウザに保存した前回の作業を復元しました。';
+          committedDraftRef.current = { ...saved, message };
           setLabels(saved.draft.labels);
           setEpochs(saved.draft.epochs);
           setLearningRate(saved.draft.learningRate);
           const synthetic = new Set(saved.draft.syntheticIds);
           updateSamples(saved.draft.samples.map(sample => previewSample(sample, synthetic.has(sample.id))));
-          setStorageMessage('このブラウザに保存した前回の作業を復元しました。');
+          setStorageMessage(message);
         } else {
           setStorageMessage('このブラウザへの自動保存を開始します。');
         }
@@ -168,36 +171,54 @@ export default function App() {
       samples: samples.map(({ id, name, label, split, file }) => ({ id, name, label, split, file })),
       syntheticIds: samples.filter(sample => sample.synthetic).map(sample => sample.id),
     };
-    // Reading a saved project, downloading a ZIP, or finishing a training job
-    // must not bump the database revision when the dataset did not change.
-    if (sameDraft(lastSavedDraftRef.current, draft)) return;
-    setStorageMessage('変更内容の自動保存を準備しています…');
-    const timer = window.setTimeout(() => {
-      draftSaveQueueRef.current = draftSaveQueueRef.current.catch(() => {}).then(async () => {
-        if (ticket !== draftSaveTicketRef.current || !mountedRef.current) return;
-        setStorageMessage('ブラウザに保存しています…');
-        try {
-          const saved = await saveWorkingDraft(draft, draftRevisionRef.current);
-          draftRevisionRef.current = saved.revision;
-          lastSavedDraftRef.current = draft;
-          if (ticket === draftSaveTicketRef.current && mountedRef.current) {
-            setStorageMessage('このブラウザに保存済みです。ZIPバックアップも定期的に保存してください。');
-            setStorageInfo(await describeStorage());
-          }
-        } catch (caught) {
-          if (!mountedRef.current) return;
-          if (caught instanceof DraftConflictError) setStorageBlocked(true);
-          if (ticket === draftSaveTicketRef.current) {
-            const message = caught instanceof Error ? caught.message : '自動保存できませんでした。';
-            setStorageMessage(
-              caught instanceof DOMException && caught.name === 'QuotaExceededError'
-                ? 'ブラウザの容量が不足しています。変更を保存できませんでした。プロジェクトZIPをバックアップしてください。'
-                : message,
-            );
-          }
+    const isCurrent = () => mountedRef.current && ticket === draftSaveTicketRef.current;
+    const save = async (expectedRevision: number | null) => {
+      setStorageMessage('ブラウザに保存しています…');
+      try {
+        const saved = await saveWorkingDraft(draft, expectedRevision);
+        const message = 'このブラウザに保存済みです。ZIPバックアップも定期的に保存してください。';
+        committedDraftRef.current = { ...saved, message };
+        if (isCurrent()) {
+          setStorageMessage(message);
+          // A slow or unavailable quota estimate must not hold up the next write.
+          void describeStorage().then(info => {
+            if (isCurrent()) setStorageInfo(info);
+          }).catch(() => { /* The draft is already committed. */ });
         }
-      });
-    }, 700);
+      } catch (caught) {
+        if (!mountedRef.current) return;
+        if (caught instanceof DraftConflictError) {
+          // Stop even a newer edit waiting on this write, before React renders the warning.
+          ++draftSaveTicketRef.current;
+          setStorageBlocked(true);
+          setStorageMessage(caught.message);
+        } else if (isCurrent()) {
+          const message = caught instanceof Error ? caught.message : '自動保存できませんでした。';
+          setStorageMessage(
+            caught instanceof DOMException && caught.name === 'QuotaExceededError'
+              ? 'ブラウザの容量が不足しています。変更を保存できませんでした。プロジェクトZIPをバックアップしてください。'
+              : message,
+          );
+        }
+      }
+    };
+
+    // An in-flight B may replace the saved A while the user changes back to A.
+    // Compare against the committed revision after the write settles, including on abort.
+    const due = performance.now() + AUTOSAVE_DELAY_MS;
+    let timer: number | undefined;
+    void draftWriteRef.current.then(() => {
+      if (!isCurrent()) return;
+      const committed = committedDraftRef.current;
+      if (committed && sameDraft(committed.draft, draft)) {
+        setStorageMessage(committed.message);
+        return;
+      }
+      setStorageMessage('変更内容の自動保存を準備しています…');
+      timer = window.setTimeout(() => {
+        if (isCurrent()) draftWriteRef.current = save(committed?.revision ?? null);
+      }, Math.max(0, due - performance.now()));
+    });
     return () => window.clearTimeout(timer);
   }, [storageReady, storageBlocked, busy, preparing, labels, samples, epochs, learningRate]);
 
@@ -222,6 +243,9 @@ export default function App() {
   const parametersValid = Number.isInteger(epochCount) && epochCount >= 1 && epochCount <= 200
     && Number.isFinite(rate) && rate >= 0.001 && rate <= 0.1;
   const canRun = !disabled && !labelError && dataReady && parametersValid;
+  const hasProject = samples.length > 0 || result !== null
+    || labels.length !== INITIAL_LABELS.length || labels.some((name, i) => name !== INITIAL_LABELS[i])
+    || epochs !== INITIAL_EPOCHS || learningRate !== INITIAL_LEARNING_RATE;
   const hasSyntheticImages = samples.some(sample => sample.synthetic);
   const fraction = Math.max(0, Math.min(1, progress?.fraction ?? 0));
 
@@ -255,7 +279,7 @@ export default function App() {
 
   async function useSample() {
     if (disabled) return;
-    invalidate();
+    if (hasProject && !window.confirm('現在のクラス・画像・学習結果をサンプルで置き換えますか？自動保存が有効な場合、ブラウザの保存内容も置き換わります。')) return;
     setPreparing(true);
     try {
       const generated = await Promise.all([0, 1].flatMap(label =>
@@ -267,6 +291,7 @@ export default function App() {
           file: await syntheticImage(label, index),
         }))));
       if (!mountedRef.current) return;
+      invalidate();
       setLabels(['暖色', '寒色']);
       updateSamples(generated.map(sample => previewSample(sample, true)));
       setNotice('サンプルを用意しました。「学習してONNXを作成」から試せます。');
@@ -388,6 +413,16 @@ export default function App() {
     }
   }
 
+  async function protectStorage() {
+    try {
+      const allowed = await requestPersistentStorage();
+      setStorageInfo(await describeStorage());
+      setProtectionMessage(allowed ? '保存保護を許可しました。ブラウザのデータ削除には注意してください。' : '保存保護が許可されませんでした。ZIPバックアップも保存してください。');
+    } catch {
+      setProtectionMessage('保存保護を設定できません。ZIPバックアップを保存してください。');
+    }
+  }
+
   async function downloadProject() {
     if (disabled) return;
     setPreparing(true);
@@ -431,7 +466,7 @@ export default function App() {
       if (!mountedRef.current) return;
       if (!window.confirm('現在のクラス・画像・学習結果を、このバックアップで置き換えますか？')) return;
       // A previous autosave must finish before the imported draft becomes current.
-      await draftSaveQueueRef.current;
+      await draftWriteRef.current;
       invalidate();
       setLabels(project.labels);
       setEpochs(String(project.epochs));
@@ -499,15 +534,8 @@ export default function App() {
           <div className="local-storage-status" aria-live="polite">
             <p role="status">{storageMessage}</p>
             {storageInfo && <p className="storage-usage">推定使用量 {storageInfo.used === null ? '不明' : (storageInfo.used / 1024 / 1024).toFixed(1) + ' MiB'} / 保存可能容量 {storageInfo.quota === null ? '不明' : (storageInfo.quota / 1024 / 1024).toFixed(0) + ' MiB'} · 保存保護 {storageInfo.persisted === true ? '有効' : storageInfo.persisted === false ? '未許可' : '不明'}</p>}
-            {storageReady && storageInfo?.persisted !== true && <button type="button" className="text-button" onClick={() => { void (async () => {
-              try {
-                const allowed = await requestPersistentStorage();
-                setStorageInfo(await describeStorage());
-                setStorageMessage(allowed ? '保存保護を許可しました。ブラウザのデータ削除には注意してください。' : '保存保護が許可されませんでした。ZIPバックアップも保存してください。');
-              } catch {
-                setStorageMessage('保存保護を設定できません。ZIPバックアップを保存してください。');
-              }
-            })(); }}>保存保護をリクエスト</button>}
+            {storageReady && storageInfo?.persisted !== true && <button type="button" className="text-button" onClick={() => void protectStorage()}>保存保護をリクエスト</button>}
+            {protectionMessage && <p>{protectionMessage}</p>}
           </div>
           {backupNotice && <p className="status-notice" role="status">{backupNotice}</p>}
           {backupError && <p className="inline-error" role="alert">{backupError}</p>}
@@ -529,7 +557,7 @@ export default function App() {
             ))}
           </div>
           <div className="dataset-footer"><button type="button" className="text-button add-class" disabled={disabled || labels.length >= 8} onClick={() => { invalidate(); let next = labels.length + 1; while (trimmedLabels.includes(`クラス${next}`)) next += 1; setLabels([...labels, `クラス${next}`]); }}><Icon kind="plus" />クラスを追加<span>（最大8）</span></button><p>評価用には学習用と異なる画像を選んでください。重複画像は学習時に検出します。</p></div>
-          {samples.length > 0 && <p className="sample-note">「サンプルで試す」を押すと、現在のクラス・画像・学習結果をサンプルへ置き換えます。</p>}
+          {hasProject && <p className="sample-note">「サンプルで試す」では、現在のクラス・画像・学習結果を置き換える前に確認します。</p>}
           {hasSyntheticImages && <p className="sample-note">サンプルは、このブラウザで生成した暖色・寒色の図形12枚です。動作確認用のため、自然画像での精度や実用性能を示すものではありません。</p>}
           {preparing && <p className="status-notice" role="status">画像を準備しています…</p>}
         </section>
