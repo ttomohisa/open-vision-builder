@@ -70,7 +70,9 @@ async function train(page: Page, project: Draft, correct: number) {
   expect(report.training).toMatchObject({ epochsCompleted: Number(project.epochs), learningRate: Number(project.learningRate) });
   // The exported model is reloaded for the reference input and all five evaluation images.
   expect(report.verification.export).toMatchObject({ passed: true, images: 6 });
-  const predictions = await page.evaluate(() => (window as Observed).evaluationPredictions ?? []);
+  // Compare all prediction values by image ID, independently of extra Worker metadata.
+  const predictions = await page.evaluate(() => ((window as Observed).evaluationPredictions ?? [])
+    .map(({ id, actual, predicted, scores }) => ({ id, actual, predicted, scores })));
   const expected = project.images.filter(i => i.split === 'test').map(i => ({ id: i.id, actual: i.label }));
   expect(predictions).toMatchObject(expected);
   for (const prediction of predictions) expect(prediction.scores).toHaveLength(project.labels.length);
