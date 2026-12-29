@@ -11,13 +11,14 @@ interface Props {
   samples: (Pick<Sample, 'id' | 'name' | 'split'> & { preview: string })[];
 }
 
-type Filter = 'all' | 'mistakes' | ConfusionCell;
-
 export function Evaluation({ labels, predictions, samples }: Props) {
-  const [filter, setFilter] = useState<Filter>('mistakes');
+  const [mistakesOnly, setMistakesOnly] = useState(true);
   const [expanded, setExpanded] = useState<string | null>(null);
-  function select(next: Filter) {
-    setFilter(next);
+  const [selected, setSelected] = useState<ConfusionCell | null>(null);
+
+  function select(next: 'all' | 'mistakes' | ConfusionCell) {
+    setMistakesOnly(next === 'mistakes');
+    setSelected(typeof next === 'object' ? next : null);
     setExpanded(null);
   }
 
@@ -27,20 +28,19 @@ export function Evaluation({ labels, predictions, samples }: Props) {
     prediction, image: images.get(prediction.id), number: index + 1, correct: prediction.actual === prediction.predicted,
   }));
   const mistakes = rows.filter(row => !row.correct);
-  const selected = typeof filter === 'object' ? filter : null;
   const visible = selected
     ? rows.filter(({ prediction }) => prediction.actual === selected.actual && prediction.predicted === selected.predicted)
-    : filter === 'mistakes' ? mistakes : rows;
+    : mistakesOnly ? mistakes : rows;
 
   return (
     <section className="evaluation" aria-labelledby="evaluation-heading">
       <div className="evaluation-heading">
         <h3 id="evaluation-heading">評価画像を確認</h3>
         <div role="group" aria-label="評価画像の絞り込み">
-          <button type="button" aria-pressed={filter === 'all'} onClick={() => select('all')}>
+          <button type="button" aria-pressed={!mistakesOnly && !selected} onClick={() => select('all')}>
             すべて <span>{rows.length}</span>
           </button>
-          <button type="button" aria-pressed={filter === 'mistakes'} onClick={() => select('mistakes')}>
+          <button type="button" aria-pressed={mistakesOnly} onClick={() => select('mistakes')}>
             誤分類のみ <span>{mistakes.length}</span>
           </button>
         </div>
