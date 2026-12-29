@@ -578,7 +578,7 @@ export default function App() {
             {error && <div className="error-notice" role="alert"><strong>処理を完了できませんでした</strong><p>{error}</p></div>}
           </section>
           <section className={`panel result-panel${result ? ' has-result' : ''}`} id="result" aria-labelledby="result-heading">
-            <div className="section-title"><span className="step-number">03</span><div><h2 id="result-heading">{result ? 'モデルを書き出せます' : '結果を確認して、持ち出す'}</h2><p>{result ? '書き出したONNXを読み直し、学習後のモデルと出力が一致することを確認しました。' : '学習が完了すると、評価結果とダウンロードがここに表示されます。'}</p></div></div>
+            <div className="section-title"><span className="step-number">03</span><div><h2 id="result-heading" tabIndex={-1}>{result ? 'モデルを書き出せます' : '結果を確認して、持ち出す'}</h2><p>{result ? '書き出したONNXを読み直し、学習後のモデルと出力が一致することを確認しました。' : '学習が完了すると、評価結果とダウンロードがここに表示されます。'}</p></div></div>
             {result ? <>
               <div className="verified-badge"><Icon kind="check" /><span>完全なONNXモデル · 独立した再読込検証 OK</span></div>
               <div className="result-metrics"><div className="accuracy-metric"><span>評価用画像の正解率</span><strong>{(result.summary.accuracy * 100).toFixed(1)}<small>%</small></strong><p>{result.summary.predictions.filter(item => item.actual === item.predicted).length} / {result.summary.testCount}枚が正解</p></div><dl><div><dt>学習 / 評価</dt><dd>{result.summary.trainingCount}枚 / {result.summary.testCount}枚</dd></div><div><dt>学習回数</dt><dd>{result.summary.epochs}エポック</dd></div><div><dt>処理時間</dt><dd>{formatDuration(result.summary.durationMs)}</dd></div></dl></div>
@@ -594,6 +594,10 @@ export default function App() {
                   updateSamples(next);
                   setBackupNotice('');
                   setNotice('評価画像の正解ラベルを訂正しました。新しい評価結果を確認するには再学習してください。');
+                  // Both the dialog and its trigger disappear when the old evaluation is discarded.
+                  requestAnimationFrame(() => {
+                    if (document.activeElement === document.body) document.getElementById('result-heading')?.focus();
+                  });
                 }} />
               <details className="verification-details"><summary>数値検証の詳細</summary><dl className="verification-values"><div><dt>元モデルとの最大絶対誤差</dt><dd>{result.summary.nativeMaxAbsError.toExponential(3)}</dd></div><div><dt>ONNX再読込時の最大絶対誤差</dt><dd>{result.summary.exportMaxAbsError.toExponential(3)}</dd></div><div><dt>分類部分の重みの変化（L2）</dt><dd>{result.summary.weightDeltaL2.toExponential(3)}</dd></div><div><dt>最初 / 最後の学習損失</dt><dd>{result.summary.losses.at(0)?.toFixed(5) ?? '—'} / {result.summary.losses.at(-1)?.toFixed(5) ?? '—'}</dd></div><div><dt>実行バックエンド</dt><dd>{result.summary.backend}</dd></div><div><dt>ONNXファイル</dt><dd>{(result.summary.modelBytes / 1024 / 1024).toFixed(2)} MiB</dd></div><div className="hash-value"><dt>モデルのSHA-256</dt><dd>{result.summary.modelSha256}</dd></div></dl><p>この画面の検証はブラウザ内の独立したONNX実行との比較です。Python環境での比較用データは評価レポートに含まれます。</p></details>
             </> : <div className="result-empty"><div className="result-icon"><Icon kind="download" /></div><h3>学習したモデルを、自分の環境へ。</h3><p>事前学習済みの特徴抽出部分と、学習後の分類部分をまとめたONNXを書き出します。</p><span>ONNX + ラベル + 実行例 + 検証レポート</span></div>}
