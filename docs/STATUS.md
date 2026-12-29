@@ -126,7 +126,7 @@ canonical PNG・花5クラス・Small の固定 backbone とヘッド学習・�
 | 分類モデル | MobileNetV4 Conv Small の正確な safetensors revision・ハッシュを固定。完全な公開モデルを準備・元 PyTorch と照合 |
 | ブラウザ学習 | jax-js で新しい分類ヘッドを実更新。花写真30枚・40 updatesで train 30/30、独立 PyTorch と同条件比較。特徴抽出部分は固定、WASM |
 | 完全 ONNX | 固定重みと更新したヘッドを内包する単一 FP32 ONNX。花写真50枚で fresh browser と Python が条件内。元 controller の通信検査 ERROR は別に保持 |
-| Python 利用 | ブラウザ生成モデルを ONNX Runtime CPU で実行。花写真50枚の logits を追加変換なしで比較し条件内 |
+| Python 利用 | ブラウザ生成モデルを ONNX Runtime CPU で実行。花写真50枚の logits を追加変換なしで比較し条件内。[分類モデル ZIP の `--verify-report`](../public/kit/README.txt) は同梱の合成入力で動作を確認。生成画像で学習した 3 組（2・8 クラス）を同一 Linux マシンの別の仮想環境でオフライン照合し、開発用の比較結果と一致。1 枚判定も確認済み |
 | GridSample | 固定した ESM/CJS の4行を hash 検証付きで修正。6手計算・12独立 PyTorch fixture の値・特徴/座標勾配を Node / browser WASM で比較 |
 | 検出の限定学習 | D-FINE Nano の最終 pretrained bbox / class、計60,372パラメータ。元の2 step の部品検証に加え、実画像の各 runtime 自身の特徴で12 step を比較。両実装の損失改善は約0.004%で、1%基準に未達 |
 | 検出の完全 ONNX | 更新した8テンソルを元の全グラフへ反映。従来の合成 fixture は照合済み。新しい実画像では fresh browser 10/10一致、Python CPU 8/10一致・2/10不一致。完全モデル生成と runtime 一致の未達を区別 |
