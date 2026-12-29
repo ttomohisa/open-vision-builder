@@ -168,6 +168,7 @@ canonical PNG・花5クラス・Small の固定 backbone とヘッド学習・�
 ## 証拠
 
 - [ブラウザ分類・Python 一致の記録](verification/2026-10-24-browser-classification.md): 実行コマンド、環境、測定結果、制約。
+- [正解ラベル訂正後の復元と再学習](verification/2026-12-29-classification-roundtrip.md) では、別のブラウザ領域に移して正解数が 4/5 から 5/5 に変わっても、完全 ONNX と評価画像 5 枚の予測が同じことを確認した。
 - [分類の実画像比較結果](verification/2026-10-25-classification-real-images.md)・[比較証拠](verification/evidence/2026-10-25-classification-real-images.json): 一回の科学的比較 PASS、誤分類5枚、独立 export の各50件一致と、元 controller の ERROR。
 - [分類の固定実画像と出典](verification/2026-10-25-classification-data.md)・[実画像比較の実装計画](superpowers/plans/2026-10-25-classification-real-images.md): 事前登録したデータ・条件と、結果を変更しない打切り記録。
 - [公開モデル準備](verification/2026-10-24-model-preparation.md): revision、SHA-256、完全 ONNX、PyTorch と ORT の比較。
