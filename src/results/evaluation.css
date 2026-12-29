@@ -1,0 +1,40 @@
+.evaluation {
+  container-type: inline-size;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  color: #536b7a;
+  font-size: 12px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.evaluation-heading { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.evaluation h3 { font-size: 15px; color: var(--navy); }
+.evaluation [role="group"] { display: flex; gap: 4px; padding: 3px; border-radius: 8px; background: #eff3f5; }
+.evaluation button { flex: auto; border: 1px solid transparent; border-radius: 6px; padding: 7px 11px; background: transparent; color: #4a6170; font-weight: 650; }
+.evaluation button:hover { background: #e1eceb; }
+.evaluation button[aria-pressed="true"] { background: white; color: #076968; border-color: #adcfca; box-shadow: 0 1px 3px #1933470a; }
+.evaluation button span { margin-left: 4px; }
+.evaluation dl { margin: 0; display: grid; gap: 8px; }
+.evaluation dd { margin: 0; color: var(--navy); font-weight: 650; }
+.evaluation .evaluation-totals { grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr)); margin: 6px 0 12px; }
+.evaluation-totals div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: 6px; background: #f5f8fa; }
+.evaluation-totals dd { flex-shrink: 0; }
+.evaluation-empty { color: #24735f; }
+.evaluation ol { list-style: none; margin: 0; padding: 0; }
+.evaluation li { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid #e3eaed; }
+.evaluation li:last-child { padding-bottom: 0; }
+.evaluation li img { width: 100%; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 7px; object-fit: contain; }
+.evaluation-file { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.evaluation-file strong { flex-shrink: 0; padding: 2px 8px; border-radius: 5px; font-size: 11px; }
+.evaluation-file .match { background: #e9f6f0; color: #206d56; }
+.evaluation-file .mistake { background: #fff0e6; color: #974426; }
+.evaluation li dl { grid-template-columns: 1fr 1fr auto; }
+.evaluation li dt { font-size: 11px; }
+
+@container (max-width: 380px) {
+  .evaluation-heading { align-items: stretch; flex-direction: column; }
+  .evaluation li { grid-template-columns: 66px minmax(0, 1fr); gap: 10px; }
+  .evaluation li dl { grid-template-columns: 1fr; gap: 3px; }
+  .evaluation li dl div { display: grid; grid-template-columns: 61px 1fr; gap: 6px; }
+}

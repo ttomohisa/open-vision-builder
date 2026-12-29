@@ -80,6 +80,13 @@ test('tries a new image locally and matches the independently downloaded classif
   await page.getByRole('button', { name: 'サンプルで試す' }).click();
   await train(page);
   const panel = page.locator('#result');
+  const evaluation = panel.getByRole('region', { name: '評価画像を確認' });
+  await expect(evaluation.getByText('誤分類はありません。')).toBeVisible();
+  await expect(evaluation.locator('.evaluation-totals dd')).toHaveText(['2 / 2 枚', '2 / 2 枚']);
+  await evaluation.getByRole('button', { name: /すべて/ }).click();
+  await expect(evaluation.getByRole('listitem')).toHaveCount(4);
+  await evaluation.getByRole('button', { name: /誤分類のみ/ }).click();
+  await expect(evaluation.getByRole('listitem')).toHaveCount(0);
   const before = await download(page, 'モデル一式をダウンロード');
   const project = async () => unzipSync(await download(page, 'プロジェクトをバックアップ'));
   const original = await project();
@@ -190,4 +197,43 @@ test('rejects bad images, ignores stale predictions and releases previews and wo
   await expect(page.getByRole('button', { name: 'モデル一式をダウンロード' })).toHaveCount(0);
   await expect.poll(() => page.workers().length).toBe(0);
   expect(await revoked(finalUrl!)).toBe(true);
+});
+
+test('joins repeated filenames by ID and counts all evaluation images per actual class', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'サンプルで試す' }).click();
+  // Give both rings the same file name and actual label. Only the blue one should be a mistake.
+  const orange = await picture(page, 'ring.png', '#ed632e');
+  const blue = await picture(page, 'ring.png', '#2764c7');
+  await page.getByLabel('クラス1の評価用画像を追加').setInputFiles([orange, blue]);
+  const duplicates = page.locator('#dataset').getByAltText('ring.png', { exact: true });
+  await expect(duplicates).toHaveCount(2);
+  const [warmURL, coolURL] = await duplicates.evaluateAll(images => images.map(image => image.getAttribute('src')!));
+  expect(warmURL).not.toBe(coolURL);
+  await train(page);
+  const evaluation = page.getByRole('region', { name: '評価画像を確認' });
+  const totals = evaluation.locator('.evaluation-totals');
+  await expect(totals.locator('dt')).toHaveText(['暖色', '寒色']);
+  await expect(totals.locator('dd')).toHaveText(['3 / 4 枚', '2 / 2 枚']);
+  const rows = evaluation.getByRole('listitem');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.getByRole('img')).toHaveAttribute('src', coolURL);
+  await expect(rows.getByText('ring.png')).toBeVisible();
+  await expect(rows.getByText('誤分類', { exact: true })).toBeVisible();
+  await page.getByLabel('判定する画像を選択').setInputFiles(blue);
+  const score = page.locator('.try-highest strong');
+  await expect(score).toBeVisible({ timeout: 30_000 });
+  await expect(rows.locator('dd')).toHaveText(['暖色', '寒色', await score.innerText()]);
+  await evaluation.screenshot({ path: 'artifacts/browser/evaluation-mistake.png' });
+  await evaluation.getByRole('button', { name: /すべて/ }).click();
+  await expect(rows).toHaveCount(6);
+  await expect(rows.filter({ hasText: 'ring.png' })).toHaveCount(2);
+  await expect(rows.filter({ hasText: 'ring.png' }).first().getByRole('img')).toHaveAttribute('src', warmURL);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await evaluation.screenshot({ path: 'artifacts/browser/evaluation-all-narrow.png' });
+  await evaluation.getByRole('button', { name: /誤分類のみ/ }).click();
+  await expect(rows).toHaveCount(1);
+  await expect(totals.locator('dd')).toHaveText(['3 / 4 枚', '2 / 2 枚']);
+  await expect(rows.getByRole('img')).toHaveAttribute('src', coolURL);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
