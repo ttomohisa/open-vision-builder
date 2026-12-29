@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { featureSpace, lookup, TabFeatures, validVector, type FrozenFeature } from '../src/ml/job-features';
+import { featureSpace, lookup, TabFeatures, validVector, type FrozenFeature } from '../scripts/classification-job-cache/job-features';
 
 const space = 'a'.repeat(64);
 const sample = () => ({ id: 'id', name: 'same.png', file: new Blob(['image']) });
