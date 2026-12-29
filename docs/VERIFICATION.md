@@ -35,8 +35,8 @@ PR #4 後の[追加調査メモ](verification/2026-10-24-dfine-prefix-investigat
 | G5 | クラス数・空画像・画像形状の境界条件 | PARTIAL: 分類の入力/shape/class/取消。検出の空/単一/複数 target・矩形割当・disjoint GIoU 勾配・不正入力・取消を検証。独自クラスは未実施 |
 | G6 | 学習後の完全 FP32 ONNX と独立した推論一致 | PARTIAL / real-image detector FAIL: 分類の完全 ONNX は花写真50枚の fresh browser / Python CPU 比較が各50/50条件内。検出は fresh browser 10/10一致、Python CPU 2/10不一致とG1 FAILを維持。edgeは未検証 |
 | G7 | キャッシュ・非公開状態・隠れた通信への非依存 | PARTIAL: 分類と検出出力を別 CPU runtime で推論。kit はモデル追加取得・変換なし。全対応環境の認定は未完了 |
-| G8 | 実機での時間・メモリー・中断・保存・再開 | PARTIAL: CI相当 Linux の経過時間と取消のみ。対象 PC・メモリ・再開は NOT RUN |
-| G9 | データ非送信と再現可能な証拠の確認 | PARTIAL: 合成 fixture の E2E 通信観測・依存固定。花写真試験の元 controller は同一 origin の任意 build-info GET 一件で ERROR。科学的比較 PASS で通信検査の元失敗を消さず、製品全体の確認は未完了 |
+| G8 | 実機での時間・メモリー・中断・保存・再開 | PARTIAL: [分類 Small の時間・メモリ・応答・中断と入力復元](verification/2026-12-29-classification-browser.md)を Cloud Linux / Chromium WASM で測定。一般 PC は未検証、checkpoint 継続は未対応 |
+| G9 | データ非送信と再現可能な証拠の確認 | PARTIAL: [分類の実測](verification/2026-12-29-classification-browser.md)でブラウザと静的配信の両側から通信を観測。花写真試験の元 controller は同一 origin の任意 build-info GET 一件で ERROR。科学的比較 PASS で通信検査の元失敗を消さず、製品全体の確認は未完了 |
 
 全ゲートの証拠を揃えるまで、製品全体を「ブラウザーで学習可能」「ONNX 対応済み」「リリース可能」としない。部分実装について述べる場合は、分類 Small の固定特徴 + ヘッド、検出 Nano の既存80クラス最終ヘッド、WASM、公開 fixture、検証環境など実際の範囲を付記する。CI の部品検証成功は G1 FAIL を解消しない。厳格な検出準備コマンドの非0終了と、全比較の失敗レポートを保存する。
 
@@ -124,6 +124,8 @@ jax-js の ONNX ローダーは initializer を内部に保持するため、学
 
 ## 8. G8–G9: 実機、継続性、非送信
 
+分類の[事前条件](verification/2026-12-29-classification-browser-plan.md)、[先行2版の実測](verification/2026-12-29-classification-browser.md)、[#11 マージ後の実測・再実行手順](verification/2026-12-29-classification-browser-ef23147.md)では、初回と同一ページ再実行、保存の確定と復元、入力を戻して最初から学習する操作を区別する。#9 の手動 ZIP は3版とも計測し、IndexedDB の下書きは #10 とそれを含む main `ef23147` で計測した。ページの JS ヒープ、ブラウザのプロセス別 RSS 合計、ストレージ推定値は相互に代用しない。開発者が明示的に実行する試験で、以下のゲート全体の条件は変更しない。
+
 - 対象実機で初期化、初回／継続 step、評価、保存、書き出しの時間とメモリーを測る。
 - GPU・CPU・タブ内メモリーと保存容量を区別し、device lost・OOM・未対応環境を確認する。
 - 学習中の操作応答、取消、途中保存、タブ再開、checkpoint からの再開を確認する。
@@ -136,7 +138,12 @@ jax-js の ONNX ローダーは initializer を内部に保持するため、学
 
 ### 分類の固定特徴の再利用（計測用ビルドのみ）
 
-[比較計画](verification/2026-12-29-classification-feature-reuse-plan.md) で、各組の短縮幅と初回の時間比、応答とメモリを事前に固定した。[結果](verification/2026-12-29-classification-feature-reuse.md) は完全 ONNX と評価予測の一致、同名画像の差し替え、中断、再読込、通信先の確認が成功。64枚の再実行時間・短縮率・最大フレーム間隔、32枚・64枚の初回時間比は条件未達。[ADR 0006](decisions/0006-classification-feature-reuse.md) に採用を保留する理由を記録した。チェックポイント再開や他端末の確認は含まず、G8・G9 は部分確認を維持する。
+同じタブで再学習する2案を、生成画像でそれぞれの通常版と比較した。比較元と計測条件が異なるため、2試験の時間は直接比較しない。
+
+- **#15（`ef23147`）** では前回の完走時の特徴を新しい Worker に渡し、完走後に全件を置き換えた。[事前計画](verification/2026-12-29-classification-feature-reuse-plan.md) と [結果](verification/2026-12-29-classification-feature-reuse.md)。完全 ONNX と評価予測の一致、同名画像の差し替え、中断、再読込、通信先を確認した。64枚の再実行時間（中央値13.26秒）・短縮率（組ごとの中央値13.6%）・最大フレーム間隔、32枚・64枚の初回時間比が条件未達だった。[ADR 0006](decisions/0006-classification-feature-reuse.md) に判断を記録した。
+- **#18（`91d9e19`）** では成功した現行ジョブから新規分だけを受け取った。[事前計画](verification/2026-12-29-classification-job-cache-plan.md) と [結果](verification/2026-12-29-classification-job-cache.md)。各回の入力・実際の基盤推論回数・書き出した完全 ONNX での全評価入力・保存項目・中断・通信を照合した。64枚の再実行時間（中央値12.95秒）と32枚の ZIP 復元時間の増加が条件未達だった。
+
+両案とも採用を見送り、通常版は毎回全件を計算する。学習途中からの再開や他端末の確認は含まず、G8・G9 は部分確認を維持する。
 
 ## 9. 証拠と不合格時の判断
 
@@ -166,3 +173,5 @@ jax-js の ONNX ローダーは initializer を内部に保持するため、学
 **元の `status.json` は ERROR のまま保存する。** 科学的比較を保存した後、アプリが任意で読む同一 origin の `GET /open-vision-builder/build-info.json` 一件が strict harness の許可対象外となった。ローカル build にはこの CI 生成メタデータがない。`comparison.json` の PASS を controller 全体の正常終了や G9 全体の合格へ読み替えない。修正後はモデルを実行しない preflight で実際のローカル404応答を確認し、RED→GREEN を記録した。元の一回の結果・条件・エラーは変更していない。
 
 [初回 CI 40151378784](https://github.com/ttomohisa/open-vision-builder/actions/runs/40151378784) では、ONNX 再生成値が歴史的な `28857aef…` となり、実測 artifact `eb823aa2…` を要求する分類 `--check` が失敗した。60画像の再現とモデルの既存生成 fixture 一致は成功したが、bytes の相違の原因や数値的同一性をこの事実だけから推測しない。元の実験 plan/hash/許容差と通常実行・`--check` の厳密な artifact 条件を維持する。CI は非測定モード `--check-app` を使い、artifact 自身の manifest/hash、同じ checkpoint/revision、dist の整合と App/helper 起動だけを確認する。`measurementModelMatches=false` の起動成功を実験の再現・G1/G4/G6 の追加合格として扱わない。最新コミットの CI 判定は [PR #7](https://github.com/ttomohisa/open-vision-builder/pull/7) に記録する。
+
+[2026-12-29 の分類基盤 ONNX 照合](verification/2026-12-29-classifier-model-provenance.md)では、公開重みの出典、manifest と実ファイル、#7 の実測 SHA-256 を分けて判定する。読み取り専用の `node scripts/check_classifier_provenance.ts --target both` は写真の準備・起動・モデル実行を行わない。バイト列の一致は実測版を識別する条件の一つで、strict `--check` や品質ゲートの代替には使わない。

@@ -83,7 +83,9 @@ B は全12件の再実行で対象画像すべての特徴を再利用した。6
 
 ## 再現手順
 
-リポジトリのルートで実行する。通常の CI では実測しない。以下は Node.js 24、Python 3.12、Bash、Linux の例。Chromium のシステム依存については [README](../../README.md#ローカルで試す) を参照。手元の変更に触れないように、空の作業ツリーに測定時の版を固定する。
+リポジトリのルートで実行する。通常の CI では実測しない。以下は Node.js 24、Python 3.12、Bash、Linux の例。Chromium のシステム依存については [README](../../README.md#ローカルで試す) を参照。実行器は `ef23147` からアプリが変わっていると事前確認でも停止する。統合後の main からは、次の手順で別の作業ツリーに測定時の版を固定する。
+
+以下は学習を開始しない確認まで。[保全した性能計測版](2026-12-29-classifier-model-provenance.md#保全した基盤を使う) を照合・展開済みの場合は、最初に `saved="$PWD/artifacts/provenance/classifier-backbone-28857aef081d"` を設定し、下の `prepare_model.py` の行を `cp -R "$saved/models" public/` に置き換える。再変換で異なる基盤ができても、測定時の SHA-256 は変更しない。
 
 ```bash
 (
@@ -103,11 +105,11 @@ B は全12件の再実行で対象画像すべての特徴を再利用した。6
   npm test -- tests/classification-reuse.test.ts
   bash scripts/classification-reuse/run.sh --typecheck
   bash scripts/classification-reuse/run.sh --check
-  bash scripts/classification-reuse/run.sh --run
+  printf '確認した作業ツリー %s\n' "$PWD"
 )
 ```
 
-最後の行だけが本測定。実行器は測定時のアプリ、入力、基盤 ONNX、対照 Worker のハッシュを照合する。別版のアプリへそのまま適用する用途には使わない。モデル準備や他の負荷を終えてから起動する。計測ツールはローカルに取得済みの #13 の固定コミットから、共通コードと前回の入力照合用 JSON だけを `artifacts/classification-reuse/tools-*` に取り出す。ネットワークでの取得やチェックアウトへの上書きは行わない。既存の `dist` に実験用コードは入らない。
+本測定を計画した場合だけ、表示された作業ツリーに移動し、モデル準備や他の負荷を終えてから `bash scripts/classification-reuse/run.sh --run` を実行する。実行器は測定時のアプリ、入力、基盤 ONNX、対照 Worker のハッシュを照合する。計測ツールはローカルに取得済みの #13 の固定コミットから、共通コードと前回の入力照合用 JSON だけを `artifacts/classification-reuse/tools-*` に取り出す。ネットワークでの取得やチェックアウトへの上書きは行わない。既存の `dist` に実験用コードは入らない。
 
 - `--typecheck` は計測用の TypeScript を検査する。
 - `--check` は2版をビルドし、入力ハッシュ、アプリの起動、12枚の取り込み、下書き確定、同名画像への差し替え、再読込を確認する。学習は開始しない。

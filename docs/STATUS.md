@@ -20,9 +20,25 @@ PR #5 の初回コミットは文書のみでした。その後、[矩形1画像
 
 ユーザーの指示に基づく[方針点検](decisions/0005-bound-numerical-investigation.md)で、数値調査の自動延長を止めました。PR #5 は現在の再現・局所診断で区切り、予定していた decoder 全体 replay は保留します。次は学習・出力への影響を優先し、分類の実データ品質確認も独立して進める方針です。今回の点検で新しい学習・精度実験を実行したものではありません。
 
-## PR #10: IndexedDBによる分類作業の自動保存（レビュー中）
+## 分類画像を追加できないときの作業保護（2026-12-29）
 
-[PR #10](https://github.com/ttomohisa/open-vision-builder/pull/10) は、PR #9のZIPとは別に、元画像・クラス・train/test分割・学習設定の**ブラウザ内自動保存**を追加しています。IndexedDBの単一レコードをstrict durability hint付きreadwrite transactionで丸ごと置換し、commit前の失敗では最後の成功版を維持します。保存前の入力は数値やクラス名の編集途中でも記録でき、復元前にSHA-256と画像デコード/画素数を再確認します。別タブの古い版が新しい版を上書きしないようrevisionで競合検出します。
+[PR #14](https://github.com/ttomohisa/open-vision-builder/pull/14) で #10 の容量案内と画像追加の失敗時の処理を修正した。#11 を含む main `ef23147` では、サンプル学習後に 4001×4000 の PNG を拒否すると、画像12枚と保存済み revision が残ってもモデルをダウンロードできなくなった。
+
+- Chromium で形式・破損・画素数・容量・枚数による拒否を確認した。複数枚の途中で失敗しても全件を取り消し、画像・クラス名・設定・判定結果・保存済み revision とモデル ZIP の全バイトを維持した。正常な追加では古い結果を無効化し、13枚の保存と再読込を確認した。
+- 画像の合計上限は ZIP v1 の出力と同じ 512 MiB − 80 KiB。1バイト手前・一致・1バイト超過をサイズ値で検査した。旧版の下書きは 512 MiB 相当でも復元・再保存できる。サイズ値を模擬した試験であり、実機の空き容量やメモリの限界は未検証。
+- #9（`1d90927`）と生成画像13枚のプロジェクト ZIP を双方向に復元・再出力し、目録と画像バイト列が一致した。保存方式と ZIP 形式は維持した。
+
+## 評価画像の正解ラベルの訂正（2026-12-29）
+
+[PR #20](https://github.com/ttomohisa/open-vision-builder/pull/20) で、利用者が選んだ評価画像1枚の正解ラベルを訂正できるようにした。候補は自動選択しない。混同行列にクラス番号がある場合は訂正先にも同じ番号を表示する。キャンセル時はセル選択を維持する。確定時に古い結果を破棄し、評価画像がなくなったクラスがあれば追加まで再学習を止める。
+
+[#14](https://github.com/ttomohisa/open-vision-builder/pull/14) 取り込み後の [Chromium テスト](../tests/evaluation-label.browser.spec.ts) で、キャンセル時のモデル ZIP・1枚判定の維持、同名ファイルの識別、確定後の自動保存と ZIP からの復元、再学習を確認した。生成画像13枚のうち訂正した1枚のラベル以外は ZIP 目録が一致し、学習8枚・評価5枚の分割を維持した。
+
+上限の64枚でクラス最後の評価画像を移すと、次の画像を追加するには1枚分の空きが必要になる。確定前にその条件を表示する。画像を自動削除する処理や上限の変更はない。
+
+## PR #10　IndexedDBによる分類作業の自動保存（マージ済み `3f474b7`）
+
+[PR #10](https://github.com/ttomohisa/open-vision-builder/pull/10) は、PR #9のZIPとは別に、元画像・クラス・train/test分割・学習設定の**ブラウザ内自動保存**を追加しました。IndexedDBの単一レコードをstrict durability hint付きreadwrite transactionで丸ごと置換し、commit前の失敗では最後の成功版を維持します。保存前の入力は数値やクラス名の編集途中でも記録でき、復元前にSHA-256と画像デコード/画素数を再確認します。別タブの古い版が新しい版を上書きしないようrevisionで競合検出します。
 
 **2026-12-29 保存・復旧の追試**　マージ済みの #9 を含む main `1d90927` と照合した。#10 の `47f7b8f` で3件を再現し、`84a7b19` で修正した。
 
@@ -38,7 +54,25 @@ Chromium で IndexedDB の確定値と再読込を確認した。#9 と #10 の�
 
 単体テストと実ブラウザでの保存・復元・破損 ZIP 拒否の E2E を含めて main にマージ済みです（`1d90927`）。PR #10 でもこの ZIP v1 形式を維持しています。OPFS連携、タブ終了をまたぐ学習途中の再開、メモリ/ストレージの実機測定、検出の保存は未実装です。既存のD-FINE G1 FAILおよび実画像比較のcontroller ERRORを変更しません。
 
+## 分類の混同行列と評価画像の絞り込み（2026-12-29）
+
+[PR #17](https://github.com/ttomohisa/open-vision-builder/pull/17) で、正解を行、予測を列とした混同行列を評価欄に追加した。セルを選ぶと一致・誤分類のどちらも組み合わせごとに確認できる。絞り込みは評価画像の一覧だけに適用する。
+
+連続する空白を詰めると同じ名前になるクラスは、表示と読み上げで区別できるようクラス番号を添える。空白が1つと2つのクラス名を使い、セルの選択とモデル ZIP 内の `labels.json` に元の名前が残ることを確認した。
+
+[Chromium テスト](../tests/confusion-matrix.browser.spec.ts) では生成サンプルに同名の評価画像を加え、暖色3枚中2枚、寒色2枚中2枚が正解となった。暖色を寒色と判定した1枚を画像 ID で区別し、切り替え前後でクラス別集計、評価指標、モデル ZIP と自動保存済み下書きの内容に変化がないことを確認した。8クラスの生成画像でも幅390pxで選択を確認した。実写真の品質評価は行っていない。
+
 ## 実装・検証の状態
+
+### 分類の基盤 ONNX の再現性（2026-12-29 JST）
+
+`node scripts/check_classifier_provenance.ts --target pages` で [#7 の実測版と配信中の基盤を照合](verification/2026-12-29-classifier-model-provenance.md) できます。確認時の Pages（`1d90927`、更新後の `3f474b7`）とローカルビルドは `28857aef…`、[CI の再生成物](https://github.com/ttomohisa/open-vision-builder/actions/runs/52500776767)（`0cf59dc`）は #7 の固定値と同じ `eb823aa2…` でした。[CI と Pages の判定 JSON](verification/evidence/2026-12-29-classifier-model-provenance.json) は **different（終了1）**。元重みの revision・SHA-256 は同じで、両方の基盤が自身の manifest と整合します。
+
+2版のグラフ構成と ONNX メタデータは一致し、94 個の initializer のうち 91 個で畳み込みの重みまたはバイアスの値が異なりました。変換時の原因と精度への影響は未確定です。固定値・許容差は維持し、2版の基盤と変換記録を Git 外で保全しました。花写真実験は再実行せず、下記の科学的比較 PASS と元 controller ERROR を維持しています。
+
+#7 の固定値に一致する基盤を変換時のコード・依存一覧とともに別途保全し、[ZIP からの復元と照合](verification/2026-12-29-classifier-model-provenance.md#保全した基盤を使う) で `match`（終了0）を確認しました。#11 反映後の Pages（`ef23147`）は引き続き `28857aef…` で `different`（終了1）でした。
+
+2026-12-29 16:52 UTC に Pages（`ef23147`）と一致した `28857aef…` も別の ZIP に保全しました。[復元した基盤](verification/2026-12-29-classifier-model-provenance.md#性能計測版の照合) は #13・#15 の性能計測記録のサイズと SHA-256 に一致し、#7 の固定値との照合では `different`（終了1）です。
 
 ### PR #7: 分類の科学的比較は PASS、元 controller の ERROR を保持
 
@@ -50,7 +84,7 @@ Chromium で IndexedDB の確定値と再読込を確認した。#9 と #10 の�
 
 この一回で実験を終了しました。任意メタデータの扱いは strict harness と推論しない事前確認で修正し、実際のローカル404応答を通す RED→GREEN を確認しています。モデル学習・推論は再実行していません。事前の JavaScript108/108件・Python112/112件・typecheck・build は成功しました。修正後は JavaScript109/109件・typecheck・厳密な `--check` と `--check-app` が成功し、独立した結果・修正レビューも完了しました。これらは元 controller の ERROR を取り消す証拠ではありません。
 
-[初回 CI 40151378784](https://github.com/ttomohisa/open-vision-builder/actions/runs/40151378784) は、再生成 ONNX が過去記録と同じ `28857aef081dbba9e038c04cd8f2dabce28f654c66ffa47af1444179194f21d7`（15,069,036 bytes）となり、実測・配信中の `eb823aa24c3d3308ae8e3d65074634aa96800831bb238114207315a79d540e8a` に固定した分類 `--check` で失敗しました。データ60枚の再現と既存の生成 fixture でのモデル一致は成功しましたが、bytes が異なる原因は未確定です。plan/hash/許容差を変えず、通常実行と `--check` の strict 条件を保持します。CI は別の非測定モード `--check-app` を使い、artifact 自身の manifest/hash・同じ checkpoint/revision・dist 整合と App/helper 起動だけを確認します。実測 artifact と異なる場合は `measurementModelMatches=false` を出し、科学的比較の再現とは扱いません。最新コミットの CI 判定とマージ状況は [PR #7](https://github.com/ttomohisa/open-vision-builder/pull/7) を参照してください。
+[初回 CI 40151378784](https://github.com/ttomohisa/open-vision-builder/actions/runs/40151378784) は、再生成 ONNX が過去記録と同じ `28857aef081dbba9e038c04cd8f2dabce28f654c66ffa47af1444179194f21d7`（15,069,036 bytes）となり、実測当時に配信されていた `eb823aa24c3d3308ae8e3d65074634aa96800831bb238114207315a79d540e8a` に固定した分類 `--check` で失敗しました。データ60枚の再現と既存の生成 fixture でのモデル一致は成功しましたが、bytes が異なる原因は未確定です。plan/hash/許容差を変えず、通常実行と `--check` の strict 条件を保持します。CI は別の非測定モード `--check-app` を使い、artifact 自身の manifest/hash・同じ checkpoint/revision・dist 整合と App/helper 起動だけを確認します。実測 artifact と異なる場合は `measurementModelMatches=false` を出し、科学的比較の再現とは扱いません。最新コミットの CI 判定とマージ状況は [PR #7](https://github.com/ttomohisa/open-vision-builder/pull/7) を参照してください。
 
 canonical PNG・花5クラス・Small の固定 backbone とヘッド学習・当該 Linux/Chromium WASM に限る部分結果です。一般の JPEG decode、WebGPU、検出、G4 全体・P1 全体・製品リリースを認定しません。次は分類のローカル保存・復元、資源量、中断・再開へ進みます。
 
@@ -77,7 +111,7 @@ canonical PNG・花5クラス・Small の固定 backbone とヘッド学習・�
 | 検出の未解決 | **G1: 中間特徴量の一致は FAIL**。全3入力の元 PyTorch / ORT 比較を保存。最初の Conv の FP32 差と後段での増幅を確認したが、全演算の同等性を証明したものではない。検出 UI・独自クラス・完全 fine-tuning・精度は未実装/未検証 |
 | 実データ品質 | 分類の花5クラスは browser/native とも評価15/20、macro F1 0.7504761905で限定条件内。controller ERROR は保持し、G4全体・一般化品質を認定しない。検出は事前の学習改善条件未達。Mediumは未検証 |
 | 環境 | Linux x86_64 / Headless Chrome 156.0.8078.4 / WASM、非隔離サブパス。一般 PC、Edge、WebGPU、edge 端末は未認定 |
-| 資源と継続性 | 分類 Small の Cloud Chromium で時間・応答・ピークメモリを測定。一般 PC は未確認。中断・古い結果の無効化は検証済み。分類 ZIP バックアップは #9 でマージ済み。IndexedDB の作業自動保存は #10 で確認。optimizerの再開・OPFS連携は未実装 |
+| 資源と継続性 | 分類 Small の Cloud Chromium で時間・応答とメモリの観測最大値を記録。一般 PC は未確認。中断・古い結果の無効化は検証済み。分類 ZIP バックアップは #9 でマージ済み。IndexedDB の作業自動保存は #10 で確認。optimizerの再開・OPFS連携は未実装 |
 | データ非送信 | 既存の公開生成データ試験に加え、花写真試験でも記録した要求は同一 origin の GET。strict controller は任意 build-info GET 一件で ERROR を保持。運営 API / DB なし |
 | GitHub Pages | PR #3 の実サイトで分類学習・ZIP・Python 一致を検証済み。新しい公開は commit と Actions を再確認。検出の未認定モデルは Pages に含めない |
 | Cloudflare | 静的 dist と base 指定手順を用意。Cloudflare への実デプロイは未実施 |
@@ -97,6 +131,12 @@ canonical PNG・花5クラス・Small の固定 backbone とヘッド学習・�
 
 #10 を含む main `3f474b7` と組み合わせた再確認で、WASM の取得が止まるとデータ編集後も推論 Worker が残る問題を修正した。処理中は「判定を中止」でも停止できる。試した画像が自動保存に入らず、再読込後に元のデータだけが復元されることをブラウザテストで確認した。
 
+### 分類の再学習とタブ内の固定特徴（2026-12-29 UTC）
+
+[PR #18](https://github.com/ttomohisa/open-vision-builder/pull/18) で #12・#14 を含む `91d9e19` と、成功した現行ジョブから新規分だけを受け取る候補を比較した。[事前計画](verification/2026-12-29-classification-job-cache-plan.md)・[結果と手順](verification/2026-12-29-classification-job-cache.md)・[集計](verification/evidence/2026-12-29-classification-job-cache.json)。生成 PNG 64枚の再実行は中央値17.71秒から12.95秒、組ごとの短縮率の中央値は28.5%。全件の基盤推論を省いても10秒を超え、32枚の別 context への ZIP 復元も増加上限を4.1 ms超えた。Cloud Chromium での実測であり、復元の差の原因は未確定。
+
+**通常配信への適用は見送り。** 画像変更・別の基盤 SHA・失敗・中断・再読込時の再計算と、完全 ONNX・評価予測の一致は確認した。試験案は専用スクリプト内に隔離した。通常版は毎回全件を計算する。上限64枚、IndexedDB と手動 ZIP、学習は最初からやり直す仕様を維持する。
+
 ## 証拠
 
 - [ブラウザ分類・Python 一致の記録](verification/2026-10-24-browser-classification.md): 実行コマンド、環境、測定結果、制約。
@@ -113,11 +153,16 @@ canonical PNG・花5クラス・Small の固定 backbone とヘッド学習・�
 
 学習対象がヘッドだけであること、評価データの種類と固定分割、資源量・一般的な実用精度が未確認であることを UI とレポートにも表示します。上流の公開精度を本実装の達成精度として使いません。
 
+## 分類の資源量と中断後の復元（2026-12-29 UTC）
+
+[PR #13](https://github.com/ttomohisa/open-vision-builder/pull/13) は上表の「資源と継続性」の更新です。[先行2版](verification/2026-12-29-classification-browser.md)と [#11 マージ後の main `ef23147` の実測・再実行手順](verification/2026-12-29-classification-browser-ef23147.md)を分けて記録しました。着手時の main `1d90927` は #9 の手動 ZIP から、#10 `196e1e9`（マージ直後の main `3f474b7` と同じツリー）と `ef23147` は同じブラウザの確定した IndexedDB 下書きからも復元できました。中断後は古いダウンロードが消え、入力を戻して最初から学習できます。途中の重みや optimizer からの再開は未対応です。
+
+Cloud Linux / Headless Chromium 156 / WASM で 640×480 の生成 PNG を使った3版の試験では、待ち時間・応答・メモリの事前の目安に収まったのはそれぞれ **12枚と32枚** でした。`ef23147` の64枚は初回13.12秒、同じページでの再実行16.36秒、下書き再読込2.52秒でした。64枚の観測最大はブラウザの RSS 合計1,120.4 MiB、ページの JS ヒープ13.7 MiB です。上限は64枚を維持し、OPFS 導入は保留します。再実行でも特徴抽出が最長（10.53秒）だったため、その後 [#15](verification/2026-12-29-classification-feature-reuse.md) と [#18](verification/2026-12-29-classification-job-cache.md) で固定特徴の再利用を検証し、どちらも採用を見送りました。一般 PC や高解像度画像での性能、WebGPU は未確認で、G8・G9 全体の合格にはしていません。
+
 ## 次の作業
 
 1. **PR #7 に科学的比較の結果と元 controller の ERROR を保存する。** 通信検査の扱いはモデル推論を行わない事前確認で修正済み。別の CI 起動確認と結果レビューを確認する。今回の学習・モデル推論は一回で終了する。
-2. **分類画像の取り込み時に合計サイズを確認し、容量超過時の案内を直す。** 現状は画像合計が 512 MiB を超えると自動保存が手動 ZIP を勧めるが、ZIP も 512 MiB が上限で、目録などの領域も必要になる。既存画像と追加分の合計を反映前に検査し、保存できない場合は元の作業を残して画像を減らすなど実行可能な対処を案内する。上限の直前・一致・超過を検証する。#10 の後続課題。
-3. 分類の対象 PC / WASM で時間・ピークメモリ・操作応答・中断と再開を確認する。WebGPU、Medium、検出は今回の成功から対応済みにしない。[ROADMAP](ROADMAP.md) の P1 の資源・継続性と P2 の保存・復元を段階的に進め、リリース判定は [VERIFICATION](VERIFICATION.md) の全ゲートに従う。
+2. 分類の対象 PC / WASM で時間・ピークメモリ・操作応答・中断と再開を確認する。WebGPU、Medium、検出は今回の成功から対応済みにしない。[ROADMAP](ROADMAP.md) の P1 の資源・継続性と P2 の保存・復元を段階的に進め、リリース判定は [VERIFICATION](VERIFICATION.md) の全ゲートに従う。
 
 検出は別の保留課題です。PyTorch も1%の学習改善条件に届かなかった限定レシピ・学習量・データ適合性、および6012/12667の Python export 不一致を残します。元 G1 FAIL、検出 UI 非公開を維持し、新たな測定には [ADR 0005](decisions/0005-bound-numerical-investigation.md) の問い・修正仮説・結果別判断・予算を必要とします。分類の次作業として detector replay や許容差調整を自動追加しません。
 

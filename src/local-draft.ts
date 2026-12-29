@@ -1,4 +1,5 @@
 import type { Sample } from './protocol';
+import { IMAGE_TYPES, MAX_FILE_BYTES, MAX_IMAGE_PIXELS, MAX_IMAGES, MAX_PROJECT_BYTES } from './project-images';
 
 // This is a *local working draft*, not the inference-model ZIP, portable ZIP
 // backup, or a resumable training checkpoint. Single-key IndexedDB updates are
@@ -6,10 +7,6 @@ import type { Sample } from './protocol';
 const DB_NAME = 'open-vision-builder-classification-draft-v1';
 const STORE = 'drafts';
 const KEY = 'current';
-const MAX_IMAGES = 64;
-const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
-const MAX_TOTAL_BYTES = 512 * 1024 * 1024;
-const TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 const hashCache = new WeakMap<Blob, Promise<string>>();
 
 export interface WorkingDraft {
@@ -68,13 +65,13 @@ function assertDraft(value: WorkingDraft) {
       || typeof sample.name !== 'string' || sample.name.length < 1 || sample.name.length > 255
       || !Number.isInteger(sample.label) || sample.label < 0 || sample.label >= value.labels.length
       || (sample.split !== 'train' && sample.split !== 'test')
-      || !(sample.file instanceof Blob) || !TYPES.has(sample.file.type)
-      || sample.file.size < 1 || sample.file.size > MAX_IMAGE_BYTES) {
+      || !(sample.file instanceof Blob) || !IMAGE_TYPES.has(sample.file.type)
+      || sample.file.size < 1 || sample.file.size > MAX_FILE_BYTES) {
       throw new Error('自動保存用の画像情報が不正です。');
     }
     ids.add(sample.id);
     bytes += sample.file.size;
-    if (bytes > MAX_TOTAL_BYTES) throw new Error('自動保存の上限512MiBを超えました。手動でZIPバックアップを保存してください。');
+    if (bytes > MAX_PROJECT_BYTES) throw new Error('自動保存の上限512MiBを超えました。画像の枚数を減らすか、画像を小さくしてください。');
   }
   const synthetic = new Set<string>();
   for (const id of value.syntheticIds) {
@@ -169,7 +166,7 @@ export async function loadWorkingDraft(): Promise<LoadedDraft | null> {
     catch { throw new Error('自動保存した画像を開けませんでした。ZIPバックアップがあれば復元してください。'); }
     const pixels = bitmap.width * bitmap.height;
     bitmap.close();
-    if (!pixels || pixels > 16_000_000) throw new Error('保存画像の解像度が上限を超えています。');
+    if (!pixels || pixels > MAX_IMAGE_PIXELS) throw new Error('保存画像の解像度が上限を超えています。');
   }
   return { draft, revision: raw.revision, savedAt: raw.savedAt };
 }

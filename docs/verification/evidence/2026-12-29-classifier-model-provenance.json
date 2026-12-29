@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "status": "different",
+  "checkedAt": "2026-12-29T10:42:07.835Z",
+  "gitCommit": "e19cc2217f9196d4c065185de3afab6bb62f1112",
+  "measurement": {
+    "commit": "261fcc70c4d795963349bb1f15d1fd816e4fe1f7",
+    "planSha256": "3b8f204d962dc9b52dfaa4b7f7f9844ea27161fe7c29aba3755b8a9ab4047b95",
+    "id": "timm/mobilenetv4_conv_small.e2400_r224_in1k",
+    "sourceRevision": "331fb803779522b685cf942e15f914fb6741c1eb",
+    "checkpointSha256": "7a7102ec18f62bbfb555b6fe829bbb5af749516b84174926c29ffdfdfc03aec4",
+    "onnxSha256": "eb823aa24c3d3308ae8e3d65074634aa96800831bb238114207315a79d540e8a",
+    "scientificComparisonPassed": true,
+    "controllerStatus": "error",
+    "exportedOnnx": {
+      "sha256": "cab71ffbd1387c62df00b8af08a74266e1a8f31598a2cf284f024a2cb4639830",
+      "bytes": 9970699
+    }
+  },
+  "target": "both",
+  "cachedCheckpoint": null,
+  "build": {
+    "buildCommit": "0cf59dc3868a29dddeee82e198a1026761d60154",
+    "source": {
+      "modelId": "timm/mobilenetv4_conv_small.e2400_r224_in1k",
+      "revision": "331fb803779522b685cf942e15f914fb6741c1eb",
+      "sha256": "7a7102ec18f62bbfb555b6fe829bbb5af749516b84174926c29ffdfdfc03aec4"
+    },
+    "sourceMatchesPlan": true,
+    "actual": {
+      "bytes": 15069036,
+      "sha256": "eb823aa24c3d3308ae8e3d65074634aa96800831bb238114207315a79d540e8a"
+    },
+    "manifest": {
+      "file": "backbone.onnx",
+      "bytes": 15069036,
+      "sha256": "eb823aa24c3d3308ae8e3d65074634aa96800831bb238114207315a79d540e8a"
+    },
+    "manifestMatches": true,
+    "preparationMatches": true,
+    "preparationCommit": "0cf59dc3868a29dddeee82e198a1026761d60154",
+    "prepareScriptSha256": "cb23b43956e1c9e45748a362e13e3e05d14173965e7cfd22d633b47b57f9cd61",
+    "conversionEnvironment": {
+      "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.43",
+      "toolVersions": {
+        "python": "3.12.16",
+        "torch": "2.6.0+cpu",
+        "torchvision": "0.21.0+cpu",
+        "timm": "1.0.15",
+        "onnx": "1.17.0",
+        "onnxruntime": "1.20.1",
+        "numpy": "2.2.3",
+        "safetensors": "0.5.3",
+        "Pillow": "11.1.0",
+        "protobuf": "7.36.2"
+      },
+      "torchCpuCapability": "AVX512",
+      "executionProvider": "CPUExecutionProvider",
+      "threads": 1
+    },
+    "measurementModelMatches": true,
+    "missingOrInvalid": []
+  },
+  "buildSource": "archive",
+  "pages": {
+    "url": "https://ttomohisa.github.io/open-vision-builder/",
+    "buildCommit": "3f474b75622f86dad0d97779ec2987b57ecc93ab",
+    "source": {
+      "modelId": "timm/mobilenetv4_conv_small.e2400_r224_in1k",
+      "revision": "331fb803779522b685cf942e15f914fb6741c1eb",
+      "sha256": "7a7102ec18f62bbfb555b6fe829bbb5af749516b84174926c29ffdfdfc03aec4"
+    },
+    "sourceMatchesPlan": true,
+    "actual": {
+      "bytes": 15069036,
+      "sha256": "28857aef081dbba9e038c04cd8f2dabce28f654c66ffa47af1444179194f21d7"
+    },
+    "manifest": {
+      "file": "backbone.onnx",
+      "bytes": 15069036,
+      "sha256": "28857aef081dbba9e038c04cd8f2dabce28f654c66ffa47af1444179194f21d7"
+    },
+    "manifestMatches": true,
+    "preparationMatches": true,
+    "preparationCommit": null,
+    "prepareScriptSha256": null,
+    "conversionEnvironment": {
+      "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+      "toolVersions": {
+        "python": "3.12.16",
+        "torch": "2.6.0+cpu",
+        "torchvision": "0.21.0+cpu",
+        "timm": "1.0.15",
+        "onnx": "1.17.0",
+        "onnxruntime": "1.20.1",
+        "numpy": "2.2.3",
+        "safetensors": "0.5.3",
+        "Pillow": "11.1.0",
+        "protobuf": "7.36.2"
+      },
+      "executionProvider": "CPUExecutionProvider",
+      "threads": 1
+    },
+    "measurementModelMatches": false,
+    "missingOrInvalid": []
+  },
+  "preparedMatchesBuild": null,
+  "buildMatchesPages": false,
+  "differences": [
+    {
+      "sha256": "28857aef081dbba9e038c04cd8f2dabce28f654c66ffa47af1444179194f21d7",
+      "graphMatches": true,
+      "initializerLayoutMatches": true,
+      "initializerValuesMatch": false,
+      "changedInitializers": 91,
+      "initializers": 94,
+      "comparedValues": 3761480,
+      "changedValues": 400550,
+      "maxAbsoluteDifference": 0.000003814697265625,
+      "metadataMatches": true
+    }
+  ]
+}

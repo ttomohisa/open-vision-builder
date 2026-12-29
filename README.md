@@ -14,6 +14,7 @@ A browser-based vision model builder for image classification and object detecti
 - 事前学習済み **MobileNetV4 Conv Small** の特徴抽出部分を固定し、新しい分類ヘッドをブラウザで学習する。
 - 学習に使わない画像で結果を確認し、完全な FP32 ONNX をブラウザで生成する。
 - 学習直後に手元の画像を1枚ずつ試す。評価画像はクラス別の正解数を確認し、誤分類だけを表示できる。
+- 評価画像に付けた正解ラベルを1枚ずつ訂正する。訂正後も画像は評価用に残る。
 - モデル、ラベル、入出力仕様、検証レポート、Python 推論例、モデルのライセンスを ZIP で持ち出す。
 - 分類の元画像・ラベル・学習/評価の分割・学習設定を、別の **プロジェクトZIP** に手動バックアップし、復元する（PR #9）。復元前にファイルのSHA-256と画像を検証する。
 
@@ -35,7 +36,11 @@ PR #4 後の追加調査では、一部入力で検出の最終出力にも不�
 
 「プロジェクトをバックアップ」で、元画像・クラス名・学習/評価の割当・エポック数・学習率を`open-vision-project.zip`に保存します。復元は「バックアップを復元」でZIPを選び、確認ダイアログで承認してから現在の作業を置き換えます。
 
-ZIPはスキーマ版1、画像ごとのSHA-256、パス・サイズ制限を持ちます。ZIPの上限は **512MiB**、各画像20MiB・16MP、最大64枚です。ファイルの欠損や破損・容量超過・非対応版を検出した場合、現在の作業には手を触れません。これは手動バックアップであり、ブラウザの自動保存や学習途中再開とは別です。
+プロジェクト ZIP はスキーマ版1で、画像ごとの SHA-256、パス、サイズを検査します。復元時に欠損・破損・容量超過・非対応版を検出すると、現在の作業を残します。
+
+**画像を追加するとき**　PNG・JPEG・WebP を1枚20 MiB、1600万画素、合計64枚まで使えます。ZIP の上限は512 MiBです。目録とヘッダー用の80 KiBを確保し、既存画像と追加分の合計が残りの容量に収まるかを確認します。超えたら追加する枚数を減らすか、画像を小さくしてください。以前の下書きも復元できます。ZIP に収まらない場合は、画像を減らすとバックアップできます。
+
+複数枚を選んで1枚でも読み込めないと、その回は1枚も追加しません。画像・設定・学習結果・試した画像の判定が残り、同じモデル ZIP をダウンロードできます。追加に成功するとデータが変わるため、前の学習結果と判定は消えます。必要なモデルは追加前にダウンロードしてください。
 
 ### ブラウザ内の自動保存（PR #10）
 
@@ -66,8 +71,15 @@ npm run preview
 1. 「サンプルで試す」→「学習してONNXを作成」を押します。手元のデータで学習する場合は、各クラスに学習用・評価用を1枚以上、合計64枚まで指定します。
 2. 学習後の「新しい画像で試す」で「画像を1枚選ぶ」を押します。プレビュー、予測クラス、クラスごとのスコアが表示されます。「別の画像を選ぶ」で何度でも試せます。処理中は「判定を中止」、表示後は「判定をクリア」で、学習結果を残したまま1枚の判定を取り消せます。
 3. 「モデル一式をダウンロード」で同じ完全な ONNX を含む ZIP を保存します。試した画像は学習・評価や保存の対象に含まれず、正解率や ZIP の内容も変わりません。
+4. 評価画像のラベルに付け間違いがあれば、「正解ラベルを訂正」で画像と現在の正解を確認し、新しいクラスを選んで「訂正を確定」を押します。混同行列にクラス番号がある場合は、訂正先にも同じ番号が表示されます。予測と正解が違うだけでラベルを変える必要はありません。
+
+確定すると以前の学習結果と1枚判定が消えるので、必要なモデルは先にダウンロードしてください。キャンセルすると結果は残ります。訂正は自動保存と次に作るプロジェクトZIPに反映されます。評価画像が0枚になったクラスには、再学習する前に評価画像を追加してください。すでに上限の64枚がある場合は、追加に1枚分の空きが必要です。
 
 「評価画像を確認」では、正解クラスごとの正解数 / 評価枚数を表示します。「誤分類のみ」と「すべて」を切り替え、画像・正解・予測・予測スコアを確認できます。画像を押すと拡大・縮小できます。スコアは各画像に対する softmax の出力で、正解率や実用時の品質を保証する値ではありません。再学習やデータの編集で以前の結果は消えます。
+
+**混同行列**は行が正解、列が予測です。たとえば「暖色」の行と「寒色」の列が交わる枚数を押すと、暖色を寒色と判定した画像だけが表示されます。対角線上の枚数を押すと正解した画像を確認できます。0枚のセルは選択できません。クラス名が長い場合や、連続する空白を詰めると同じ名前になる場合は、表の軸・クラス別集計・評価画像に共通の番号を表示します。書き出すクラス名は変わりません。
+
+同じセルをもう一度押すか「選択を解除」で全件に戻ります。「誤分類のみ」でもセル選択を取り消せます。絞り込みは一覧だけに反映され、正解率や表の枚数は変わりません。
 
 公開モデルのソース revision と SHA-256 は固定しています。取得・一致検証が失敗した場合、準備処理は停止します。生成した重みやバイナリは git に含めません。
 
@@ -84,8 +96,11 @@ python predict.py --model model.onnx --image image.png --labels labels.json
 npm test
 .venv/bin/python -m unittest discover -s tests -p '*_test.py'
 npx playwright install --with-deps chromium
-npm run test:browser -- tests/browser.spec.ts tests/decode.browser.spec.ts tests/project-backup.browser.spec.ts tests/try-image.browser.spec.ts
+npm run test:browser -- tests/browser.spec.ts tests/decode.browser.spec.ts tests/grid-sample.browser.spec.ts \
+  tests/local-draft.browser.spec.ts tests/draft-review.browser.spec.ts tests/project-backup.browser.spec.ts \
+  tests/try-image.browser.spec.ts tests/rejected-image.browser.spec.ts tests/evaluation-label.browser.spec.ts
 .venv/bin/python scripts/predict.py --model artifacts/browser/model.onnx --verify-report artifacts/browser/report.json
+npm run test:browser -- tests/confusion-matrix.browser.spec.ts
 ```
 
 上記は分類のブラウザテストです。`npm run build` と公開モデル準備後に、実際の事前学習済み重みで学習・ダウンロードを行い、その出力を Python CPU でも確認します。[1枚判定のテスト](docs/verification/2026-12-29-classifier-try-image.md)では、ダウンロードした ONNX で同じ生成 PNG を推論します。開発用の `.venv/bin/python` がない環境では `python` を使います。引数なしの `npm run test:browser` は検出試験も含むため、下記の D-FINE 調査用成果物も先に準備します。サブパスを変える場合はビルドとブラウザテストの両方に同じ `OVB_BASE` を指定します。
@@ -120,6 +135,18 @@ npm run test:browser
 
 `dist/` は静的配信できます。GitHub Pages 用 CI・公開 workflow と Cloudflare 用の設定は [DEPLOYMENT](docs/DEPLOYMENT.md) を参照してください。Pages の初回設定と実際の公開確認は別工程です。公開確認前の URL はプレビューとして案内しません。
 
+### 分類の基盤 ONNX は実測版と同じか（開発者用）
+
+Node.js 24 と `npm ci --ignore-scripts` があれば、[PR #7](https://github.com/ttomohisa/open-vision-builder/pull/7) の固定値と GitHub Pages の実ファイルを照合できます。写真・Python・ブラウザは不要です。
+
+```bash
+node scripts/check_classifier_provenance.ts --target pages
+```
+
+上記のモデル準備・ビルド後は `--target both` で `public/`、`dist/`、Pages を同時に確認できます。引数なしはローカルだけを読みます。保存した CI ビルドも `--build-dir <展開先>` で指定できます。
+
+JSON の `status` と終了コードは、一致 `match`（0）、実測版と相違 `different`（1）、整合性エラー `inconsistent` または証拠不足 `unavailable`（2）です。2026-12-29 の Pages は **different** でした。[実ファイルのハッシュ、2版の比較と再確認手順](docs/verification/2026-12-29-classifier-model-provenance.md) を参照してください。
+
 ### 分類の実画像品質・同条件 PyTorch 比較（開発者用）
 
 [固定した設計](docs/superpowers/specs/2026-10-25-classification-real-images-design.md)と[実行計画](docs/superpowers/plans/2026-10-25-classification-real-images.md)を [PR #7](https://github.com/ttomohisa/open-vision-builder/pull/7)、commit `261fcc70c4d795963349bb1f15d1fd816e4fe1f7` で公開後、一回の科学的比較を完了しました。[結果と元 controller の失敗](docs/verification/2026-10-25-classification-real-images.md)を分けて記録しています。[出典・利用条件・選択規則](docs/verification/2026-10-25-classification-data.md)を固定した5クラス60枚から、30枚を学習、20枚を評価に使い、調整用の10枚は使用していません。最新コミットの CI 判定は PR に記録します。
@@ -136,7 +163,7 @@ node scripts/run_classification_real.mjs --check
 
 `--check` は実測に使った固定 artifact・入力 bytes・bundle・App/helper の起動を確認し、画像のモデル推論や学習は行いません。通常実行と同じ ONNX hash に厳密に一致する必要があります。
 
-[初回 CI](https://github.com/ttomohisa/open-vision-builder/actions/runs/40151378784) では、再生成 ONNX が過去記録の `28857aef…` となり、実測・配信中の `eb823aa2…` に固定した strict `--check` が失敗しました。データ60枚の再現とモデルの既存生成 fixture 比較は成功していますが、異なる bytes の原因は未確定です。実験の plan/hash/許容差は変更しません。
+[初回 CI](https://github.com/ttomohisa/open-vision-builder/actions/runs/40151378784) では、再生成 ONNX が過去記録の `28857aef…` となり、実測当時に配信されていた `eb823aa2…` に固定した strict `--check` が失敗しました。データ60枚の再現とモデルの既存生成 fixture 比較は成功していますが、異なる bytes の原因は未確定です。実験の plan/hash/許容差は変更しません。
 
 CI は別の非測定モード `--check-app` を使います。CI が生成した artifact 自身の manifest/hash、同じ checkpoint/revision、dist との一致を検査し、実際の App/helper を起動するだけで、画像のモデル推論・学習を行いません。
 

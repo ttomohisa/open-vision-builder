@@ -15,6 +15,7 @@ import json
 import math
 from pathlib import Path
 import platform
+import subprocess
 import sys
 import tempfile
 from urllib.request import urlopen
@@ -46,6 +47,19 @@ def sha256_file(path: Path) -> str:
         for block in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def conversion_code() -> dict:
+    """Bind ignored assets to the preparation checkout, including local script edits."""
+    commit = None
+    if (ROOT / ".git").exists():
+        try:
+            commit = subprocess.check_output(
+                ["git", "rev-parse", "--verify", "HEAD"], cwd=ROOT, text=True, stderr=subprocess.DEVNULL,
+            ).strip()
+        except (OSError, subprocess.CalledProcessError):
+            pass  # Preparation also works from a source archive without Git.
+    return {"gitCommit": commit, "prepareScriptSha256": sha256_file(Path(__file__))}
 
 
 def download_public(url: str, target: Path, expected_hash: str | None = None) -> Path:
@@ -311,7 +325,8 @@ integer pixel formulas and contains no user data or third-party photograph.
             "status": "native-to-onnx-verified",
             "scope": "Fixed synthetic fixture on Python CPU; browser training and real-world quality are not established here.",
             "source": manifest["source"],
-            "code": {"timmVersion": "1.0.15", "timmCommit": TIMM_COMMIT, "evalMode": True, "strictLoad": True},
+            "code": {**conversion_code(), "timmVersion": "1.0.15", "timmCommit": TIMM_COMMIT,
+                     "evalMode": True, "strictLoad": True},
             "artifact": manifest["artifact"],
             "inputSha256": hashlib.sha256(input_values.astype("<f4", copy=False).tobytes()).hexdigest(),
             "recipe": {"name": RESIZE_RECIPE, "sourceCoordinate": "(destination + 0.5) * sourceSize / targetSize - 0.5",
@@ -329,7 +344,9 @@ integer pixel formulas and contains no user data or third-party photograph.
                       "externalWeights": False,
                       "nativeClassifierShape": list(state["classifier.weight"].shape),
                       "nativeConvHeadShape": list(state["conv_head.weight"].shape)},
-            "environment": {"platform": platform.platform(), "toolVersions": tool_versions, "executionProvider": "CPUExecutionProvider", "threads": 1},
+            "environment": {"platform": platform.platform(), "toolVersions": tool_versions,
+                            "torchCpuCapability": torch.backends.cpu.get_cpu_capability(),
+                            "executionProvider": "CPUExecutionProvider", "threads": 1},
             "sourceDocumentSha256": {name: sha256_file(path) for name, path in source_files.items()},
         }
         write_json(staging / "reference.json", reference)

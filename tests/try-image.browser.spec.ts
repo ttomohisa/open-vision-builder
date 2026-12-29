@@ -191,6 +191,11 @@ test('rejects bad images, ignores stale predictions and releases previews and wo
   const blue = await picture(page, 'blue.png', '#2764c7');
   await input.setInputFiles(orange);
   await page.waitForFunction(() => !!window.releasePrediction);
+  await page.getByLabel('クラス1の評価用画像を追加').setInputFiles({
+    name: 'empty.png', mimeType: 'image/png', buffer: Buffer.alloc(0),
+  });
+  await expect(page.locator('#dataset').getByRole('alert')).toContainText('empty.png');
+  await expect(trial.locator('.try-pending')).toContainText(orange.name);
   await input.setInputFiles(blue);
   await expect(trial.getByText(blue.name)).toBeVisible();
   await page.evaluate(() => window.releasePrediction!());
@@ -300,7 +305,9 @@ test('joins repeated filenames by ID and counts all evaluation images per actual
   // Give both rings the same file name and actual label. Only the blue one should be a mistake.
   const orange = await picture(page, 'ring.png', '#ed632e');
   const blue = await picture(page, 'ring.png', '#2764c7');
-  await page.getByLabel('クラス1の評価用画像を追加').setInputFiles([orange, blue]);
+  const evaluationInput = page.getByLabel('クラス1の評価用画像を追加');
+  await expect(evaluationInput).toBeEnabled();
+  await evaluationInput.setInputFiles([orange, blue]);
   const duplicates = page.locator('#dataset').getByAltText('ring.png', { exact: true });
   await expect(duplicates).toHaveCount(2);
   const [warmURL, coolURL] = await duplicates.evaluateAll(images => images.map(image => image.getAttribute('src')!));

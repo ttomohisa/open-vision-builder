@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import {
   exportClassificationProject, importClassificationProject, inspectProjectZip,
 } from '../src/project-backup';
 import type { ClassificationProject } from '../src/project-backup';
+import { fitsProjectZip } from '../src/project-images';
+import { saveWorkingDraft } from '../src/local-draft';
 
 // A tiny public-domain-free synthetic pixel PNG, not a user photograph.
 const png = new Uint8Array(Buffer.from(
@@ -29,6 +31,43 @@ async function withModifiedManifest(change: (manifest: Record<string, any>) => v
   files['manifest.json'] = strToU8(JSON.stringify(manifest));
   return zipSync(files, { level: 0 });
 }
+
+describe('classification image byte limits', () => {
+  const MiB = 1024 * 1024;
+  const existing = Array.from({ length: 25 }, () => ({ file: { size: 20 * MiB } }));
+
+  it.each([[-1, true], [0, true], [1, false]] as const)(
+    'combines existing and selected sizes at 512 MiB minus 80 KiB, offset %i byte(s)', (delta, fits) => {
+      const files = [{ size: 11 * MiB }, { size: MiB - 80 * 1024 + delta }];
+      expect(fitsProjectZip(existing, files)).toBe(fits);
+      expect(fitsProjectZip([...existing, ...files.map(file => ({ file }))])).toBe(fits);
+    },
+  );
+
+  // Keep real Blobs but simulate sizes without filling memory or browser storage.
+  function projectWithSizes(lastSize: number) {
+    const data = project();
+    const [first, last] = data.samples;
+    Object.defineProperty(first.file, 'size', { value: 20 * MiB });
+    Object.defineProperty(last.file, 'size', { value: lastSize });
+    data.samples = [...existing.map((_, i) => ({ ...first, id: String(i) })), last];
+    return data;
+  }
+
+  it('rejects a ZIP one byte over the image budget before reading the first file', async () => {
+    const data = projectWithSizes(12 * MiB - 80 * 1024 + 1);
+    const read = vi.spyOn(data.samples[0].file, 'arrayBuffer');
+    await expect(exportClassificationProject(data)).rejects.toThrow(/512MiB.*画像を減らして/);
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it('does not recommend a ZIP for a draft over 512 MiB', async () => {
+    const data = projectWithSizes(12 * MiB + 1);
+    await expect(saveWorkingDraft({
+      ...data, syntheticIds: [], epochs: '40', learningRate: '0.01',
+    }, null)).rejects.toThrow(/^(?!.*ZIP).*512MiB.*枚数を減らす/);
+  });
+});
 
 describe('classification project backup', () => {
   it('round-trips original bytes, labels, split, settings and synthetic flag', async () => {
