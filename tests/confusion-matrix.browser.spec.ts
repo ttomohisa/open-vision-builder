@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { strFromU8, unzipSync } from 'fflate';
 import { storedDraft } from './draft-storage';
 
 async function train(page: Page) {
@@ -8,10 +9,14 @@ async function train(page: Page) {
   await expect(page.getByRole('heading', { name: '評価画像を確認' })).toBeVisible({ timeout: 150_000 });
 }
 
-async function modelDigest(page: Page) {
+async function modelZip(page: Page) {
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'モデル一式をダウンロード' }).click();
-  return createHash('sha256').update(await readFile(await (await download).path())).digest('hex');
+  return readFile(await (await download).path());
+}
+
+async function modelDigest(page: Page) {
+  return createHash('sha256').update(await modelZip(page)).digest('hex');
 }
 
 test('selects the right images even with duplicate names and leaves the evaluation and model intact', async ({ page }) => {
@@ -109,6 +114,26 @@ test('selects the right images even with duplicate names and leaves the evaluati
   await expect(matrix).toHaveCount(0);
 });
 
+test('distinguishes class names that browsers display with the same spaces', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'サンプルで試す' }).click();
+  await expect(page.getByText('12 / 64 枚')).toBeVisible();
+  await page.getByLabel('クラス1の名前').fill('B 2');
+  await page.getByLabel('クラス2の名前').fill('B  2');
+  await train(page);
+
+  const evaluation = page.getByRole('region', { name: '評価画像を確認' });
+  const matrix = evaluation.getByRole('table', { name: '混同行列' });
+  await expect(matrix.getByRole('rowheader')).toHaveText(['#1', '#2']);
+  expect(await evaluation.locator('.evaluation-totals dt').allInnerTexts()).toEqual(['#1 B 2', '#2 B  2']);
+  await matrix.getByRole('button', { name: '正解 #2 B 2、予測 #2 B 2、2枚' }).click();
+  await expect(evaluation.getByRole('status')).toHaveText('正解 #2 B 2 → 予測 #2 B 2 · 2枚');
+  await expect(evaluation.getByRole('listitem')).toHaveCount(2);
+  await expect(evaluation.getByRole('listitem').first().locator('dd').first()).toHaveText('#2 B 2');
+  const labels = unzipSync(await modelZip(page), { filter: file => file.name === 'labels.json' });
+  expect(JSON.parse(strFromU8(labels['labels.json']))).toEqual(['B 2', 'B  2']);
+});
+
 test('keeps all eight classes distinct and selectable at a narrow width', async ({ page }) => {
   await page.goto('./');
   const labels = ['赤色のサンプル画像・明', '赤色のサンプル画像・暗', '黄', '緑', '水色', '青', '紫', '桃'];
@@ -137,13 +162,13 @@ test('keeps all eight classes distinct and selectable at a narrow width', async 
   await expect(matrix.getByRole('cell')).toHaveCount(64);
   await expect(matrix.getByRole('button', { disabled: false })).toHaveCount(8);
   await expect(matrix.getByRole('rowheader')).toHaveCount(8);
-  await expect(matrix.getByRole('columnheader', { name: '予測 赤色のサンプル画像・暗' })).toBeVisible();
+  await expect(matrix.getByRole('columnheader', { name: '予測 #2 赤色のサンプル画像・暗' })).toBeVisible();
   await evaluation.screenshot({ path: 'artifacts/browser/matrix-eight.png' });
   await page.setViewportSize({ width: 390, height: 844 });
   const last = matrix.getByRole('row').last().getByRole('button', { disabled: false });
   await last.press('Enter');
   await expect(evaluation.getByRole('listitem')).toHaveCount(1);
-  await expect(evaluation.getByRole('listitem').locator('dd').first()).toHaveText('桃');
+  await expect(evaluation.getByRole('listitem').locator('dd').first()).toHaveText('#8 桃');
   await expect(last).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await evaluation.screenshot({ path: 'artifacts/browser/matrix-eight-narrow.png' });

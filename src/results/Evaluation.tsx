@@ -16,6 +16,11 @@ export function Evaluation({ labels, predictions, samples }: Props) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [selected, setSelected] = useState<ConfusionCell | null>(null);
 
+  // HTML and accessible names can collapse distinct runs of whitespace.
+  const numbered = labels.some(label => label.length > 8)
+    || new Set(labels.map(label => label.replace(/\s+/g, ' '))).size !== labels.length;
+  const displayLabels = numbered ? labels.map((label, i) => `#${i + 1} ${label}`) : labels;
+
   function select(next: 'all' | 'mistakes' | ConfusionCell) {
     setMistakesOnly(next === 'mistakes');
     setSelected(typeof next === 'object' ? next : null);
@@ -45,7 +50,7 @@ export function Evaluation({ labels, predictions, samples }: Props) {
           </button>
         </div>
       </div>
-      <ConfusionMatrix labels={labels} predictions={predictions} selected={selected}
+      <ConfusionMatrix labels={displayLabels} numbered={numbered} predictions={predictions} selected={selected}
         onSelect={cell => select(cell ?? 'all')} />
       {visible.length === 0 ? <p role="status" className="evaluation-empty">誤分類はありません。</p> :
         <ol aria-label="画像ごとの評価">
@@ -65,8 +70,8 @@ export function Evaluation({ labels, predictions, samples }: Props) {
                   <strong className={correct ? 'match' : 'mistake'}>{correct ? '一致' : '誤分類'}</strong>
                 </div>
                 <dl>
-                  <div><dt>正解</dt><dd>{labels[prediction.actual]}</dd></div>
-                  <div><dt>予測</dt><dd>{labels[prediction.predicted]}</dd></div>
+                  <div><dt>正解</dt><dd>{displayLabels[prediction.actual]}</dd></div>
+                  <div><dt>予測</dt><dd>{displayLabels[prediction.predicted]}</dd></div>
                   <div><dt>予測スコア</dt><dd>{formatScore(prediction.scores[prediction.predicted])}</dd></div>
                 </dl>
               </div>

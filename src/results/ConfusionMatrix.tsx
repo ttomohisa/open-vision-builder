@@ -4,16 +4,15 @@ import './confusion-matrix.css';
 
 interface Props {
   labels: string[];
+  numbered: boolean;
   predictions: ConfusionCell[];
   selected: ConfusionCell | null;
   onSelect: (cell: ConfusionCell | null) => void;
 }
 
-export function ConfusionMatrix({ labels, predictions, selected, onSelect }: Props) {
+export function ConfusionMatrix({ labels, numbered, predictions, selected, onSelect }: Props) {
   const counts = confusionMatrix(labels.length, predictions);
   const selectedButton = useRef<HTMLButtonElement>(null);
-  // Give long, potentially identical prefixes unambiguous keys on both axes.
-  const numbered = labels.some(label => label.length > 8);
   const axis = (index: number) => numbered ? `#${index + 1}` : labels[index];
 
   return (
@@ -21,7 +20,7 @@ export function ConfusionMatrix({ labels, predictions, selected, onSelect }: Pro
       <p>クラス別の正解数 / 評価枚数</p>
       <dl className="evaluation-totals">
         {counts.map((row, index) => <div key={index}>
-          <dt>{numbered && <span className="matrix-key">{axis(index)}</span>}{labels[index]}</dt>
+          <dt>{labels[index]}</dt>
           <dd>{row[index]} / {row.reduce((sum, count) => sum + count)} 枚</dd>
         </div>)}
       </dl>
