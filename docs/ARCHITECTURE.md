@@ -29,6 +29,10 @@ P1a の画像入口は PNG / WebP に ImageDecoder の native pixel copy、opaqu
 
 P1a は全画像を224×224へ half-pixel bilinear で伸縮し、ImageNet mean/std、FP32 NCHW を使う。元モデルの bicubic / center crop と異なる recipe で、上流ベンチマークを引き継ぐとはしない。1280次元の特徴を固定し、学習する W `[1280,C]` と b `[C]` を元の分類ヘッドと置換する。[ADR 0002](decisions/0002-classification-spike.md)
 
+分類の1枚判定では、最初の選択時に学習結果の完全な `result.model` を構造化複製して専用 Worker に渡す。元のバッファとモデル ZIP は画面側に残す。Worker は学習時と同じ `decodeImage` / `preprocessRgba` と単一スレッドの ORT Web を使い、同じモデルへの推論を直列に実行する。結果欄では正規化済みラベル順で logits に softmax を適用し、同点なら先頭のクラスを選ぶ。
+
+試した画像とスコアは結果欄のみで保持し、プロジェクトの画像、分割、評価指標、保存データに加えない。選択 ID で古い応答を無視し、画像を差し替えるとプレビュー URL を解放する。学習結果の破棄時には実行中の処理を待ってセッションを解放し、Worker を終了する。評価欄は `summary.predictions` の画像 ID で既存の評価用プレビューを参照する。集計の分母は絞り込み前の正解クラス別評価枚数とする。
+
 P1b の開発用検証は D-FINE Nano の640×640、RGB/255、既存80クラスを使う。ORT Web の固定 prefix から最終 hidden/bbox 入力・前段 corner residual・reference boxes を得て、jax-js で最終 pretrained bbox MLP / class projection を更新する。前段と LQE は固定、損失は最終段 VFL + 5 L1 + 2 GIoU、Hungarian matching と IoU/VFL の教師重みは微分しない。元レシピの補助損失・denoising・FGL/DDF・全層 matching 統合を含む完全 fine-tuning とは別の範囲である。
 
 検出 exporter は、checksummed source ONNX と実テンソルで検証した対応表から8テンソルだけを置換し、全固定グラフと重みを単一 FP32 ONNX に残す。新しい ORT Web session と Python CPU が同じ公開入力を計算する。中間特徴の元実装比較が失敗するため、準備コマンドは非0終了と診断用成果物を残す。調査用モデルを `public/` / `dist/` に配置せず、テスト専用 route だけでブラウザへ渡す。G1 FAIL は部品検証・生成 kit のレポートへ引き継ぐ。[ADR 0003](decisions/0003-dfine-foundation.md)
