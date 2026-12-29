@@ -30,6 +30,9 @@ PREDICTION_SHAPES = {"logits": [300, 80], "boxes": [300, 4], "corners": [300, 13
 INPUT_SHAPE = [1, 3, 640, 640]
 LOSS_NAMES = ("vfl", "l1", "giou", "total")
 LEARNING_RATE = 1e-4
+ADAMW_ID = "dfine-coco-head-adamw-v1"
+ADAMW_PLAN_SHA256 = "c0097ddfc27e1159803b2ea2880e35051c88c8153c51b634851400b6f43aa19e"
+TOLERANCES_PATH = ROOT / "tests/fixtures/detector-training-tolerances.json"
 
 
 def sha256_bytes(value):
@@ -40,9 +43,13 @@ def tensor_hash(value):
     return sha256_bytes(np.ascontiguousarray(value, dtype="<f4").tobytes())
 
 
-def read_json(path):
-    return json.loads(Path(path).read_text(encoding="utf-8"),
+def parse_json(payload):
+    return json.loads(payload,
                       parse_constant=lambda value: (_ for _ in ()).throw(ValueError(f"Nonfinite JSON: {value}")))
+
+
+def read_json(path):
+    return parse_json(Path(path).read_bytes())
 
 
 def atomic_json(path, value):
@@ -122,14 +129,20 @@ def read_input(data_dir, item):
     return array
 
 
-def validate_plan(plan, manifest_hash):
+def validate_plan(plan, manifest_hash, plan_hash=None):
     if (not isinstance(plan, dict) or plan.get("schemaVersion") != 1
-            or plan.get("id") != "dfine-coco-own-prefix-impact-v1"
+            or plan.get("id") not in ("dfine-coco-own-prefix-impact-v1", ADAMW_ID)
             or plan.get("datasetManifestSha256") != manifest_hash):
         raise ValueError("Preregistered plan must bind the exact dataset manifest hash")
+    optimizer = {"optimizer": "SGD", "momentum": 0}
+    if plan["id"] == ADAMW_ID:
+        if (plan_hash != ADAMW_PLAN_SHA256 or plan.get("nativeFirst") is not True
+                or plan.get("tolerancesSha256") != sha256_bytes(TOLERANCES_PATH.read_bytes())):
+            raise ValueError("Changed AdamW preregistration or control tolerances")
+        optimizer = {"optimizer": "AdamW", "betas": [.9, .999], "epsilon": 1e-8}
     expected = {"classes": 80, "trainable": "final-pretrained-bbox-and-class-heads", "frozen": "prefix-and-LQE",
-                "loss": "VFL + 5 * L1 + 2 * GIoU", "optimizer": "SGD", "learningRate": 1e-4,
-                "momentum": 0, "weightDecay": 0, "epochs": 3, "steps": 12,
+                "loss": "VFL + 5 * L1 + 2 * GIoU", **optimizer, "learningRate": LEARNING_RATE,
+                "weightDecay": 0, "epochs": 3, "steps": 12,
                 "order": "manifest-train-order-repeated", "randomness": "none; eval prefix; no augmentation or shuffle"}
     if (plan.get("sourceCheckpointSha256") != SOURCE_SHA256 or plan.get("recipe") != expected
             or plan.get("splits") != {"train": 4, "tuning": 2, "evaluation": 4}
@@ -147,9 +160,9 @@ def validate_plan(plan, manifest_hash):
 
 def load_experiment(plan_path, manifest_path, data_dir):
     plan_bytes, manifest_bytes = Path(plan_path).read_bytes(), Path(manifest_path).read_bytes()
-    plan, manifest = read_json(plan_path), read_json(manifest_path)
+    plan, manifest = parse_json(plan_bytes), parse_json(manifest_bytes)
     manifest_hash = sha256_bytes(manifest_bytes)
-    validate_plan(plan, manifest_hash)
+    validate_plan(plan, manifest_hash, sha256_bytes(plan_bytes))
     images = manifest.get("images") if isinstance(manifest, dict) else None
     if (manifest.get("schemaVersion") != 1 or not isinstance(images, list) or len(images) != 10
             or len({item.get("id") for item in images}) != 10
@@ -345,11 +358,34 @@ def observe(features, weights, config, targets, torch, recipe):
     return result
 
 
-def measure_step(features, weights, config, targets, torch, recipe):
+def make_adamw(torch, weights, state=None, step=None):
+    """Each control owns its own optimizer and starts at the browser's pre-update state."""
+    optimizer = torch.optim.AdamW([weights[name] for name in TRAINABLE], lr=LEARNING_RATE,
+                                  betas=(.9, .999), eps=1e-8, weight_decay=0, foreach=False, fused=False)
+    if state is None and step is None:
+        return optimizer
+    exact_keys(state, ("step", "expAvg", "expAvgSq"), "AdamW state")
+    if type(state["step"]) is not int or state["step"] != step:
+        raise ValueError("AdamW state does not match the control step")
+    for key in ("expAvg", "expAvgSq"):
+        exact_keys(state[key], TRAINABLE, key)
+    for name in TRAINABLE:
+        weight = weights[name]
+        m = checked_tensor(state["expAvg"][name], list(weight.shape), name)
+        v = checked_tensor(state["expAvgSq"][name], list(weight.shape), name)
+        if np.any(v < 0) or (step == 0 and (m.any() or v.any())):
+            raise ValueError(f"Invalid AdamW moments: {name}")
+        optimizer.state[weight] = {"step": torch.tensor(float(step)), "exp_avg": torch.from_numpy(m),
+                                   "exp_avg_sq": torch.from_numpy(v)}
+    return optimizer
+
+
+def measure_step(features, weights, config, targets, torch, recipe, optimizer=None):
     labels, boxes = checked_targets(targets)
     target = {"labels": torch.from_numpy(labels), "boxes": torch.from_numpy(boxes)}
-    # Cloning keeps controls isolated from both the caller and the native arm.
-    current = {name: value.detach().clone().requires_grad_(name in TRAINABLE) for name, value in weights.items()}
+    # AdamW must retain the same parameter objects for all twelve updates.
+    current = weights if optimizer is not None else {
+        name: value.detach().clone().requires_grad_(name in TRAINABLE) for name, value in weights.items()}
     prediction = recipe.forward(features, current, config)
     losses, matches = recipe.loss_and_match(prediction, target)
     losses["total"].backward()
@@ -363,10 +399,16 @@ def measure_step(features, weights, config, targets, torch, recipe):
               "prediction": {name: recipe.serial(value) for name, value in prediction.items()},
               "losses": {name: float(value.detach()) for name, value in losses.items()},
               "matches": matches, "gradients": gradients}
-    with torch.no_grad():
-        for name in TRAINABLE:
-            current[name].sub_(current[name].grad, alpha=LEARNING_RATE)
-            current[name].grad = None
+    if optimizer is not None:
+        optimizer.step()
+        optimizer.zero_grad(set_to_none=True)
+        if any(not torch.isfinite(value).all() for state in optimizer.state.values() for value in state.values()):
+            raise ValueError("Nonfinite AdamW state")
+    else:
+        with torch.no_grad():
+            for name in TRAINABLE:
+                current[name].sub_(current[name].grad, alpha=LEARNING_RATE)
+                current[name].grad = None
     result["nextWeights"] = {name: recipe.serial(value) for name, value in current.items()}
     for name, shape in PREDICTION_SHAPES.items():
         checked_tensor(result["prediction"][name], shape, name)
@@ -429,11 +471,12 @@ def reference(args):
         trace["initial"].append({"id": item["id"], **initial})
         atomic_json(trace_path, trace)
     train = [item for item in manifest["images"] if item["split"] == "train"]
+    optimizer = make_adamw(torch, weights) if plan["id"] == ADAMW_ID else None
     for index in range(plan["recipe"]["steps"]):
         if time.monotonic() - started > 60 * plan["budget"]["runtimeMinutes"]:
             raise TimeoutError("Preregistered reference runtime budget exhausted")
         item = train[index % len(train)]
-        measurement, weights = measure_step(features[item["id"]], weights, config, item["targets"], torch, recipe)
+        measurement, weights = measure_step(features[item["id"]], weights, config, item["targets"], torch, recipe, optimizer)
         trace["steps"].append({"step": index + 1, "id": item["id"], **measurement})
         if index + 1 in plan["controls"]["checkpoints"]:
             trace["checkpoints"][str(index + 1)] = measurement["nextWeights"]
@@ -453,6 +496,8 @@ def reference(args):
                "frozenUnchanged": trace["frozenUnchanged"], "durationSeconds": trace["durationSeconds"],
                "trace": {"file": "reference.json", "sha256": sha256_bytes(trace_path.read_bytes()), "bytes": trace_path.stat().st_size},
                "detectorQualification": "FAIL", "releaseReady": False}
+    if plan["id"] == ADAMW_ID:
+        summary["learning"] = learning_summary(trace)
     atomic_json(summary_path, summary)
     return summary
 
@@ -479,15 +524,19 @@ def control(args):
                 and array.tobytes() != checked_tensor(head["weights"][name], list(array.shape), name).tobytes()):
             raise ValueError(f"Control changed initial or fixed LQE tensor: {name}")
         weights[name] = torch.from_numpy(array).clone().requires_grad_(name in TRAINABLE)
-    expected, _unused_candidate = measure_step(features, weights, config, first["targets"], torch, recipe)
+    weight_hashes = {name: tensor_hash(value.detach().numpy()) for name, value in weights.items()}
+    optimizer = None
+    if plan["id"] == ADAMW_ID:
+        optimizer = make_adamw(torch, weights, browser["optimizerState"], browser["step"])
+    expected, _unused_candidate = measure_step(features, weights, config, first["targets"], torch, recipe, optimizer)
     raw_path = Path(args.output).with_name(Path(args.output).stem + "-reference.json")
     atomic_json(raw_path, {"schemaVersion": 1, **bindings, "id": first["id"], "step": browser["step"], **expected})
-    tolerances = read_json(ROOT / "tests/fixtures/detector-training-tolerances.json")
+    tolerances = read_json(TOLERANCES_PATH)
     result = {"schemaVersion": 1, **bindings, "id": first["id"], "step": browser["step"],
               "scope": "Same actual browser features and browser weights; no native trajectory mutation",
               "preparedArtifacts": artifacts, "browserMeasurementSha256": sha256_bytes(Path(args.browser).read_bytes()),
               "featureSha256": {name: tensor_hash(value.detach().numpy()) for name, value in features.items()},
-              "weightSha256": {name: tensor_hash(value.detach().numpy()) for name, value in weights.items()},
+              "weightSha256": weight_hashes,
               "runtime": {"torch": torch.__version__, "numpy": np.__version__, "threads": torch.get_num_threads()},
               "reference": {"file": raw_path.name, "sha256": sha256_bytes(raw_path.read_bytes()), "bytes": raw_path.stat().st_size},
               "tolerances": tolerances, **compare_measurements(browser, expected, tolerances)}
@@ -495,9 +544,31 @@ def control(args):
     return result
 
 
+def learning_summary(trace):
+    """Training endpoints only. Tuning and evaluation data cannot open the browser gate."""
+    train = [item["id"] for item in trace["images"] if item["split"] == "train"]
+
+    def train_total(stage):
+        rows = [item for item in trace[stage] if item["id"] in train]
+        if len(set(train)) != 4 or [item["id"] for item in rows] != train:
+            raise ValueError("Incomplete training endpoint")
+        return float(np.mean([finite_number(item["losses"]["total"], "total") for item in rows]))
+
+    change = {"localization": 0.0, "classification": 0.0}
+    for parameter in TRAINABLE:
+        initial = trace["checkpoints"]["0"][parameter]
+        final = trace["checkpoints"]["12"][parameter]
+        left = checked_tensor(initial, initial["shape"], parameter)
+        right = checked_tensor(final, initial["shape"], parameter)
+        group = "localization" if ".bbox_embed." in parameter else "classification"
+        change[group] += float(np.square(right.astype(np.float64) - left.astype(np.float64)).sum())
+    return {"trainTotalBefore": train_total("initial"), "trainTotalAfter": train_total("final"),
+            "parameterDeltaL2": {key: math.sqrt(value) for key, value in change.items()}}
+
+
 def summarize_comparison(browser_trace, reference_trace, plan):
     """Pure own-path summary. Controls and export parity are separate gates."""
-    validate_plan(plan, reference_trace.get("datasetManifestSha256"))
+    validate_plan(plan, reference_trace.get("datasetManifestSha256"), reference_trace.get("planSha256"))
     for key in ("planSha256", "datasetManifestSha256"):
         if (not isinstance(reference_trace.get(key), str) or not re.fullmatch(r"[a-f0-9]{64}", reference_trace[key])
                 or browser_trace.get(key) != reference_trace[key]):
@@ -540,7 +611,7 @@ def summarize_comparison(browser_trace, reference_trace, plan):
         expected = reference_trace["checkpoints"]["0"][name]
         if checked_tensor(browser_trace["checkpoints"]["0"][name], expected["shape"], name).tobytes() != checked_tensor(expected, expected["shape"], name).tobytes():
             raise ValueError("Both trajectories must start at identical pretrained weights")
-    tolerances = read_json(ROOT / "tests/fixtures/detector-training-tolerances.json")
+    tolerances = read_json(TOLERANCES_PATH)
     steps, own_loss_passed = [], True
     for actual, expected in zip(browser_trace["steps"], reference_trace["steps"]):
         comparison = compare_measurements(actual, expected, tolerances)
@@ -560,25 +631,20 @@ def summarize_comparison(browser_trace, reference_trace, plan):
                 losses = {loss: float(np.mean([finite_number(by_id[item["id"]]["losses"][loss], loss) for item in selected])) for loss in LOSS_NAMES}
                 splits[split] = {"meanLoss": losses, "detection": detection_metrics(selected, detections), "detections": detections}
             stages[stage] = splits
-        before = stages["initial"]["train"]["meanLoss"]["total"]
-        after = stages["final"]["train"]["meanLoss"]["total"]
-        reduction = (before - after) / max(abs(before), 1e-8)
+        learning = learning_summary(trace)
+        before, after = learning["trainTotalBefore"], learning["trainTotalAfter"]
+        if plan["id"] == ADAMW_ID and before <= 0:
+            raise ValueError("AdamW requires a positive initial training loss")
+        denominator = before if plan["id"] == ADAMW_ID else max(abs(before), 1e-8)
+        reduction = (before - after) / denominator
         ap_before = stages["initial"]["evaluation"]["detection"]["ap50"]
         ap_after = stages["final"]["evaluation"]["detection"]["ap50"]
         stages["trainLossReduction"] = reduction
         stages["trainImproved"] = reduction >= plan["criteria"]["minimumTrainLossReduction"]
         stages["evaluationAp50Drop"] = None if ap_before is None or ap_after is None else ap_before - ap_after
         stages["frozenUnchanged"] = trace.get("frozenUnchanged") is True
-        change = {"localization": 0.0, "classification": 0.0}
-        for parameter in TRAINABLE:
-            initial = trace["checkpoints"]["0"][parameter]
-            final = trace["checkpoints"]["12"][parameter]
-            left = checked_tensor(initial, initial["shape"], parameter)
-            right = checked_tensor(final, initial["shape"], parameter)
-            group = "localization" if ".bbox_embed." in parameter else "classification"
-            change[group] += float(np.square(right.astype(np.float64) - left.astype(np.float64)).sum())
-        stages["parameterDeltaL2"] = {key: math.sqrt(value) for key, value in change.items()}
-        stages["bothHeadsUpdated"] = all(value > 0 for value in change.values())
+        stages["parameterDeltaL2"] = learning["parameterDeltaL2"]
+        stages["bothHeadsUpdated"] = all(value > 0 for value in stages["parameterDeltaL2"].values())
         arms[name] = stages
     for stage in ("initial", "final"):
         rows = []

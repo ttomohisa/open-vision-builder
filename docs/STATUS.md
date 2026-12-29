@@ -88,6 +88,10 @@ Chromium で IndexedDB の確定値と再読込を確認した。#9 と #10 の�
 
 canonical PNG・花5クラス・Small の固定 backbone とヘッド学習・当該 Linux/Chromium WASM に限る部分結果です。一般の JPEG decode、WebGPU、検出、G4 全体・P1 全体・製品リリースを認定しません。次は分類のローカル保存・復元、資源量、中断・再開へ進みます。
 
+### D-FINE Nano の最終ヘッドでの AdamW 比較（2026-12-29 UTC）
+
+[#21 の事前計画](verification/2026-12-29-dfine-head-adamw-plan.md)で、#6 の公開画像・学習率・12 更新・学習範囲を固定して更新方法だけを変更しました。[PyTorch の平均学習損失](verification/2026-12-29-dfine-head-adamw.md)は 0.905443 から 0.898562 に下がり、位置・クラスとも更新されました。**改善率 0.759912% は 1% 未満**のため、1 回で計画どおり停止しました。実画像のブラウザ学習・対照、評価 AP50、完全 ONNX の出力と比較はこの計画では未実施です。導入は見送り、G1 と #6 の G6 の不合格を維持します。
+
 ### PR #6: 公開実画像での限定比較を完了、条件未達を保存
 
 [事前登録した計画](superpowers/plans/2026-10-25-dfine-own-prefix-impact.md)で、[公開実画像](verification/2026-10-25-impact-data.md)の4 train / 2 tuning / 4 evaluation、全58注釈、同一の12 SGD step を比較しました。[実測と次の判断](verification/2026-10-25-own-prefix-impact.md)・[比較 JSON](verification/evidence/2026-10-25-own-prefix-impact.json)を保存しています。整数 timeout の初回実行不具合は資料を残して修正し、データ・計画を変えず一回の完全実行を行いました。
@@ -166,6 +170,6 @@ Cloud Linux / Headless Chromium 156 / WASM で 640×480 の生成 PNG を使っ�
 1. **PR #7 に科学的比較の結果と元 controller の ERROR を保存する。** 通信検査の扱いはモデル推論を行わない事前確認で修正済み。別の CI 起動確認と結果レビューを確認する。今回の学習・モデル推論は一回で終了する。
 2. 分類の対象 PC / WASM で時間・ピークメモリ・操作応答・中断と再開を確認する。WebGPU、Medium、検出は今回の成功から対応済みにしない。[ROADMAP](ROADMAP.md) の P1 の資源・継続性と P2 の保存・復元を段階的に進め、リリース判定は [VERIFICATION](VERIFICATION.md) の全ゲートに従う。
 
-検出は別の保留課題です。PyTorch も1%の学習改善条件に届かなかった限定レシピ・学習量・データ適合性、および6012/12667の Python export 不一致を残します。元 G1 FAIL、検出 UI 非公開を維持し、新たな測定には [ADR 0005](decisions/0005-bound-numerical-investigation.md) の問い・修正仮説・結果別判断・予算を必要とします。分類の次作業として detector replay や許容差調整を自動追加しません。
+検出は別の保留課題です。SGD から AdamW への変更だけでは学習改善条件に届きませんでした。再開時には学習対象と想定ラベル・データの適合性を先に見直します。#6 の 6012/12667 の Python export 不一致は未解決です。元 G1 FAIL、検出 UI 非公開を維持し、新たな測定には [ADR 0005](decisions/0005-bound-numerical-investigation.md) の問い・修正仮説・結果別判断・予算を必要とします。分類の次作業として detector replay や許容差調整を自動追加しません。
 
 ONNX 必須、ブラウザ学習、商用利用可能な重み、実際の検出器学習という要件は変更していません。

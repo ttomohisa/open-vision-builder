@@ -104,10 +104,48 @@ class ImpactExportVerifier(unittest.TestCase):
     def setUp(self):
         self.assertTrue(hasattr(self, "module"), "Missing impact export verifier implementation")
 
-    def verify(self, root):
+    def verify(self, root, **options):
         return self.module.verify(root / "model.onnx", root / "source.onnx", root / "manifest.json",
                                   root / "plan.json", root, root / "browser.json", root / "fresh.json",
-                                  root / "recipe.json")
+                                  root / "recipe.json", **options)
+
+    def test_opt_in_saves_exact_ordered_fp32_outputs_only_for_mismatches(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = fixture(root)
+            data["browser"]["final"][1]["prediction"]["boxes"]["data"][4] = .125
+            write_fixture(root, data)
+            raw = root / "mismatches"
+            self.assertFalse(self.verify(root)["passed"])
+            self.assertFalse(raw.exists())
+            result = self.verify(root, mismatch_dir=raw)
+            self.assertFalse(result["passed"])
+            self.assertNotIn("raw", result["images"][0])
+            saved = result["images"][1]["raw"]
+            path = root / saved["file"]
+            self.assertEqual(list(raw.iterdir()), [path])
+            self.assertEqual(digest(path.read_bytes()), saved["sha256"])
+            with np.load(path, allow_pickle=False) as loaded:
+                for arm in ("browser", "fresh", "cpu"):
+                    for key, columns in (("boxes", 4), ("logits", 80)):
+                        name = f"{arm}_{key}"
+                        self.assertEqual(loaded[name].shape, (300, columns))
+                        self.assertEqual(loaded[name].dtype, np.dtype("<f4"))
+                        self.assertEqual(digest(loaded[name].tobytes()), saved["tensorSha256"][name])
+                self.assertEqual(loaded["browser_boxes"][1, 0], .125)
+                self.assertEqual(loaded["cpu_boxes"][1, 0], .5)
+                np.testing.assert_array_equal(loaded["fresh_boxes"], loaded["cpu_boxes"])
+            with self.assertRaises(FileExistsError):
+                self.verify(root, mismatch_dir=raw)
+
+    def test_renaming_a_plan_cannot_enable_the_adamw_experiment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = fixture(root)
+            data["plan"]["id"] = "dfine-coco-head-adamw-v1"
+            write_fixture(root, data)
+            with self.assertRaisesRegex(ValueError, "AdamW"):
+                self.verify(root)
 
     def test_complete_export_runs_all_inputs_and_compares_three_pairs(self):
         with tempfile.TemporaryDirectory() as directory:

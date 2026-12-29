@@ -19,6 +19,7 @@ import onnx
 from onnx import numpy_helper
 import onnxruntime as ort
 
+from detector_impact_reference import ADAMW_ID, ADAMW_PLAN_SHA256
 from verify_detector import (INPUT_SHAPE, OUTPUT_SHAPES, TOLERANCES, expected_tensor,
                              require_embedded_tensors, require_tensor_contract,
                              tensor_sha256)
@@ -200,8 +201,23 @@ def compare(actual: dict, expected: dict) -> dict:
     return result
 
 
+def save_mismatch(directory: Path, image_id: str, browser: dict, fresh: dict, cpu: dict) -> dict:
+    """Preserve the original query order. Never include inputs or model parameters."""
+    if directory.is_symlink():
+        raise ValueError("Refusing symlink mismatch directory")
+    directory.mkdir(exist_ok=True)
+    arrays = {f"{arm}_{name}": np.ascontiguousarray(values[name], dtype="<f4")
+              for arm, values in (("browser", browser), ("fresh", fresh), ("cpu", cpu)) for name in OUTPUT_SHAPES}
+    path = directory / f"{image_id}.npz"
+    with path.open("xb") as handle:
+        np.savez(handle, **arrays)
+    return {"file": f"{directory.name}/{path.name}", "sha256": sha256(path.read_bytes()),
+            "tensorSha256": {key: tensor_sha256(array) for key, array in arrays.items()}}
+
+
 def verify(model_path: Path, source_path: Path, manifest_path: Path, plan_path: Path,
-           data_dir: Path, browser_path: Path, fresh_browser_path: Path, recipe_path: Path) -> dict:
+           data_dir: Path, browser_path: Path, fresh_browser_path: Path, recipe_path: Path,
+           *, mismatch_dir: Path | None = None) -> dict:
     manifest, manifest_hash = read_json(manifest_path)
     plan, plan_hash = read_json(plan_path)
     browser, browser_hash = read_json(browser_path)
@@ -214,7 +230,10 @@ def verify(model_path: Path, source_path: Path, manifest_path: Path, plan_path: 
     checked_digest(browser.get("datasetManifestSha256"), manifest_hash, "Browser manifest")
     checked_digest(browser.get("planSha256"), plan_hash, "Browser plan")
     criteria = plan.get("criteria", {})
-    if (plan.get("id") != "dfine-coco-own-prefix-impact-v1"
+    if plan.get("id") == ADAMW_ID:
+        checked_digest(plan_hash, ADAMW_PLAN_SHA256, "AdamW preregistration")
+        mismatch_dir = browser_path.parent / "mismatches"
+    if (plan.get("id") not in ("dfine-coco-own-prefix-impact-v1", ADAMW_ID)
             or criteria.get("exportLogits") != TOLERANCES["logits"]
             or criteria.get("exportBoxes") != TOLERANCES["boxes"]):
         raise ValueError("Plan must retain the original detector export tolerances")
@@ -266,6 +285,9 @@ def verify(model_path: Path, source_path: Path, manifest_path: Path, plan_path: 
                             "passed": all(metric["passed"] for pair in comparison.values() for metric in pair.values()),
                             "outputSha256": {name: tensor_sha256(value) for name, value in actual.items()},
                             "comparison": comparison})
+        if mismatch_dir is not None and not comparisons[-1]["passed"]:
+            comparisons[-1]["raw"] = save_mismatch(mismatch_dir, image_id, final_predictions[image_id],
+                                                    fresh_predictions[image_id], actual)
     return {**STATUS, "passed": all(item["passed"] for item in comparisons),
             "scope": "Complete export invariance and raw-output parity on canonical public inputs",
             "modelSha256": model_hash, "modelBytes": len(model_bytes), "sourceModelSha256": source_hash,

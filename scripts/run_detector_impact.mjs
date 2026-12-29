@@ -13,14 +13,19 @@ import { ImpactProgress, validateImpactPlan, remainingTimeoutMs } from './detect
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { values: args } = parseArgs({ options: {
   check: { type: 'boolean', default: false },
+  adamw: { type: 'boolean', default: false },
+  run: { type: 'boolean', default: false },
   python: { type: 'string', default: resolve(root, 'artifacts/p1b/.venv-detector/bin/python') },
   assets: { type: 'string', default: resolve(root, 'artifacts/p1b/detector-assets/unqualified') },
   cache: { type: 'string', default: resolve(root, 'artifacts/p1b/detector-assets/source') },
   data: { type: 'string', default: resolve(root, 'artifacts/p1d/data') },
-  output: { type: 'string', default: resolve(root, 'artifacts/p1d/run') },
+  output: { type: 'string' },
   chromium: { type: 'string' },
 } });
-const planPath = resolve(root, 'tests/fixtures/detector-impact-plan.json');
+if (args.adamw ? args.check === args.run || args.output !== undefined : args.run) {
+  throw new Error('Use --adamw with exactly one of --check or --run and its fixed output directory');
+}
+const planPath = resolve(root, 'tests/fixtures', args.adamw ? 'detector-head-adamw-plan.json' : 'detector-impact-plan.json');
 const manifestPath = resolve(root, 'tests/fixtures/detector-impact-data.json');
 const sha = value => createHash('sha256').update(value).digest('hex');
 const exec = promisify(execFile);
@@ -44,17 +49,24 @@ async function freshDirectory(path) {
   }
   const entries = await readdir(path).catch(error => error.code === 'ENOENT' ? [] : Promise.reject(error));
   if (entries.length) throw new Error('Experiment output already exists; keep the original result. No automatic rerun.');
-  await mkdir(path, { recursive: true });
+  await mkdir(dirname(path), { recursive: true });
+  // An exclusive mkdir prevents two concurrent AdamW launches claiming the same run.
+  await mkdir(path, { recursive: !args.adamw });
 }
 
 async function main() {
   const [planBytes, manifestBytes] = await Promise.all([readFile(planPath), readFile(manifestPath)]);
   const plan = JSON.parse(planBytes), manifest = JSON.parse(manifestBytes);
   const planSha256 = sha(planBytes), datasetManifestSha256 = sha(manifestBytes);
-  validateImpactPlan(plan, datasetManifestSha256);
+  validateImpactPlan(plan, datasetManifestSha256, planSha256);
+  if ((plan.recipe.optimizer === 'AdamW') !== args.adamw) throw new Error('Wrong experiment plan for this command');
+  if (args.adamw && sha(await readFile(resolve(root, 'tests/fixtures', plan.controls.tolerances))) !== plan.tolerancesSha256) {
+    throw new Error('Changed AdamW control tolerances');
+  }
   const train = manifest.images.filter(item => item.split === 'train');
-  const progress = new ImpactProgress(train.map(item => item.id));
-  const output = resolve(args.output), referenceDir = resolve(output, 'reference');
+  const progress = new ImpactProgress(train.map(item => item.id), plan);
+  const output = args.output ? resolve(args.output) : resolve(root, args.adamw ? 'artifacts/p1f/head-adamw' : 'artifacts/p1d/run');
+  const referenceDir = resolve(output, 'reference');
   const statusPath = resolve(output, 'status.json');
   const tracePath = resolve(output, 'browser.json');
   const requests = [], unexpectedRequests = [], pageErrors = [], controls = [];
@@ -154,8 +166,9 @@ async function main() {
       await page.evaluate(async url => { globalThis.impact = await import(url); }, moduleUrl);
       return { context, page };
     }
-    let { context, page } = await newPage();
     if (args.check) {
+      await newPage();
+      if (unexpectedRequests.length || pageErrors.length) throw new Error('Unexpected browser communication or page errors');
       console.log(JSON.stringify({ status: 'preflight-passed', browser: browser.version(), planSha256, datasetManifestSha256,
         note: 'Bundling, fixed bytes, and browser module import only. No model inference or training.' }));
       return;
@@ -166,17 +179,39 @@ async function main() {
     status.harnessSha256 = sha(entry.code);
     status.codeSha256 = {};
     for (const file of ['scripts/run_detector_impact.mjs', 'scripts/detector-impact-state.mjs', 'scripts/detector_impact_reference.py',
-      'scripts/verify_detector_impact_export.py', 'tests/fixtures/detection-impact-browser.ts', 'tests/fixtures/detector-training-tolerances.json']) {
+      'scripts/verify_detector_impact_export.py', 'tests/fixtures/detection-impact-browser.ts', 'tests/fixtures/detector-training-tolerances.json',
+      'tests/fixtures/detector-adamw.ts']) {
       status.codeSha256[file] = sha(await readFile(resolve(root, file)));
     }
     await save();
-    timer = setTimeout(() => browser.close().catch(() => {}), plan.budget.runtimeMinutes * 60_000);
+    const deadline = runtimeStart + plan.budget.runtimeMinutes * 60_000;
+    timer = setTimeout(() => browser.close().catch(() => {}), remainingTimeoutMs(deadline, performance.now()));
+    async function reference() {
+      console.log('Generating the fixed PyTorch own-prefix trajectory');
+      return python('detector_impact_reference.py', ['--mode', 'reference', '--assets', args.assets, '--cache', args.cache,
+        '--output-dir', referenceDir], resolve(referenceDir, 'summary.json'));
+    }
+    if (args.adamw) {
+      const native = await reference();
+      const gate = progress.recordNative(native);
+      status.native = { ...native, ...gate };
+      console.log(JSON.stringify({ nativeLearning: native.learning, ...gate }));
+      if (!gate.passed) {
+        status.status = trace.status = 'stopped';
+        status.decision = progress.snapshot().reason;
+        await save();
+        console.log(JSON.stringify({ status: status.status, passed: false, decision: status.decision, output }));
+        return;
+      }
+      await save();
+    }
+    let { context, page } = await newPage();
     const initialized = await page.evaluate(async values => globalThis.impact.initialize(...values), [baseUrl, planSha256, datasetManifestSha256]);
     Object.assign(trace, { environment: initialized.environment, prefixSha256: initialized.prefixSha256, sourceModelSha256: initialized.sourceModelSha256 });
     trace.checkpoints['0'] = initialized.weights;
     async function control(checkpoint) {
       console.log(`Same-feature control at step ${checkpoint}`);
-      const measured = await page.evaluate(id => globalThis.impact.measure(id, true), train[0].id);
+      const measured = await page.evaluate(id => globalThis.impact.measure(id, true, true), train[0].id);
       const measurementPath = resolve(output, `control-${checkpoint}-browser.json`), resultPath = resolve(output, `control-${checkpoint}.json`);
       await atomicJson(measurementPath, measured);
       const result = await python('detector_impact_reference.py', ['--mode', 'control', '--assets', args.assets,
@@ -190,9 +225,7 @@ async function main() {
       }
     }
     await control(0);
-    console.log('Generating the fixed PyTorch own-prefix trajectory');
-    await python('detector_impact_reference.py', ['--mode', 'reference', '--assets', args.assets, '--cache', args.cache,
-      '--output-dir', referenceDir], resolve(referenceDir, 'summary.json'));
+    if (!args.adamw) await reference();
     async function evaluate(stage) {
       for (const item of manifest.images) {
         console.log(`Browser ${stage}: ${item.id}`);
@@ -241,6 +274,7 @@ async function main() {
     const comparison = await python('detector_impact_reference.py', ['--mode', 'finalize', '--browser', tracePath,
       '--output-dir', referenceDir, '--output', comparisonPath], comparisonPath);
     if (unexpectedRequests.length || pageErrors.length) throw new Error('Unexpected browser communication or page errors');
+    remainingTimeoutMs(deadline, performance.now());
     progress.finish(); status.status = 'completed';
     status.passed = comparison.passed && exported.passed;
     status.decision = !exported.passed ? 'export-parity-outside-existing-conditions' : comparison.decision;
