@@ -35,7 +35,11 @@ PR #4 後の追加調査では、一部入力で検出の最終出力にも不�
 
 「プロジェクトをバックアップ」で、元画像・クラス名・学習/評価の割当・エポック数・学習率を`open-vision-project.zip`に保存します。復元は「バックアップを復元」でZIPを選び、確認ダイアログで承認してから現在の作業を置き換えます。
 
-ZIPはスキーマ版1、画像ごとのSHA-256、パス・サイズ制限を持ちます。ZIPの上限は **512MiB**、各画像20MiB・16MP、最大64枚です。ファイルの欠損や破損・容量超過・非対応版を検出した場合、現在の作業には手を触れません。これは手動バックアップであり、ブラウザの自動保存や学習途中再開とは別です。
+プロジェクト ZIP はスキーマ版1で、画像ごとの SHA-256、パス、サイズを検査します。復元時に欠損・破損・容量超過・非対応版を検出すると、現在の作業を残します。
+
+**画像を追加するとき**　PNG・JPEG・WebP を1枚20 MiB、1600万画素、合計64枚まで使えます。ZIP の上限は512 MiBです。目録とヘッダー用の80 KiBを確保し、既存画像と追加分の合計が残りの容量に収まるかを確認します。超えたら追加する枚数を減らすか、画像を小さくしてください。以前の下書きも復元できます。ZIP に収まらない場合は、画像を減らすとバックアップできます。
+
+複数枚を選んで1枚でも読み込めないと、その回は1枚も追加しません。画像・設定・学習結果・試した画像の判定が残り、同じモデル ZIP をダウンロードできます。追加に成功するとデータが変わるため、前の学習結果と判定は消えます。必要なモデルは追加前にダウンロードしてください。
 
 ### ブラウザ内の自動保存（PR #10）
 
@@ -84,7 +88,9 @@ python predict.py --model model.onnx --image image.png --labels labels.json
 npm test
 .venv/bin/python -m unittest discover -s tests -p '*_test.py'
 npx playwright install --with-deps chromium
-npm run test:browser -- tests/browser.spec.ts tests/decode.browser.spec.ts tests/project-backup.browser.spec.ts tests/try-image.browser.spec.ts
+npm run test:browser -- tests/browser.spec.ts tests/decode.browser.spec.ts tests/grid-sample.browser.spec.ts \
+  tests/local-draft.browser.spec.ts tests/draft-review.browser.spec.ts tests/project-backup.browser.spec.ts \
+  tests/try-image.browser.spec.ts tests/rejected-image.browser.spec.ts
 .venv/bin/python scripts/predict.py --model artifacts/browser/model.onnx --verify-report artifacts/browser/report.json
 ```
 
