@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "command": "--safety",
+  "sources": {
+    "A": "91d9e1970e10165f53d66d8f4e5392ef0af3b06f",
+    "B": "8aa23857f64b75b302488b82404419a1c985acdc",
+    "perf": "b36cbbbb13496a0fb67a085f6fe165bb019af757",
+    "reuse": "cb34feca27d29a4f368539368e072deec7f5b883",
+    "tools": "6e8c91b1af0b055e76896e7220ad2fa0c442dfa1",
+    "workers": {
+      "A": "dcad70f017f2559acbdb4b5c1376f10375116544087ecab0c855463a2e731844",
+      "B": "6efdb7670b4ed88fa74b134858f275f51565048572f585e22b1724e58ef17d86"
+    },
+    "preprocessing": "48a87bd80f063b399ad8d71c667cd188aed89942b4898664a9dad5b2a3daae9c",
+    "onnx": "28857aef081dbba9e038c04cd8f2dabce28f654c66ffa47af1444179194f21d7",
+    "versions": {
+      "os": "Debian GNU/Linux 13 (trixie)",
+      "kernel": "6.18.64",
+      "arch": "x64",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "logicalCpus": 5,
+      "cpuMax": "400000 100000",
+      "osBytes": 18882637824,
+      "cgroupBytes": 17179869184,
+      "node": "v24.22.3",
+      "zlib": "1.3.2.1-motley-285e94b",
+      "chromium": "156.0.8078.4",
+      "playwright": "1.64.1"
+    }
+  },
+  "checkout": "78e21bd23662e88147626e4e1862620dfb189f62",
+  "started": "2026-12-29T17:00:07.634Z",
+  "seed": 20261229,
+  "inputs": [
+    {
+      "count": 12,
+      "train": 8,
+      "test": 4,
+      "bytes": 10712488,
+      "sha256": "e45a0f8ab20e163fc2af15243e61f44db6a6a56f4fadab9374c7300ca46841cb"
+    },
+    {
+      "count": 32,
+      "train": 24,
+      "test": 8,
+      "bytes": 28567511,
+      "sha256": "bcb1a765b6ebccc345ca516259e8de7e2f4aad230a71bfa39caab21ce3825647"
+    },
+    {
+      "count": 64,
+      "train": 48,
+      "test": 16,
+      "bytes": 57135194,
+      "sha256": "9a59a29ed66a5c7af2379d2d20649b9dfc5b7e2d564fdb8cacb30d8557efc7ee"
+    }
+  ],
+  "recipe": {"labels":["amber","blue"],"epochs":40,"learningRate":0.01},
+  "backend": "WASM",
+  "threads": 1,
+  "budget": {"totalMs":480000,"caseMs":480000,"stopRss":3221225472,"reserve":2147483648,"sampleMs":50},
+  "criteria": {
+    "minMs": 2000,
+    "minFraction": 0.2,
+    "minWins": 3,
+    "maxColdRatio": 1.1,
+    "repeatMs": 10000,
+    "maxRss": 2147483648,
+    "frameP95": 100,
+    "frameMax": 500,
+    "cancelMs": 250
+  },
+  "guard": {"rssDelta":134217728,"operationMs":2000,"slackMs":250,"slackFraction":0.15,"cancelMs":250},
+  "order": ["AB","BA","BA","AB"],
+  "status": "safe",
+  "finished": "2026-12-29T17:02:43.274Z",
+  "results": [],
+  "controls": [
+    {
+      "mode": "A",
+      "interruption": {"step":7,"ms":1.5999999977648258},
+      "alternateSha256": "bc202899488ae25e5f42d8dc272e041899f87587a893c13e6a7b2a121716ea43",
+      "duplicateRejected": true,
+      "lateRepliesIgnored": true,
+      "calls": {
+        "first": [12,4,0,0],
+        "repeat": [12,4,0,0],
+        "settings": [12,4,0,0],
+        "switch": [12,4,0,0],
+        "original": [12,4,0,0],
+        "changed": [12,4,0,0],
+        "restored": [12,4,0,0]
+      }
+    },
+    {
+      "mode": "B",
+      "interruption": {"step":7,"ms":14.600000001490116},
+      "alternateSha256": "bc202899488ae25e5f42d8dc272e041899f87587a893c13e6a7b2a121716ea43",
+      "duplicateRejected": true,
+      "lateRepliesIgnored": true,
+      "calls": {
+        "first": [12,4,0,12],
+        "repeat": [0,4,12,0],
+        "settings": [0,4,12,0],
+        "switch": [12,4,12,12],
+        "original": [12,4,12,12],
+        "changed": [1,4,11,1],
+        "restored": [12,4,0,12]
+      }
+    }
+  ],
+  "proofs": {
+    "12": {
+      "modelSha256": "cb5588932d812e0208e62460969e9913ad6b734bb935fe6b4a6cdca669505d51",
+      "resultsSha256": "ba13544ea61f7db3551044568843fbc737fce8b415f19676b7b063bb9fcfca93",
+      "jobs": 6,
+      "downloads": 2,
+      "cpu": {"version":"1.20.1","maxAbs":2.384185791015625e-7,"mismatches":0}
+    },
+    "settings": {
+      "modelSha256": "7882806badf022823501b83f443745be01970379fbdca81d1ae831460fffbb93",
+      "resultsSha256": "a2f5ff39a0558409732504619f1649e279c874bfc3cf9d995281c2d5df5994cd",
+      "jobs": 2,
+      "downloads": 0
+    },
+    "switch": {
+      "modelSha256": "a7aa766d453832f2abdbaa99c50c06ad210961bed82694b6bff9544cd0c9fee0",
+      "resultsSha256": "ba13544ea61f7db3551044568843fbc737fce8b415f19676b7b063bb9fcfca93",
+      "jobs": 2,
+      "downloads": 2,
+      "cpu": {"version":"1.20.1","maxAbs":2.384185791015625e-7,"mismatches":0}
+    },
+    "changed": {
+      "modelSha256": "7be61218bc5a3004e5faf36cc6653d7a0a165ec92011acdb6ffdfa3c0b229c18",
+      "resultsSha256": "a3d82cf0e86a10d7267a87803584f5b54b4ab0b237e9a23bd033b29c4db875a6",
+      "jobs": 4,
+      "downloads": 2,
+      "cpu": {"version":"1.20.1","maxAbs":5.960464477539063e-8,"mismatches":0}
+    }
+  },
+  "network": {"origins":["127.0.0.1"],"browserGets":194,"serverGets":194,"unexpected":0},
+  "outside": []
+}
