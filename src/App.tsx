@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { ImageRows } from './workspace/ImageRows';
+import { Icon } from './workspace/Icon';
 import { Evaluation } from './results/Evaluation';
 import { correctEvaluationLabel } from './results/evaluation-label';
 import { compareRuns, evaluationChange, snapshotRun, type RunComparison, type RunSnapshot } from './results/run-comparison';
@@ -17,18 +19,6 @@ type PreviewSample = Sample & { preview: string; synthetic: boolean };
 type Result = Extract<WorkerResponse, { type: 'result' }> & { comparison: RunComparison | null };
 type Progress = Extract<WorkerResponse, { type: 'progress' }>;
 type BuildInfo = { commit?: string; sha?: string; pr?: number | string };
-
-function Icon({ kind }: { kind: 'plus' | 'arrow' | 'download' | 'check' | 'shield' | 'image' }) {
-  const paths = {
-    plus: <path d="M12 5v14M5 12h14" />,
-    arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,
-    download: <path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4" />,
-    check: <path d="m5 12 4 4L19 6" />,
-    shield: <><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z" /><path d="m8 12 3 3 5-6" /></>,
-    image: <><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="8" cy="8" r="1.5" /><path d="m4 17 5-5 4 4 3-3 5 5" /></>,
-  };
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[kind]}</svg>;
-}
 
 function syntheticImage(label: number, index: number): Promise<Blob> {
   const canvas = document.createElement('canvas');
@@ -336,6 +326,8 @@ export default function App() {
 
   function removeClass(label: number) {
     if (disabled || labels.length <= 2) return;
+    const count = counts[label].train + counts[label].test;
+    if (count && !window.confirm(`「${trimmedLabels[label] || `クラス${label + 1}`}」と画像${count}枚を削除しますか？現在の学習結果も消えます。`)) return;
     invalidate();
     setLabels(labels.filter((_, index) => index !== label));
     updateSamples(samplesRef.current.filter(sample => sample.label !== label)
@@ -506,7 +498,9 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" onDragOver={event => {
+      if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+    }} onDrop={event => event.preventDefault()}>
       <header className="site-header">
         <a className="brand" href="#" aria-label="Open Vision Builder ホーム">
           <span className="brand-mark" aria-hidden="true"><i /><i /><i /><i /></span>
@@ -550,22 +544,10 @@ export default function App() {
           {importError && <p className="inline-error" role="alert">画像を追加できませんでした。{importError}</p>}
           {backupError && <p className="inline-error" role="alert">{backupError}</p>}
           {labelError && <p className="inline-error" role="alert">{labelError}</p>}
-          <div className="class-grid">
-            {labels.map((label, classIndex) => (
-              <article className="class-card" key={classIndex}>
-                <div className="class-header"><span className="class-number" aria-hidden="true">{String(classIndex + 1).padStart(2, '0')}</span><label className="class-name"><span>クラス名</span><input aria-label={`クラス${classIndex + 1}の名前`} value={label} disabled={disabled} maxLength={80} placeholder="例：マグカップ" aria-invalid={!trimmedLabels[classIndex] || trimmedLabels.filter(name => name === trimmedLabels[classIndex]).length > 1} onChange={event => { invalidate(); setLabels(labels.map((name, index) => index === classIndex ? event.target.value : name)); }} /></label>{labels.length > 2 && <button type="button" className="text-button remove-class" aria-label={`クラス${classIndex + 1}を削除`} disabled={disabled} onClick={() => removeClass(classIndex)}>削除</button>}</div>
-                {(['train', 'test'] as const).map(split => {
-                  const group = samples.filter(sample => sample.label === classIndex && sample.split === split);
-                  const title = split === 'train' ? '学習用' : '評価用';
-                  return <div className={`image-group ${split}`} key={split}>
-                    <div className="group-heading"><h3>{title}<span>{group.length}枚</span></h3><label className={`file-picker${disabled || samples.length >= MAX_IMAGES ? ' is-disabled' : ''}`}><Icon kind="plus" /><span>画像を追加</span><input type="file" accept="image/png,image/jpeg,image/webp" multiple disabled={disabled || samples.length >= MAX_IMAGES} aria-label={`クラス${classIndex + 1}の${title}画像を追加`} onChange={event => { const files = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ''; void importImages(files, classIndex, split); }} /></label></div>
-                    {group.length > 0 ? <ul className="thumbnail-list" aria-label={`${label || `クラス${classIndex + 1}`}の${title}画像`}>{group.map(sample => <li key={sample.id} title={sample.name}><img src={sample.preview} alt={sample.name} loading="lazy" /><button type="button" className="remove-image" disabled={disabled} aria-label={`${sample.name}を削除`} onClick={() => { invalidate(); updateSamples(samplesRef.current.filter(item => item.id !== sample.id)); }}>×</button></li>)}</ul> : <div className="empty-images"><Icon kind="image" /><span>{split === 'train' ? 'モデルに覚えてほしい画像' : '学習に使わない、別の画像'}</span></div>}
-                    <p className="group-hint">{split === 'train' ? 'このクラスを学習する画像 · 1枚以上' : '学習後の正解率を確かめる画像 · 1枚以上'}</p>
-                  </div>;
-                })}
-              </article>
-            ))}
-          </div>
+          <ImageRows labels={labels} trimmedLabels={trimmedLabels} samples={samples} disabled={disabled}
+            rename={(i, name) => { invalidate(); setLabels(labels.map((label, j) => j === i ? name : label)); }}
+            removeClass={removeClass} add={importImages}
+            remove={id => { invalidate(); updateSamples(samplesRef.current.filter(item => item.id !== id)); }} />
           <div className="dataset-footer"><button type="button" className="text-button add-class" disabled={disabled || labels.length >= 8} onClick={() => { invalidate(); let next = labels.length + 1; while (trimmedLabels.includes(`クラス${next}`)) next += 1; setLabels([...labels, `クラス${next}`]); }}><Icon kind="plus" />クラスを追加<span>（最大8）</span></button><p>評価用には学習用と異なる画像を選んでください。重複画像は学習時に検出します。</p></div>
           {hasProject && <p className="sample-note">「サンプルで試す」では、現在のクラス・画像・学習結果を置き換える前に確認します。</p>}
           {hasSyntheticImages && <p className="sample-note">サンプルは、このブラウザで生成した暖色・寒色の図形12枚です。動作確認用のため、自然画像での精度や実用性能を示すものではありません。</p>}
@@ -580,7 +562,7 @@ export default function App() {
             {!parametersValid && <p className="inline-error" role="alert">エポック数は1〜200の整数、学習率は0.001〜0.1で指定してください。</p>}
             {!dataReady && <p className="readiness-note">各クラスに学習用・評価用を1枚ずつ以上追加すると、学習を開始できます。</p>}
             {busy && <div className="progress-area" role="status" aria-live="polite"><div className="progress-label"><strong>{progress?.stage}</strong><span>{Math.round(fraction * 100)}%</span></div><progress max="1" value={fraction} aria-label="学習と書き出しの進捗" />{progress?.loss !== undefined && <p>現在の損失 {progress.loss.toFixed(5)}</p>}<p>モデルの読み込みからONNXの検証まで、この端末で処理しています。</p></div>}
-            <div className="training-actions"><button type="button" className="button button-primary" disabled={!canRun} onClick={startRun}>学習してONNXを作成<Icon kind="arrow" /></button>{busy && <button type="button" className="button button-cancel" onClick={cancelRun}>中断</button>}</div>
+            <div className="training-actions"><button type="button" className="button button-primary" disabled={!canRun} onClick={startRun}>学習してONNXを作成<Icon kind="play" /></button>{busy && <button type="button" className="button button-cancel" onClick={cancelRun}>中断</button>}</div>
             <p className="training-footnote">初回は公開モデルを読み込みます。処理時間は端末や画像数により変わります。</p>
             {notice && <p className="status-notice" role="status">{notice}</p>}
             {error && <div className="error-notice" role="alert"><strong>処理を完了できませんでした</strong><p>{error}</p></div>}
