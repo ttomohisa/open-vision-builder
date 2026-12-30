@@ -171,7 +171,7 @@ export function RectangleEditor({ project, onChange, exampleImages }: Props) {
         <div className={s.thumbnails}>
           {images.map((item, i) => <button key={item.id} type="button" aria-current={current.id === item.id}
             onClick={() => showImage(item.id)} aria-label={`画像${i + 1} ${item.file.name} ${reviews[item.review]} 枠${item.boxes.length}個`}>
-            <Preview file={item.file} alt="" />
+            <Preview file={item.file} alt="" loading="lazy" />
             <span><strong title={item.file.name}>{i + 1}. {item.file.name}</strong>
               <small data-review={item.review}>{reviews[item.review]} · {item.boxes.length}枠</small></span>
           </button>)}

@@ -189,14 +189,22 @@
 }
 .tag[data-right=true] { left: auto; right: 0; }
 .tag[data-inside=true] { transform: none; border-radius: 0 0 4px 4px; }
-.pin, .grip { position: absolute; display: grid; place-items: center; width: 28px; height: 28px; transform: translate(-50%, -50%); }
+.pin, .grip { position: absolute; display: grid; place-items: center; }
 .grip::after, .pin::after { content: ''; width: 12px; height: 12px; background: white; border: 2px solid var(--box-color); border-radius: 3px; }
 .pin::after { border-radius: 50%; border-color: var(--teal); box-shadow: 0 0 0 4px #0c4a5655; }
-.pin { pointer-events: none; z-index: 4; }
-.grip[data-corner=nw] { left: 0; top: 0; cursor: nwse-resize; }
-.grip[data-corner=ne] { left: 100%; top: 0; cursor: nesw-resize; }
-.grip[data-corner=sw] { left: 0; top: 100%; cursor: nesw-resize; }
-.grip[data-corner=se] { left: 100%; top: 100%; cursor: nwse-resize; }
+.pin { pointer-events: none; z-index: 4; transform: translate(-50%, -50%); }
+/* Leave the center draggable even when the box is smaller than a handle. */
+.grip {
+  --reach: 14px;
+  width: calc(var(--reach) + min(25%, var(--reach)));
+  height: calc(var(--reach) + min(25%, var(--reach)));
+  cursor: nwse-resize;
+}
+.grip[data-corner^=n] { top: calc(-1 * var(--reach)); }
+.grip[data-corner^=s] { bottom: calc(-1 * var(--reach)); }
+.grip[data-corner$=w] { left: calc(-1 * var(--reach)); }
+.grip[data-corner$=e] { right: calc(-1 * var(--reach)); }
+.grip:is([data-corner=ne], [data-corner=sw]) { cursor: nesw-resize; }
 .readout { min-height: 50px; font-size: 12px; padding: 7px 14px; color: var(--muted); }
 .readout button { flex: none; color: var(--teal); }
 .numbers { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
@@ -253,5 +261,5 @@
   .quick select { max-width: 126px; }
   .readout { flex-wrap: wrap; padding: 7px 10px; gap: 2px; }
   .numbers { display: flex; justify-content: space-between; width: 100%; }
-  .grip { width: 36px; height: 36px; }
+  .grip { --reach: 18px; }
 }
