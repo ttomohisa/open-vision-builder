@@ -113,8 +113,8 @@
 .viewer-heading strong, .viewer-caption bdi { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .image-viewer span { color: #c5c7c8; font-size: 12px; flex-shrink: 0; }
 .image-viewer button { width: 44px; height: 44px; flex-shrink: 0; color: white; }
-.image-viewer button:hover:enabled { background: #393b3f; }
-.image-viewer button:disabled { opacity: .3; }
+.image-viewer button:hover:not([aria-disabled="true"]) { background: #393b3f; }
+.image-viewer button[aria-disabled="true"] { color: #85888d; cursor: not-allowed; }
 .viewer-heading button { margin-left: auto; }
 .viewer-caption div { text-align: center; display: grid; min-width: 0; flex: 1; gap: 3px; }
 body:has(.image-viewer[open]) { overflow: hidden; }

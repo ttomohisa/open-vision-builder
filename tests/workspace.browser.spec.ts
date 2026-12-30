@@ -46,6 +46,30 @@ test('edits the class directly, adds a batch and browses the original images wit
   await expect(train(page)).toBeDisabled();
 });
 
+test('keeps arrow keys working after a viewer button reaches either end', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  await page.getByRole('button', { name: 'サンプルで試す' }).click();
+  const viewer = page.getByRole('dialog', { name: '画像を拡大表示' });
+  for (const [start, edge, direction, back] of [
+    ['warm-2.png', 'warm-1.png', '前の画像', 'ArrowRight'],
+    ['cool-5.png', 'cool-6.png', '次の画像', 'ArrowLeft'],
+  ]) {
+    const opener = page.locator('.thumbnail').filter({ has: page.getByAltText(start) });
+    await opener.click();
+    const control = viewer.getByRole('button', { name: direction });
+    await control.click();
+    await expect(control).toBeDisabled();
+    await expect(control).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(viewer.getByAltText(edge)).toBeVisible();
+    await page.keyboard.press(back);
+    await expect(viewer.getByAltText(start)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+  }
+});
+
 async function checkWidth(page: Page) {
   expect(await page.locator('.app-shell').evaluate(shell =>
     document.documentElement.scrollWidth <= innerWidth && shell.scrollWidth <= shell.clientWidth)).toBe(true);

@@ -32,6 +32,19 @@ function Viewer({ images, labels, initial, close }: {
     return () => element.close();
   }, []);
 
+  function navigationButton(direction: -1 | 1) {
+    const previous = direction === -1;
+    const atEnd = previous ? index === 0 : index === images.length - 1;
+    // Native disabled would blur the active button and lose arrow keys at the first or last image.
+    return <button type="button" aria-label={previous ? '前の画像' : '次の画像'}
+      aria-disabled={atEnd} tabIndex={atEnd ? -1 : 0} onClick={atEnd ? undefined : event => {
+        event.currentTarget.focus({ preventScroll: true });
+        step(direction);
+      }}>
+      <Icon kind={previous ? 'previous' : 'next'} />
+    </button>;
+  }
+
   return <dialog ref={dialog} className="image-viewer" aria-label="画像を拡大表示" onCancel={close}
     onKeyDown={event => {
       if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
@@ -46,12 +59,12 @@ function Viewer({ images, labels, initial, close }: {
     </div>
     <img src={photo.preview} alt={photo.name} />
     <div className="viewer-caption">
-      <button type="button" aria-label="前の画像" disabled={index === 0} onClick={() => step(-1)}><Icon kind="previous" /></button>
+      {navigationButton(-1)}
       <div aria-live="polite" aria-atomic="true">
         <bdi>{photo.name}</bdi>
         <span>{index + 1} / {images.length} 枚</span>
       </div>
-      <button type="button" aria-label="次の画像" disabled={index === images.length - 1} onClick={() => step(1)}><Icon kind="next" /></button>
+      {navigationButton(1)}
     </div>
   </dialog>;
 }
