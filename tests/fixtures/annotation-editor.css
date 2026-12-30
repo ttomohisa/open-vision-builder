@@ -9,6 +9,27 @@
   border-bottom: 1px solid var(--line);
 }
 .file-help, main { max-width: 1680px; margin: auto; }
+.annotation-targets {
+  padding: 16px var(--gutter);
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.annotation-targets button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid #c8cbce;
+  border-radius: 6px;
+  background: white;
+  font-weight: 600;
+}
+.annotation-targets button:disabled { color: var(--muted); }
+.annotation-targets button:enabled:hover { border-color: var(--teal); color: var(--teal); }
+.annotation-targets p { margin-top: 6px; color: var(--muted); }
+.annotation-targets ol { padding-left: 20px; }
+.annotation-targets li { padding-block: 6px; }
+.annotation-targets dl { display: grid; grid-template-columns: minmax(0, 10em) minmax(0, 1fr); gap: 2px 10px; }
+.annotation-targets dd { font-variant-numeric: tabular-nums; }
 .header-inner:has(.file-notice) { flex-wrap: wrap; padding-block: 8px; }
 .header-actions:has(.file-notice) { display: contents; }
 .header-inner:has(.file-notice) .local-badge { margin-left: auto; }

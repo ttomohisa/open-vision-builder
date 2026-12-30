@@ -2,22 +2,33 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 import { startEditor } from './annotations-preview';
+import { storedDraft } from './draft-storage';
 
 let server: Awaited<ReturnType<typeof startEditor>>;
 const test = base.extend({
   page: async ({ page }, use) => withEditor(page, use),
 });
 
-async function withEditor(page: Page, use: (page: Page) => Promise<void>) {
+async function withEditor(page: Page, use: (page: Page) => Promise<void>, classificationURL?: string) {
   const context = page.context();
-  const root = server.resolvedUrls!.local[0];
+  const root = new URL('/', classificationURL ?? server.resolvedUrls!.local[0]);
+  if (classificationURL) {
+    await page.goto(classificationURL);
+    await page.getByRole('button', { name: 'サンプルで試す' }).click();
+    await expect.poll(async () => (await storedDraft(page))?.imageHashes.length).toBe(12);
+  }
+  const before = classificationURL ? await storedDraft(page) : null;
   const problems: string[] = [];
   let loaded = false;
   await context.route('**/*', async route => {
     const request = route.request();
     const url = new URL(request.url());
-    if (!loaded && url.origin === new URL(root).origin && !url.search && request.method() === 'GET'
+    if (!loaded && url.origin === root.origin && !url.search && request.method() === 'GET'
       && !request.postData() && (url.pathname === '/' || /^\/assets\/index-[\w-]+\.(js|css)$/.test(url.pathname))) {
+      // Serve the actual editor build at the classification origin so it shares the same IndexedDB.
+      if (classificationURL) {
+        return route.fulfill({ path: server.config.build.outDir + (url.pathname === '/' ? '/index.html' : url.pathname) });
+      }
       return route.continue();
     }
     problems.push('Unexpected request: ' + request.method());
@@ -25,12 +36,19 @@ async function withEditor(page: Page, use: (page: Page) => Promise<void>) {
   });
   await context.routeWebSocket('**/*', socket => { problems.push('WebSocket'); return socket.close(); });
   page.on('pageerror', error => problems.push(error.message));
-  await page.goto(root);
+  await page.goto(root.href);
   loaded = true;
   await use(page);
   expect(problems).toEqual([]);
   expect(await page.evaluate(async () => [localStorage.length, sessionStorage.length, (await indexedDB.databases()).length]))
-    .toEqual([0, 0, 0]);
+    .toEqual([0, 0, classificationURL ? 1 : 0]);
+  if (classificationURL) {
+    expect(await storedDraft(page)).toEqual(before);
+    await context.unrouteAll();
+    await page.goto(classificationURL);
+    await expect(page.getByText('12 / 64 枚')).toBeVisible();
+    expect(await storedDraft(page)).toEqual(before);
+  }
 }
 
 test.use({ viewport: { width: 1366, height: 900 }, serviceWorkers: 'block', trace: 'off' });
@@ -439,7 +457,33 @@ async function downloadAnnotations(page: Page) {
   return { name: download.suggestedFilename(), mimeType: 'application/json', buffer: await readFile(await download.path()) };
 }
 
-test('annotation JSON restores reversed originals in a fresh context and permits editing and saving again', async ({ page, browser }) => {
+const received = (page: Page) => page.getByRole('list', { name: '学習用の正解' }).getByRole('listitem');
+
+async function checkTargets(page: Page, expected: {
+  id: string; name: string; boxes: [string, number, number, number, number][];
+}[]) {
+  await expect(button(page, '学習入力を確認')).toBeEnabled();
+  await button(page, '学習入力を確認').click();
+  const rows = received(page);
+  await expect(rows).toHaveCount(expected.length);
+  for (const [i, { id, name, boxes }] of expected.entries()) {
+    const row = rows.nth(i);
+    await expect(row).toHaveAttribute('data-image-id', id);
+    await expect(row.locator('strong')).toHaveText(name);
+    await expect(row).toContainText(`${boxes.length}枠`);
+    await expect(row.locator('dt')).toHaveText(boxes.map(([label]) => label));
+    const coords = await row.locator('dd').allTextContents();
+    expect(coords).toHaveLength(boxes.length);
+    coords.forEach((text, j) => {
+      const values = text.split(', ').map(Number);
+      expect(values).toHaveLength(4);
+      values.forEach((value, k) => expect(value).toBeCloseTo(Number(boxes[j][k + 1]), 2));
+    });
+  }
+}
+
+test('annotation JSON restores reversed originals in a fresh context and hands off only reviewed targets', async ({ page, browser, baseURL }) => {
+  expect(baseURL).toBeTruthy();
   const files = [await generated(page, true), await generated(page), await generated(page, false, 'green')]
     .map(file => ({ ...file, name: 'same-name' }));
   await page.getByLabel('追加する画像').setInputFiles(files);
@@ -488,15 +532,34 @@ test('annotation JSON restores reversed originals in a fresh context and permits
       await button(other, '1 赤い板').click();
       await checkBox(other, [24, 40, 108, 120]);
       expect((await downloadAnnotations(other)).buffer.equals(saved.buffer)).toBe(true);
+      const pair = { id: data.images[0].id, name: 'renamed-2' };
+      const negative = { id: data.images[1].id, name: 'renamed-1', boxes: [] };
+      // Expected centers and sizes come from the drags on the oriented image, not the saved JSON.
+      await checkTargets(other, [
+        { ...pair, boxes: [['赤い板', 0.275, 0.2, 0.35, 0.2], ['赤い板', 0.7, 0.75, 0.4, 0.3]] }, negative,
+      ]);
       await button(other, '枠を削除').click();
       await expect(thumb(other, 1)).toHaveAccessibleName(/未確認 枠1個/);
+      await expect(received(other)).toHaveCount(0);
+      await checkTargets(other, [negative]);
       await button(other, '対象ありで確認').click();
       const next = JSON.parse((await downloadAnnotations(other)).buffer.toString());
       expect(next.classes).toEqual(data.classes);
       expect(next.images).toEqual([
         { ...data.images[0], boxes: [data.images[0].boxes[1]] }, ...data.images.slice(1),
       ]);
-    });
+      await checkTargets(other, [{ ...pair, boxes: [['赤い板', 0.7, 0.75, 0.4, 0.3]] }, negative]);
+      await button(other, '1 赤い板').click();
+      await other.getByLabel('枠 1 のクラス').selectOption({ label: '緑の板' });
+      await button(other, '選択・移動').click();
+      await stage(other).scrollIntoViewIfNeeded();
+      const pos = await frame(image(other));
+      await drag(other, pos(0.7, 0.75), pos(0.4, 0.4));
+      await checkBox(other, [48, 100, 144, 220]);
+      await checkTargets(other, [negative]);
+      await button(other, '対象ありで確認').click();
+      await checkTargets(other, [{ ...pair, boxes: [['緑の板', 0.4, 0.4, 0.4, 0.3]] }, negative]);
+    }, baseURL);
   } finally { await fresh.close(); }
 });
 

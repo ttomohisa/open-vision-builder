@@ -5,6 +5,7 @@ import type { Project } from '../../src/annotations/editor';
 import { WorkspaceHeader } from '../../src/workspace/Workspace';
 import { Icon } from '../../src/workspace/Icon';
 import { RestoreAnnotations, SaveAnnotations } from './annotation-files';
+import { AnnotationTargets } from './annotation-targets';
 import './annotation-editor.css';
 
 function sample(index: number): Promise<File> {
@@ -62,6 +63,7 @@ function Screen() {
     }} />}
     <main>
       <RectangleEditor key={session} {...{ project, busy, setBusy }} onChange={setProject} exampleImages={examples} />
+      <AnnotationTargets project={project} busy={busy} />
     </main>
   </>;
 }
