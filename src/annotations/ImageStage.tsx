@@ -109,16 +109,19 @@ export function ImageStage({ image, classes, drawing, selected, tool, chooseTool
   function update(event: PointerEvent<HTMLDivElement>, finish: boolean) {
     const active = gesture.current;
     if (!active || active.pointer !== event.pointerId) return;
-    const { operation: op, frame, start } = active;
-    const dx = event.clientX - start.x;
-    const dy = event.clientY - start.y;
+    const { operation: op, start } = active;
     if (finish) gesture.current = null;
     if (op.kind === 'pan') {
-      event.currentTarget.scrollLeft = op.left - dx;
-      event.currentTarget.scrollTop = op.top - dy;
+      event.currentTarget.scrollLeft = op.left - (event.clientX - start.x);
+      event.currentTarget.scrollTop = op.top - (event.clientY - start.y);
       return;
     }
 
+    // Scrolling can move the image under a captured pointer. Compare the
+    // positions relative to the image at each event, including pointerup.
+    const frame = plane.current!.getBoundingClientRect();
+    const dx = (event.clientX - frame.left) - (start.x - active.frame.left);
+    const dy = (event.clientY - frame.top) - (start.y - active.frame.top);
     let bounds: Bounds | null;
     if (op.kind === 'draw') {
       if (!op.second && Math.hypot(dx, dy) < 3) {

@@ -241,6 +241,44 @@ test('zoom and pan preserve the frame; moving and resizing all four corners use 
   await checkBox(page, [0, 0, 480, 288]);
 });
 
+test('scrolling mid-drag keeps drawing, moving and resizing aligned with the image', async ({ page }) => {
+  await sample(page);
+  for (let i = 0; i < 4; i++) await button(page, '拡大').click();
+
+  async function dragWhileScrolling(start: Point, scroll: Point, end: Point) {
+    const before = await frame(image(page));
+    const target = before(end.x, end.y);
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(target.x - scroll.x, target.y - scroll.y);
+    // Release without a further pointermove. The image moved under the pointer.
+    await stage(page).evaluate((view, delta) => view.scrollBy(delta.x, delta.y), scroll);
+    const after = await frame(image(page));
+    expect(before(0, 0).x - after(0, 0).x).toBeCloseTo(scroll.x, 0);
+    expect(before(0, 0).y - after(0, 0).y).toBeCloseTo(scroll.y, 0);
+    await page.mouse.up();
+  }
+
+  const from = (await frame(image(page)))(0.4, 0.4);
+  await dragWhileScrolling(from, { x: 80, y: 95 }, { x: 0.6, y: 0.6 });
+  await checkBox(page, [320, 192, 480, 288]);
+  await button(page, '選択・移動').click();
+  const center = (await frame(image(page)))(0.5, 0.5);
+  await dragWhileScrolling(center, { x: -80, y: -95 }, { x: 0.55, y: 0.55 });
+  await checkBox(page, [360, 216, 520, 312]);
+  const corners: [string, number, Point, Edges][] = [
+    ['nw', 1, { x: 0.4, y: 0.4 }, [320, 192, 520, 312]],
+    ['ne', -1, { x: 0.7, y: 0.35 }, [320, 168, 560, 312]],
+    ['sw', 1, { x: 0.35, y: 0.7 }, [280, 168, 560, 336]],
+    ['se', -1, { x: 0.75, y: 0.75 }, [280, 168, 600, 360]],
+  ];
+  for (const [corner, direction, end, expected] of corners) {
+    const grip = (await frame(page.locator('[data-corner=' + corner + ']')))(0.5, 0.5);
+    await dragWhileScrolling(grip, { x: 80 * direction, y: 95 * direction }, end);
+    await checkBox(page, expected);
+  }
+});
+
 test('overlap list, stable IDs, label corrections, rename, delete and image-local undo', async ({ page }) => {
   await sample(page);
   await addClass(page, '葉');
