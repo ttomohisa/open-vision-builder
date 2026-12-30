@@ -43,6 +43,12 @@ WebGPU は安全なコンテキストを必要とし、Worker 内でも adapter 
 
 通常の Worker、WebGPU、WASM のマルチスレッドは別々に判定する。ONNX Runtime Web の WASM マルチスレッドは cross-origin isolation を必要とする。WebGPU 用 Worker は WASM proxy worker と分けて設計する。[ONNX Runtime の設定](https://onnxruntime.ai/docs/tutorials/web/env-flags-and-session-options.html)
 
+### 分類と枠編集の画像操作
+
+[共通のヘッダーと画像移動](../src/workspace/Workspace.tsx) は表示、現在の番号、前後の移動とキー操作を担当する。[分類の拡大表示](../src/workspace/ImageRows.tsx) は閉じたときに拡大元へフォーカスを戻し、最後に見た画像の ID を一覧の目印に使う。この ID は画面内だけで保持する。分類は引き続き自動保存とプロジェクト ZIP を使い、開発用の枠編集は注釈 JSON の手動保存を使う。
+
+枠編集で左右キーが画像を切り替えるのは、前後ボタンと画像一覧の操作中に限る。テキスト編集、クラス選択、拡大中のスクロールを妨げない。画像の確認と移動は別の操作とする。「次の未確認へ」は現在の画像より後を探し、なければ先頭に戻る。未確認がなくなるとボタンを隠す。移動しても選んだ描画クラスは保ち、画像固有の枠選択と表示倍率をリセットする。
+
 ### 独自クラスの矩形入力
 
 [RectangleEditor](../src/annotations/RectangleEditor.tsx) は、親から受け取った `Project` を編集し、変更後の値を `onChange` に渡す。画像・クラス・枠にはそれぞれ ID を発行する。同名でも内容が異なる画像は別々に扱う。同じ内容の画像は復元時に区別できないので追加・置換時から重複を拒否する。画像は追加分をすべて検証してから反映し、置換は検証と確認の後でその 1 枚に新しい ID を発行する。開発画面の作業はタブのメモリに置き、利用者が保存を選んだときだけ注釈 JSON を書き出す。外部送信は行わず、分類の自動保存、ZIP v1、製品画面、学習器には接続しない。
