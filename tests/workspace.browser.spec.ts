@@ -1,30 +1,22 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import { storedDraft } from './draft-storage';
-import { expect, test, type Locator, type Page } from '@playwright/test';
 
 async function dropImages(target: Locator, names: string[]) {
-  const dataTransfer = await target.page().evaluateHandle(async names => {
-    const transfer = new DataTransfer();
-    for (const [i, name] of names.entries()) {
-      const canvas = document.createElement('canvas');
-      canvas.width = i ? 50 : 180;
-      canvas.height = i ? 140 : 60;
-      const context = canvas.getContext('2d')!;
-      context.fillStyle = name === 'green.png' ? '#32854d' : i ? '#935224' : '#4876ab';
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      const png = await new Promise<Blob>(resolve => canvas.toBlob(blob => resolve(blob!)));
-      transfer.items.add(new File([name === 'bad.png' ? 'invalid' : png], name, { type: 'image/png' }));
-    }
-    return transfer;
-  }, names);
-  try {
-    await target.dispatchEvent('dragover', { dataTransfer });
-    await target.dispatchEvent('drop', { dataTransfer });
-  } finally {
-    await dataTransfer.dispose();
-  }
+  const pngs = await target.page().evaluate(names => names.map((name, index) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = index ? 50 : 180;
+    canvas.height = index ? 140 : 60;
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = name === 'green.png' ? '#32854d' : index ? '#935224' : '#4876ab';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL().split(',')[1];
+  }), names);
+  await target.drop({ files: names.map((name, i) => ({
+    name, mimeType: 'image/png', buffer: name === 'bad.png' ? Buffer.from('invalid') : Buffer.from(pngs[i], 'base64'),
+  })) });
 }
 
 const train = (page: Page) => page.getByRole('button', { name: '学習してONNXを作成' });
@@ -33,7 +25,7 @@ test('edits the class directly, adds a batch and browses the original images wit
   await page.goto('./');
   await page.getByLabel('クラス1の名前').fill('縦と横');
   const row = page.locator('.class-card').first();
-  await dropImages(row.locator('.train'), ['wide.png', 'tall.png']);
+  await dropImages(row.locator('.train input'), ['wide.png', 'tall.png']);
   const list = row.getByRole('list', { name: '縦と横の学習用画像' });
   await expect(list.locator('img')).toHaveCount(2);
   await expect(row.locator('.test img')).toHaveCount(0);
@@ -42,7 +34,7 @@ test('edits the class directly, adds a batch and browses the original images wit
   await opener.press('Enter');
   const dialog = page.getByRole('dialog', { name: '画像を拡大表示' });
   await expect(dialog).toContainText('縦と横');
-  await expect(dialog.locator('img')).toHaveAttribute('src', await list.getByAltText('wide.png').getAttribute('src') as string);
+  expect(await dialog.locator('img').getAttribute('src')).toBe(await list.getByAltText('wide.png').getAttribute('src'));
   await page.keyboard.press('ArrowRight');
   await expect(dialog.getByAltText('tall.png')).toBeVisible();
   await expect(dialog.getByRole('button', { name: '次の画像' })).toBeDisabled();
@@ -87,9 +79,10 @@ for (const [width, height, minimum] of [[1440, 900, 12], [390, 844, 10], [320, 7
     expect(await fullyVisible(train(page))).toBe(1);
 
     if (width === 1440) {
-      const positions = await page.locator('.class-card').first().locator('.image-group').evaluateAll(
-        parts => parts.map(part => part.getBoundingClientRect().x));
-      expect(positions[0]).toBeLessThan(positions[1]);
+      const [training, evaluation] = await page.locator('.class-card').first().locator('.image-group').evaluateAll(
+        parts => parts.map(part => part.getBoundingClientRect().toJSON()));
+      expect(training.right).toBeLessThan(evaluation.left);
+      expect(training.top).toBe(evaluation.top);
       expect(await fullyVisible(page.locator('details.settings summary, .local-storage-status'))).toBe(2);
     } else {
       const settings = page.getByRole('button', { name: '設定', exact: true });
@@ -178,7 +171,7 @@ test('cancelled replacements and a bad drop preserve every class, setting, saved
     expect(prompt).toMatch(message);
     await unchanged();
   }
-  await dropImages(row.locator('.test'), ['additional.png', 'bad.png']);
+  await dropImages(row.locator('.test img'), ['additional.png', 'bad.png']);
   await expect(page.locator('#dataset').getByRole('alert')).toContainText('bad.png');
   await page.getByRole('button', { name: 'エラー' }).click();
   expect(await fullyVisible(page.getByRole('alert'))).toBe(1);
@@ -211,6 +204,7 @@ test('the narrow dock leads to the persistent conflict reason and the recovery c
   await expect(stopped).toBeVisible();
   await stopped.click();
   const reason = page.locator('.local-storage-status').getByRole('status').first();
+  await expect(reason).toBeFocused();
   await expect(reason).toContainText(/別のタブ.*自動保存を停止.*バックアップ.*再読み込み/);
   expect(await fullyVisible(reason)).toBe(1);
   await page.getByLabel('クラス2の名前').fill('');

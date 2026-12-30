@@ -594,7 +594,7 @@ export default function App() {
             {!parametersValid && <p className="inline-error" id="settings-error" tabIndex={-1} role="alert">
               エポック数は1〜200の整数、学習率は0.001〜0.1で指定してください。
             </p>}
-            {!dataReady && <p className="readiness-note" id="readiness" tabIndex={-1}>
+            {!dataReady && <p className="readiness-note" id="readiness">
               各クラスに学習用・評価用を1枚ずつ以上追加してください。
             </p>}
             {busy && <div className="progress-area" role="status">
@@ -603,14 +603,15 @@ export default function App() {
               {progress?.loss !== undefined && <p>現在の損失 {progress.loss.toFixed(5)}</p>}
             </div>}
             <div className="training-actions">
-              {storageBlocked && <button type="button" className="dock-link warning" onClick={() => jumpTo('storage')}>保存停止</button>}
+              {storageBlocked && <button type="button" className="dock-link warning" onClick={() => jumpTo('storage-message')}>保存停止</button>}
               {errorTarget && <button type="button" className="dock-link warning" onClick={() => jumpTo(errorTarget)}>エラー</button>}
               <button type="button" className="dock-link" onClick={() => {
                 const settings = document.querySelector<HTMLDetailsElement>('details.settings');
                 if (settings) settings.open = true;
                 jumpTo('settings-heading');
               }}><Icon kind="settings" />設定</button>
-              <button type="button" className="button button-primary" disabled={!canRun} onClick={startRun}>
+              <button type="button" className="button button-primary" disabled={!canRun} onClick={startRun}
+                aria-describedby={!dataReady ? 'readiness' : undefined}>
                 <Icon kind="play" />{busy ? `学習中 ${Math.round(fraction * 100)}%` : '学習してONNXを作成'}
               </button>
               {busy && <button type="button" className="button button-secondary button-cancel" onClick={cancelRun}>中断</button>}
@@ -624,11 +625,11 @@ export default function App() {
           <section className="panel storage-panel" id="storage" tabIndex={-1} aria-labelledby="storage-heading">
             <h2 id="storage-heading">自動保存</h2>
             <div className="local-storage-status">
-              <p className={storageBlocked ? 'inline-error' : undefined} role="status">{storageMessage}</p>
+              <p id="storage-message" tabIndex={-1} className={storageBlocked ? 'inline-error' : undefined} role="status">{storageMessage}</p>
               {storageInfo && <p className="storage-usage">
                 推定使用量 {storageInfo.used === null ? '不明' : (storageInfo.used / 1024 / 1024).toFixed(1) + ' MiB'}
                 {' / '}{storageInfo.quota === null ? '不明' : (storageInfo.quota / 1024 / 1024).toFixed(0) + ' MiB'}
-                {' · 保存保護 '}{storageInfo.persisted === true ? '有効' : storageInfo.persisted === false ? '未許可' : '不明'}
+                <span>保存保護 {storageInfo.persisted === true ? '有効' : storageInfo.persisted === false ? '未許可' : '不明'}</span>
               </p>}
               {storageReady && storageInfo?.persisted !== true && <button type="button" className="text-button"
                 onClick={() => void protectStorage()}>保存保護をリクエスト</button>}

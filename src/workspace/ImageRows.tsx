@@ -71,7 +71,7 @@ function ImageGroup({ group, label, index, split, full, disabled, add, remove, v
   const name = `クラス${index + 1}の${title[split]}画像を追加`;
   const picker = <label className={`file-picker${empty ? ' empty-images' : ''}`}>
     <Icon kind={empty ? 'image' : 'plus'} />
-    {full ? '上限に達しました' : '画像を追加'}
+    {full ? `上限${MAX_IMAGES}枚` : '画像を追加'}
     {empty && !full && <small>またはここにドロップ</small>}
     <input type="file" accept="image/png,image/jpeg,image/webp" multiple aria-label={name}
       disabled={disabled || full} onChange={event => {
@@ -89,7 +89,8 @@ function ImageGroup({ group, label, index, split, full, disabled, add, remove, v
       setDragging(!disabled);
     }}
     onDragLeave={event => {
-      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+      if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
+      setDragging(false);
     }}
     onDrop={event => {
       event.preventDefault();
