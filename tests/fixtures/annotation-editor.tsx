@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RectangleEditor } from '../../src/annotations/RectangleEditor';
 import type { Project } from '../../src/annotations/editor';
-import { Icon } from '../../src/annotations/visuals';
+import { WorkspaceHeader } from '../../src/workspace/Workspace';
+import { Icon } from '../../src/workspace/Icon';
 import { RestoreAnnotations, SaveAnnotations } from './annotation-files';
 import './annotation-editor.css';
 
@@ -43,25 +44,26 @@ function Screen() {
   const [restoring, setRestoring] = useState(false);
   const [session, setSession] = useState(0);
 
-  return <main>
-    <header>
-      <div className="editor-title">
-        <span><Icon name="focus" /><b>Open Vision Builder</b></span>
-        <h1>矩形エディター</h1>
-        <small>開発用</small>
-      </div>
-      <p><Icon name="lock" /><span>クラス・枠・確認状態と画像の照合情報をJSONに手動保存。<br/>
-        画像は含まれません。復元には元画像も必要です。</span></p>
+  return <>
+    <WorkspaceHeader title="枠編集" development>
       <SaveAnnotations {...{ project, busy, setBusy }} />
-      <button type="button" disabled={busy} onClick={() => setRestoring(true)}><Icon name="upload" />注釈を復元</button>
-    </header>
+      <button type="button" aria-label="注釈を復元" disabled={busy} onClick={() => setRestoring(true)}>
+        <Icon kind="restore" /><span><span className="file-prefix">注釈を</span>復元</span>
+      </button>
+    </WorkspaceHeader>
+    <p className="file-help">
+      <span>クラス・枠・確認状態・画像の照合情報をJSONに手動保存。</span>
+      <span>画像は含みません。復元には元画像も必要です。</span>
+    </p>
     {restoring && <RestoreAnnotations examples={examples} onClose={() => setRestoring(false)} onRestore={next => {
       setProject(next);
       // Reset selection, pending gestures and rename inputs even when reloading the same IDs.
       setSession(value => value + 1);
     }} />}
-    <RectangleEditor key={session} {...{ project, busy, setBusy }} onChange={setProject} exampleImages={examples} />
-  </main>;
+    <main>
+      <RectangleEditor key={session} {...{ project, busy, setBusy }} onChange={setProject} exampleImages={examples} />
+    </main>
+  </>;
 }
 
 document.title = '矩形エディター | Open Vision Builder';

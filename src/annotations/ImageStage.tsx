@@ -1,15 +1,17 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { Icon } from '../workspace/Icon';
 import type { Category, ImageWork } from './editor';
 import {
   displayToImage, fromCorners, imageToDisplay, moveBounds, resizeBounds,
   type Bounds, type Corner, type Point, type Rectangle,
 } from './rectangles';
-import { accent, Icon, Preview } from './visuals';
+import { accent, Preview } from './visuals';
 import s from './editor.module.css';
 
 export type Tool = 'draw' | 'select' | 'pan';
 interface Props {
   image: ImageWork;
+  drawWith: (category: Category) => void;
   classes: readonly Category[];
   drawing?: Category;
   selected?: Rectangle;
@@ -44,7 +46,7 @@ const position = (event: PointerEvent) => ({ x: event.clientX, y: event.clientY 
 const tools = { draw: '囲む', select: '選択・移動', pan: '表示移動' } as const;
 const corners: Corner[] = ['nw', 'ne', 'sw', 'se'];
 
-export function ImageStage({ image, classes, drawing, selected, tool, chooseTool, select, commit, step }: Props) {
+export function ImageStage({ image, drawWith, classes, drawing, selected, tool, chooseTool, select, commit, step }: Props) {
   const viewport = useRef<HTMLDivElement>(null);
   const plane = useRef<HTMLDivElement>(null);
   const gesture = useRef<Gesture | null>(null);
@@ -157,27 +159,36 @@ export function ImageStage({ image, classes, drawing, selected, tool, chooseTool
     if (value <= 100 && tool === 'pan') chooseTool('select');
   }
 
-  const hint = !drawing ? 'クラス名を追加すると、枠を描けます。'
-    : tool === 'pan' ? 'ドラッグして画像の表示位置を変えます。'
-    : tool === 'select' ? '枠の中をドラッグして移動、四隅でサイズを変更できます。'
-    : first ? '対角の点を押してください。' : 'ドラッグするか、対角の2点を順番に押して囲みます。';
+  const hint = !drawing ? '囲む対象のクラスを作成してください。'
+    : tool === 'pan' ? 'ドラッグして表示位置を変えます。'
+    : tool === 'select' ? '枠の中で移動、四隅で大きさを変更できます。'
+    : first ? '対角の点を押してください。' : 'ドラッグまたは対角の2点を押して囲みます。';
   const measured = preview ?? selected;
 
   return <>
     <div className={s.toolbar}>
-      <div role="group" aria-label="操作">
+      <div className={s.tools} role="group" aria-label="操作">
         {(['draw', 'select', 'pan'] as const).map(key =>
-          <button key={key} type="button" aria-pressed={tool === key} disabled={key === 'pan' ? zoom <= 100 : !drawing}
-            onClick={() => chooseTool(key)}><Icon name={key} />{tools[key]}</button>)}
+          <button key={key} type="button" aria-pressed={tool === key && (!!drawing || key === 'pan')} disabled={key === 'pan' ? zoom <= 100 : !drawing}
+            onClick={() => chooseTool(key)}><Icon kind={key} />{tools[key]}</button>)}
       </div>
       <div role="group" aria-label="枠の操作履歴">
-        <button type="button" aria-label="元に戻す" title="元に戻す" disabled={!image.past.length} onClick={() => step('past')}><Icon name="undo" /></button>
-        <button type="button" aria-label="やり直す" title="やり直す" disabled={!image.future.length} onClick={() => step('future')}><Icon name="redo" /></button>
+        <button type="button" aria-label="元に戻す" title="元に戻す" disabled={!image.past.length} onClick={() => step('past')}><Icon kind="undo" /></button>
+        <button type="button" aria-label="やり直す" title="やり直す" disabled={!image.future.length} onClick={() => step('future')}><Icon kind="redo" /></button>
       </div>
-      <div role="group" aria-label="表示倍率">
-        <button type="button" aria-label="縮小" disabled={zoom <= 50} onClick={() => magnify(zoom - 25)}><Icon name="minus" /></button>
+      <label className={s.quick} style={drawing && accent(classes.indexOf(drawing))}>
+        <span>囲むクラス</span>
+        {drawing && <i />}
+        <select aria-label="囲むクラス" value={drawing?.id ?? ''} disabled={!drawing}
+          onChange={event => drawWith(classes[event.target.selectedIndex])}>
+          {!drawing && <option value="">未登録</option>}
+          {classes.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>
+      </label>
+      <div className={s.magnification} role="group" aria-label="表示倍率">
+        <button type="button" aria-label="縮小" disabled={zoom <= 50} onClick={() => magnify(zoom - 25)}><Icon kind="minus" /></button>
         <button type="button" aria-label="全体を表示" title="全体を表示" onClick={() => magnify(100)}>{zoom}%</button>
-        <button type="button" aria-label="拡大" disabled={zoom >= 300} onClick={() => magnify(zoom + 25)}><Icon name="add" /></button>
+        <button type="button" aria-label="拡大" disabled={zoom >= 300} onClick={() => magnify(zoom + 25)}><Icon kind="plus" /></button>
       </div>
     </div>
     <div className={s.viewport} ref={viewport} data-tool={drawing || tool === 'pan' ? tool : undefined}

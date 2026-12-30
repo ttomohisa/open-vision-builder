@@ -34,7 +34,7 @@ interface Navigation {
 // Only bind this to image navigation controls or the modal viewer. In the
 // editor arrow keys must remain available to text, selects and the zoomed viewport.
 export function navigateImages(event: KeyboardEvent, { index, count, onMove }: Navigation) {
-  if (event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.defaultPrevented || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
   event.preventDefault();
   const next = index + (event.key === 'ArrowLeft' ? -1 : 1);
@@ -57,7 +57,8 @@ export function ImageNavigation({ index, count, onMove }: Navigation) {
       <Icon kind={previous ? 'previous' : 'next'} />
     </button>;
   }
-  return <div className="image-navigation" role="group" aria-label="画像の移動">
+  return <div className="image-navigation" role="group" aria-label="画像の移動"
+    onKeyDown={event => navigateImages(event, { index, count, onMove })}>
     {arrow(-1)}
     <span aria-live="polite" aria-atomic="true">{index + 1} / {count}</span>
     {arrow(1)}

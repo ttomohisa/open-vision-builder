@@ -92,11 +92,14 @@ async function drag(page: Page, start: Point, end: Point) {
   await page.mouse.up();
 }
 
-async function touchDrag(page: Page, start: Point, end: Point, cancel = false) {
+async function touchDrag(page: Page, start: Point, end: Point, { cancel, lift }: {
+  cancel?: boolean; lift?: number;
+} = {}) {
   const session = await page.context().newCDPSession(page);
-  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] });
-  await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [end] });
-  await session.send('Input.dispatchTouchEvent', { type: cancel ? 'touchCancel' : 'touchEnd', touchPoints: [] });
+  // Stop at the corner before lifting. A one-frame fling suppresses the next tap in Chromium.
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start], timestamp: lift && lift - .35 });
+  await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [end], timestamp: lift && lift - .14 });
+  await session.send('Input.dispatchTouchEvent', { type: cancel ? 'touchCancel' : 'touchEnd', touchPoints: [], timestamp: lift });
   await session.detach();
 }
 
@@ -131,7 +134,7 @@ for (const touch of [false, true]) {
       const at = await frame(image(page));
       const start = at(300 / 400, 180 / 240), end = at(50 / 400, 30 / 240);
       if (touch) {
-        await touchDrag(page, start, end, true);
+        await touchDrag(page, start, end, { cancel: true });
         await expect(boxes(page)).toHaveCount(0);
         await touchDrag(page, start, end);
       } else {
@@ -635,4 +638,162 @@ test('generated samples can be matched together with user-selected originals', a
   await expect(thumb(page, 1)).toHaveAttribute('aria-current', 'true');
   await expect(thumb(page, 4)).toHaveAccessibleName(/対象なし確認済み/);
   expect((await downloadAnnotations(page)).buffer.equals(saved.buffer)).toBe(true);
+});
+
+async function visibleInEditor(element: Locator) {
+  await expect(element).toBeVisible();
+  expect(await element.evaluate(node => {
+    const r = node.getBoundingClientRect();
+    return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth &&
+      [r.top + 2, r.bottom - 2].every(y => node.contains(document.elementFromPoint(r.left + r.width / 2, y)));
+  })).toBe(true);
+}
+
+for (const [width, height] of [[1440, 900], [390, 844], [320, 780]]) {
+  test.describe(`review at ${width}px`, () => {
+    const touch = width < 600;
+    test.use({ viewport: { width, height }, hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 2 : 1 });
+
+    test('corrects either of two overlapping boxes and moves to the named next image', async ({ page }) => {
+      const press = (target: Locator) => touch ? target.tap() : target.click();
+      const check = button(page, '対象ありで確認');
+      await sample(page);
+      await addClass(page, '葉');
+      await page.getByLabel('囲むクラス').selectOption({ label: '果物' });
+      await page.evaluate(() => scrollTo(0, 0));
+      await visibleInEditor(button(page, '注釈を保存'));
+      await visibleInEditor(page.getByLabel('囲むクラス'));
+      await visibleInEditor(stage(page));
+      // The sample fills the available width except for the corner handles.
+      expect((await image(page).boundingBox())!.width).toBeGreaterThanOrEqual(touch ? width - 40 : 800);
+      const at = await frame(image(page));
+      const now = Date.now() / 1000;
+      for (const lift of [now - .5, now]) {
+        if (touch) await touchDrag(page, at(.18, .25), at(.57, .7), { lift });
+        else await drag(page, at(.18, .25), at(.57, .7));
+      }
+      const ids = await boxes(page).evaluateAll(els => els.map(el => el.getAttribute('data-box')));
+      expect(ids).toHaveLength(2);
+      await visibleInEditor(check);
+      await press(check);
+      await expect(page.getByText('未確認 2枚', { exact: true })).toBeVisible();
+      const first = button(page, '1 果物');
+      await press(first);
+      await expect(first).toHaveAttribute('aria-pressed', 'true');
+      await expect(boxes(page).first()).toHaveAttribute('data-active', 'true');
+      await expect(boxes(page).last()).toHaveAttribute('data-active', 'false');
+      await page.getByLabel('枠 1 のクラス').selectOption({ label: '葉' });
+      await expect(button(page, '1 葉')).toBeVisible();
+      await expect(button(page, '2 果物')).toBeVisible();
+      await expect(page.getByText('未確認 3枚', { exact: true })).toBeVisible();
+      if (touch) await press(button(page, '元に戻す'));
+      else await stage(page).press('Control+z');
+      await expect(first).toBeVisible();
+      await expect(thumb(page, 1)).toHaveAccessibleName(/未確認 枠2個/);
+      await press(check);
+      const next = page.getByRole('button', { name: /次の未確認.*画像2.*果物.png/ });
+      await visibleInEditor(next);
+      await press(next);
+      await expect(thumb(page, 2)).toHaveAttribute('aria-current', 'true');
+      await visibleInEditor(stage(page));
+      await expect(boxes(page)).toHaveCount(0);
+      await expect(button(page, '元に戻す')).toBeDisabled();
+      await expect(page.getByLabel('囲むクラス').locator('option:checked')).toHaveText('果物');
+      await press(button(page, '前の画像'));
+      await expect(thumb(page, 1)).toHaveAccessibleName(/対象あり確認済み 枠2個/);
+      expect(await boxes(page).evaluateAll(els => els.map(el => el.getAttribute('data-box')))).toEqual(ids);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const data = JSON.parse((await downloadAnnotations(page)).buffer.toString());
+      expect(data.images[0]).toMatchObject({ review: 'complete', boxes: ids.map(id => ({ id, classId: data.classes[0].id })) });
+      expect(data.images[1].review).toBe('unreviewed');
+    });
+  });
+}
+
+test('image keys stop at the ends and editing text does not navigate or confirm an image', async ({ page }) => {
+  await sample(page);
+  const next = button(page, '次の画像');
+  await next.click();
+  await page.keyboard.press('ArrowRight');
+  await expect(next).toBeDisabled();
+  await expect(next).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(thumb(page, 2)).toHaveAttribute('aria-current', 'true');
+  const input = page.getByLabel('クラス名', { exact: true });
+  await input.fill('編集途中');
+  await input.press('ArrowLeft');
+  await expect(thumb(page, 2)).toHaveAttribute('aria-current', 'true');
+  await button(page, '対象なしで確認').click();
+  await thumb(page, 1).click();
+  await button(page, '対象なしで確認').click();
+  await page.getByRole('button', { name: /次の未確認.*画像3/ }).click();
+  await expect(thumb(page, 3)).toHaveAttribute('aria-current', 'true');
+  await expect(input).toHaveValue('編集途中');
+  await button(page, '対象なしで確認').click();
+  await expect(page.getByText('すべて確認済み', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /次の未確認/ })).toHaveCount(0);
+  await thumb(page, 1).click();
+  await button(page, '確認を解除').click();
+  await thumb(page, 3).click();
+  await page.getByRole('button', { name: /次の未確認.*画像1/ }).click();
+  await expect(thumb(page, 1)).toHaveAttribute('aria-current', 'true');
+  await expect(thumb(page, 1)).toHaveAccessibleName(/未確認/);
+});
+
+test.describe('touch zoom', () => {
+  test.use({ viewport: { width: 320, height: 780 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+
+  test('keeps EXIF-oriented corners and saved coordinates after zoom and a viewport change', async ({ page }) => {
+    await page.getByLabel('追加する画像').setInputFiles(await generated(page, true));
+    await expect(image(page)).toBeVisible();
+    await button(page, 'クラスを作成').tap();
+    await expect(page.getByLabel('クラス名', { exact: true })).toBeFocused();
+    await addClass(page, '赤い板');
+    await visibleInEditor(stage(page));
+    const start = (await image(page).boundingBox())!;
+    await button(page, '拡大').tap();
+    await button(page, '拡大').tap();
+    await expect(button(page, '全体を表示')).toHaveText('150%');
+    expect((await image(page).boundingBox())!.width).toBeCloseTo(start.width * 1.5, 0);
+    const at = await frame(image(page));
+    const edges: Edges = [60, 100, 210, 300];
+    await touchDrag(page, at(.25, .25), at(.875, .75), { lift: Date.now() / 1000 });
+    await checkBox(page, edges);
+    await button(page, '全体を表示').tap();
+    await checkBox(page, edges);
+    await page.setViewportSize({ width: 780, height: 320 });
+    await expect.poll(async () => (await image(page).boundingBox())!.height).toBeLessThan(start.height);
+    await checkBox(page, edges);
+    await button(page, '対象ありで確認').tap();
+    const { images: [saved] } = JSON.parse((await downloadAnnotations(page)).buffer.toString());
+    expect(saved).toMatchObject({ width: 240, height: 400, review: 'complete' });
+    const [{ x0, y0, x1, y1 }] = saved.boxes;
+    [x0 * 240, y0 * 400, x1 * 240, y1 * 400].forEach((v, i) => expect(Math.abs(v - edges[i])).toBeLessThanOrEqual(2));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+});
+
+test('keeps the current thumbnail in the strip with long names and two-digit image numbers', async ({ page }) => {
+  const inStrip = (index: number) => thumb(page, index).evaluate(el => {
+    const item = el.getBoundingClientRect(), list = el.parentElement!.getBoundingClientRect();
+    return item.left >= list.left && item.right <= list.right && item.top >= list.top && item.bottom <= list.bottom;
+  });
+  const files = await Promise.all(Array.from({ length: 12 }, (_, i) => generated(page, false, `rgb(${i * 20},0,0)`)));
+  await page.getByLabel('追加する画像').setInputFiles(files.map((f, i) => ({ ...f, name: '長い名前'.repeat(15) + i + '.png' })));
+  await expect(image(page)).toBeVisible();
+  await addClass(page, '対象'.repeat(40));
+  await thumb(page, 1).focus();
+  for (let i = 1; i < 12; i++) await page.keyboard.press('ArrowRight');
+  await expect(thumb(page, 12)).toBeFocused();
+  await expect(thumb(page, 12)).toHaveAttribute('aria-current', 'true');
+  await visibleInEditor(thumb(page, 12));
+  await page.setViewportSize({ width: 320, height: 780 });
+  await expect.poll(() => inStrip(12), { timeout: 2000 }).toBe(true);
+  await button(page, '前の画像').click();
+  await expect(thumb(page, 11)).toHaveAttribute('aria-current', 'true');
+  await visibleInEditor(stage(page));
+  await button(page, '対象なしで確認').click();
+  await visibleInEditor(page.getByRole('button', { name: /次の未確認.*画像12/ }));
+  expect(await inStrip(11)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
