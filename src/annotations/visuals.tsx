@@ -15,6 +15,8 @@ const paths = {
   check: 'M4 12l5 5L20 6',
   lock: 'M6 10h12v11H6zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3',
   replace: 'M3 8h18l-5-5m5 13H3l5 5',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  upload: 'M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5',
 };
 
 export function Icon({ name }: { name: keyof typeof paths }) {

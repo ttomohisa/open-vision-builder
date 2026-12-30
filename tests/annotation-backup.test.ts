@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAX_ANNOTATION_BYTES, readAnnotations, saveAnnotations } from '../src/annotations/backup';
-import { editBox, newImage, reviewImage, type Project } from '../src/annotations/editor';
+import { editBox, MAX_CLASSES, newImage, reviewImage, saveCategory, type Project } from '../src/annotations/editor';
 import { MAX_BOXES } from '../src/annotations/rectangles';
+import { MAX_FILE_BYTES } from '../src/project-images';
 
 // Small synthetic PNG headers. Only the browser tests exercise real image decoding and EXIF.
 function png(value: number, name = 'same.png') {
@@ -104,7 +106,32 @@ describe('portable rectangle annotations', () => {
     await expect(change({ classes: [...classes].reverse() })).rejects.toThrow('破損');
   });
 
-  it('validates every image and box, even an unreviewed one, independently of the checksum', async () => {
+  it('checks schema and references on import even when the edited document has a matching checksum', async () => {
+    const original = JSON.parse(await (await saveAnnotations(example())).text());
+    const [first, negative, draft] = original.images;
+    const changes = [
+      { classes: [{ id: 'a', name: 'ワッシャー' }] },
+      { classes: [classes[0], { id: 'a', name: '印\n刷' }] },
+      { images: [{ ...first, path: 'example' }] },
+      { images: [{ ...first, sha256: 'bad' }] },
+      { images: [{ ...first, width: 0 }] },
+      { images: [first, { ...negative, sha256: first.sha256 }] },
+      { images: [{ ...negative, review: 'complete' }] },
+      { images: [{ ...negative, review: 'undecided' }] },
+      { images: [{ ...draft, boxes: [{ ...draft.boxes[0], x0: '0' }] }] },
+      { images: [first, { ...draft, boxes: [first.boxes[0]] }] },
+      { images: [{ ...draft, boxes: Array(301).fill(box) }] },
+      { images: Array(65).fill(first) },
+    ];
+    for (const change of changes) {
+      const data = { ...original, ...change };
+      delete data.contentSha256;
+      const contentSha256 = createHash('sha256').update(JSON.stringify(data)).digest('hex');
+      await expect(readAnnotations(new Blob([JSON.stringify({ ...data, contentSha256 })]))).rejects.toThrow();
+    }
+  });
+
+  it('validates every image and box on save, even an unreviewed one', async () => {
     const source = example();
     const [first, empty, draft] = source.images;
     for (const invalid of [
@@ -121,6 +148,15 @@ describe('portable rectangle annotations', () => {
     ]) await expect(saveAnnotations({ classes: invalid, images: [] })).rejects.toThrow();
   });
 
+  it('lets the editor rename and save the maximum class list but refuses the next addition', async () => {
+    const full = { classes: Array.from({ length: MAX_CLASSES }, (_, i) => ({ id: String(i), name: String(i) })), images: [] };
+    const renamed = saveCategory(full, '変更', '0');
+    const saved = await readAnnotations(await saveAnnotations(renamed));
+    expect(await saved.restore([])).toEqual(renamed);
+    expect(() => saveCategory(renamed, '追加')).toThrow('1000');
+    await expect(saveAnnotations({ classes: [...full.classes, classes[0]], images: [] })).rejects.toThrow('1000');
+  });
+
   it('keeps all 300 rectangles and rejects excess boxes, files and pixel counts', async () => {
     const all = Array.from({ length: MAX_BOXES }, (_, i) => ({ ...box, id: String(i) }));
     const full = { ...newImage(png(1)), boxes: all };
@@ -131,5 +167,17 @@ describe('portable rectangle annotations', () => {
     await expect(saveAnnotations({ classes, images })).rejects.toThrow('64');
     bitmap.mockResolvedValueOnce({ width: 4001, height: 4000, close: vi.fn() });
     await expect(backup.restore([full.file])).rejects.toThrow('16');
+  });
+
+  it('checks all original file sizes and the total budget before decoding a single replacement', async () => {
+    const images = Array.from({ length: 26 }, (_, i) => newImage(png(i)));
+    const backup = await readAnnotations(await saveAnnotations({ classes, images }));
+    const files = images.map(image => image.file);
+    bitmap.mockClear();
+    Object.defineProperty(files.at(-1)!, 'size', { value: MAX_FILE_BYTES + 1, configurable: true });
+    await expect(backup.restore(files)).rejects.toThrow('20MiB');
+    for (const file of files) Object.defineProperty(file, 'size', { value: MAX_FILE_BYTES });
+    await expect(backup.restore(files)).rejects.toThrow('512MiB');
+    expect(bitmap).not.toHaveBeenCalled();
   });
 });

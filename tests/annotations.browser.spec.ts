@@ -1,32 +1,37 @@
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 import { startEditor } from './annotations-preview';
 
 let server: Awaited<ReturnType<typeof startEditor>>;
 const test = base.extend({
-  page: async ({ context, page }, use) => {
-    const root = server.resolvedUrls!.local[0];
-    const problems: string[] = [];
-    let loaded = false;
-    await context.route('**/*', async route => {
-      const request = route.request();
-      const url = new URL(request.url());
-      if (!loaded && url.origin === new URL(root).origin && !url.search && request.method() === 'GET'
-        && !request.postData() && (url.pathname === '/' || /^\/assets\/index-[\w-]+\.(js|css)$/.test(url.pathname))) {
-        return route.continue();
-      }
-      problems.push('Unexpected request: ' + request.method());
-      await route.abort();
-    });
-    await context.routeWebSocket('**/*', socket => { problems.push('WebSocket'); return socket.close(); });
-    page.on('pageerror', error => problems.push(error.message));
-    await page.goto(root);
-    loaded = true;
-    await use(page);
-    expect(problems).toEqual([]);
-    expect(await page.evaluate(async () => [localStorage.length, sessionStorage.length, (await indexedDB.databases()).length]))
-      .toEqual([0, 0, 0]);
-  },
+  page: async ({ page }, use) => withEditor(page, use),
 });
+
+async function withEditor(page: Page, use: (page: Page) => Promise<void>) {
+  const context = page.context();
+  const root = server.resolvedUrls!.local[0];
+  const problems: string[] = [];
+  let loaded = false;
+  await context.route('**/*', async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (!loaded && url.origin === new URL(root).origin && !url.search && request.method() === 'GET'
+      && !request.postData() && (url.pathname === '/' || /^\/assets\/index-[\w-]+\.(js|css)$/.test(url.pathname))) {
+      return route.continue();
+    }
+    problems.push('Unexpected request: ' + request.method());
+    await route.abort();
+  });
+  await context.routeWebSocket('**/*', socket => { problems.push('WebSocket'); return socket.close(); });
+  page.on('pageerror', error => problems.push(error.message));
+  await page.goto(root);
+  loaded = true;
+  await use(page);
+  expect(problems).toEqual([]);
+  expect(await page.evaluate(async () => [localStorage.length, sessionStorage.length, (await indexedDB.databases()).length]))
+    .toEqual([0, 0, 0]);
+}
 
 test.use({ viewport: { width: 1366, height: 900 }, serviceWorkers: 'block', trace: 'off' });
 test.beforeAll(async () => { server = await startEditor(); });
@@ -50,19 +55,19 @@ async function sample(page: Page) {
   await addClass(page, '果物');
 }
 
-async function generated(page: Page, rotate = false) {
+async function generated(page: Page, rotate = false, color = 'red') {
   const mimeType = rotate ? 'image/jpeg' : 'image/png';
-  const data = await page.evaluate(type => {
+  const data = await page.evaluate(({ type, color }) => {
     const canvas = document.createElement('canvas');
     canvas.width = 400;
     canvas.height = 240;
     const ctx = canvas.getContext('2d')!;
     ctx.fillStyle = 'white';
     ctx.fillRect(0, 0, 400, 240);
-    ctx.fillStyle = 'red';
+    ctx.fillStyle = color;
     ctx.fillRect(50, 30, 250, 150);
     return canvas.toDataURL(type, 1).split(',')[1];
-  }, mimeType);
+  }, { type: mimeType, color });
   let buffer = Buffer.from(data, 'base64');
   if (rotate) {
     // APP1 EXIF orientation 6. Clockwise rotation maps (x,y) to (240-y,x).
@@ -377,10 +382,11 @@ test('explicit negatives and confirmation before adding a box or changing target
 test('an invalid batch or canceled same-name replacement never erases current work', async ({ page }) => {
   const original = { ...await generated(page), name: 'same' };
   const replacement = { ...await generated(page, true), name: 'same' };
+  const other = { ...await generated(page, true, 'blue'), name: 'same' };
   const corrupt = { ...original, name: 'broken.png', buffer: Buffer.from([1, 2, 3]) };
   const add = page.getByLabel('追加する画像');
   const replace = page.getByLabel('置き換える画像');
-  await add.setInputFiles([original, replacement]);
+  await add.setInputFiles([original, other]);
   await expect(image(page)).toBeVisible();
   await addClass(page, '赤い板');
   const at = await frame(image(page));
@@ -391,6 +397,12 @@ test('an invalid batch or canceled same-name replacement never erases current wo
   await expect(page.getByRole('alert')).toContainText('broken.png');
   await expect(thumb(page, 3)).toHaveCount(0);
   await button(page, '閉じる').click();
+  await add.setInputFiles([{ ...original, name: 'renamed.png' }]);
+  await expect(page.getByRole('alert')).toContainText('同じ内容');
+  await expect(thumb(page, 3)).toHaveCount(0);
+  await replace.setInputFiles(other);
+  await expect(page.getByRole('alert')).toContainText('同じ内容');
+  await expect(boxes(page)).toHaveAttribute('data-box', id!);
   await replace.setInputFiles(corrupt);
   await expect(page.getByRole('alert')).toContainText('broken.png');
   await decide(page, false, /この1枚の枠1個.*操作履歴/, () => replace.setInputFiles(replacement));
@@ -409,4 +421,189 @@ test('an invalid batch or canceled same-name replacement never erases current wo
   await expect(thumb(page, 1)).toHaveAccessibleName(/未確認 枠0個/);
   await expect(button(page, '元に戻す')).toBeDisabled();
   await expect(thumb(page, 2)).toHaveAccessibleName(/未確認 枠1個/);
+});
+
+const dialog = (page: Page) => page.getByRole('dialog', { name: '注釈を復元' });
+const jsonInput = (page: Page) => dialog(page).getByLabel('注釈JSON', { exact: true });
+const originals = (page: Page) => dialog(page).getByLabel('復元用の元画像');
+const apply = (page: Page) => button(page, '置き換えて復元');
+
+async function downloadAnnotations(page: Page) {
+  const pending = page.waitForEvent('download');
+  await button(page, '注釈を保存').click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toBe('open-vision-annotations.json');
+  return { name: download.suggestedFilename(), mimeType: 'application/json', buffer: await readFile(await download.path()) };
+}
+
+test('annotation JSON restores reversed originals in a fresh context and permits editing and saving again', async ({ page, browser }) => {
+  const files = [await generated(page, true), await generated(page), await generated(page, false, 'green')]
+    .map(file => ({ ...file, name: 'same-name' }));
+  await page.getByLabel('追加する画像').setInputFiles(files);
+  await expect(image(page)).toBeVisible();
+  await addClass(page, '赤い板');
+  await addClass(page, '緑の板');
+  await page.getByLabel('囲むクラス').selectOption({ label: '赤い板' });
+  const at = await frame(image(page));
+  await drag(page, at(0.1, 0.1), at(0.45, 0.3));
+  await drag(page, at(0.5, 0.6), at(0.9, 0.9));
+  const ids = await boxes(page).evaluateAll(nodes => nodes.map(n => n.getAttribute('data-box')));
+  expect(ids).toHaveLength(2);
+  await button(page, '対象ありで確認').click();
+  await thumb(page, 2).click();
+  await button(page, '対象なしで確認').click();
+  await thumb(page, 3).click();
+  await page.getByLabel('囲むクラス').selectOption({ label: '緑の板' });
+  const landscape = await frame(image(page));
+  await drag(page, landscape(0.125, 0.125), landscape(0.75, 0.75));
+
+  const saved = await downloadAnnotations(page);
+  const data = JSON.parse(saved.buffer.toString());
+  expect(saved.buffer.toString()).not.toContain('same-name');
+  expect(data.images).toMatchObject([
+    { width: 240, height: 400, review: 'complete', boxes: ids.map(id => ({ id, classId: data.classes[0].id })) },
+    { width: 400, height: 240, review: 'empty', boxes: [] },
+    { review: 'unreviewed', boxes: [{ classId: data.classes[1].id }] },
+  ]);
+  files.forEach((file, i) => expect(data.images[i].sha256).toBe(createHash('sha256').update(file.buffer).digest('hex')));
+
+  const fresh = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1366, height: 900 } });
+  try {
+    await withEditor(await fresh.newPage(), async other => {
+      await button(other, '注釈を復元').click();
+      await jsonInput(other).setInputFiles(saved);
+      await originals(other).setInputFiles([...files].reverse().map((file, i) => ({ ...file, name: `renamed-${i}` })));
+      await expect(dialog(other)).toContainText('照合完了');
+      await apply(other).click();
+      await expect(thumb(other, 1)).toHaveAccessibleName(/renamed-2 対象あり確認済み 枠2個/);
+      await expect(thumb(other, 2)).toHaveAccessibleName(/renamed-1 対象なし確認済み 枠0個/);
+      await expect(thumb(other, 3)).toHaveAccessibleName(/renamed-0 未確認 枠1個/);
+      await expect(button(other, '元に戻す')).toBeDisabled();
+      await expect(button(other, 'やり直す')).toBeDisabled();
+      await expect(other.getByLabel('囲むクラス').locator('option')).toHaveText(['赤い板', '緑の板']);
+      await expect(boxes(other).first()).toHaveAttribute('data-box', ids[0]!);
+      await button(other, '1 赤い板').click();
+      await checkBox(other, [24, 40, 108, 120]);
+      expect((await downloadAnnotations(other)).buffer.equals(saved.buffer)).toBe(true);
+      await button(other, '枠を削除').click();
+      await expect(thumb(other, 1)).toHaveAccessibleName(/未確認 枠1個/);
+      await button(other, '対象ありで確認').click();
+      const next = JSON.parse((await downloadAnnotations(other)).buffer.toString());
+      expect(next.classes).toEqual(data.classes);
+      expect(next.images).toEqual([
+        { ...data.images[0], boxes: [data.images[0].boxes[1]] }, ...data.images.slice(1),
+      ]);
+    });
+  } finally { await fresh.close(); }
+});
+
+test('annotation restore keeps pending work and undo on failure or cancel, even with the same image ID', async ({ page }) => {
+  const original = await generated(page);
+  const second = await generated(page, true);
+  const other = await generated(page, false, 'blue');
+  await page.getByLabel('追加する画像').setInputFiles([original, second]);
+  await expect(image(page)).toBeVisible();
+  await addClass(page, '板');
+  const saved = await downloadAnnotations(page);
+  const at = await frame(image(page));
+  await drag(page, at(0.1, 0.1), at(0.6, 0.6));
+  await button(page, '対象ありで確認').click();
+  const id = await boxes(page).getAttribute('data-box');
+  await button(page, '拡大').click();
+  await button(page, '板を改名').click();
+  await page.getByLabel('新しい表示名').fill('入力中');
+  await button(page, '注釈を復元').click();
+  const alert = dialog(page).getByRole('alert');
+  const unknown = { ...JSON.parse(saved.buffer.toString()), schemaVersion: 99 };
+  await jsonInput(page).setInputFiles({ ...saved, buffer: Buffer.from(JSON.stringify(unknown)) });
+  await expect(alert).toContainText('版');
+  await expect(apply(page)).toHaveCount(0);
+  await jsonInput(page).setInputFiles(saved);
+  for (const [files, reason] of [
+    [[original], '2枚'],
+    [[original, original], '同じ内容'],
+    [[other, second], '一致する元画像'],
+    [[original, { ...second, buffer: Buffer.from('bad') }], '読み込めません'],
+  ] as const) {
+    await originals(page).setInputFiles([...files]);
+    await expect(alert).toContainText(reason);
+    await expect(apply(page)).toHaveCount(0);
+  }
+  await originals(page).setInputFiles([second, original]);
+  await expect(apply(page)).toBeEnabled();
+  await originals(page).setInputFiles([other, second]);
+  await expect(alert).toContainText('一致する元画像');
+  await expect(apply(page)).toHaveCount(0);
+  await originals(page).setInputFiles([second, original]);
+  await expect(apply(page)).toBeEnabled();
+  await button(page, 'キャンセル').click();
+  await expect(thumb(page, 1)).toHaveAccessibleName(/対象あり確認済み 枠1個/);
+  await expect(boxes(page)).toHaveAttribute('data-box', id!);
+  await expect(page.getByLabel('新しい表示名')).toHaveValue('入力中');
+  await expect(button(page, '元に戻す')).toBeEnabled();
+  await expect(button(page, '全体を表示')).toHaveText('125%');
+
+  await button(page, '注釈を復元').click();
+  await jsonInput(page).setInputFiles(saved);
+  await originals(page).setInputFiles([original, second]);
+  await apply(page).click();
+  await expect(thumb(page, 1)).toHaveAccessibleName(/未確認 枠0個/);
+  await expect(boxes(page)).toHaveCount(0);
+  await expect(page.getByLabel('クラス名', { exact: true })).toHaveValue('');
+  await expect(button(page, '元に戻す')).toBeDisabled();
+  await expect(button(page, '全体を表示')).toHaveText('100%');
+});
+
+test('closing during image validation discards the pending restore and stops the batch', async ({ page }) => {
+  const files = [await generated(page), await generated(page, true)];
+  await page.getByLabel('追加する画像').setInputFiles(files);
+  await expect(image(page)).toBeVisible();
+  const saved = await downloadAnnotations(page);
+  await addClass(page, '編集中');
+  await button(page, '注釈を復元').click();
+  await jsonInput(page).setInputFiles(saved);
+  await page.evaluate(() => {
+    window.createImageBitmap = new Proxy(window.createImageBitmap, {
+      async apply(decode, receiver, args) {
+        document.body.dataset.decoded = String(Number(document.body.dataset.decoded || 0) + 1);
+        await new Promise<void>(resolve => window.addEventListener('continue-decode', () => resolve(), { once: true }));
+        const bitmap = await Reflect.apply(decode, receiver, args);
+        document.body.dataset.done = 'true';
+        return bitmap;
+      },
+    });
+  });
+  await originals(page).setInputFiles(files);
+  await expect(page.locator('body')).toHaveAttribute('data-decoded', '1');
+  await expect(apply(page)).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toHaveCount(0);
+  await button(page, '注釈を復元').click();
+  await page.evaluate(() => window.dispatchEvent(new Event('continue-decode')));
+  await expect(page.locator('body')).toHaveAttribute('data-done', 'true');
+  await expect(page.locator('body')).toHaveAttribute('data-decoded', '1');
+  await expect(originals(page)).toHaveCount(0);
+  await expect(apply(page)).toHaveCount(0);
+  await button(page, 'キャンセル').click();
+  await expect(button(page, '編集中を改名')).toBeVisible();
+});
+
+test('generated samples can be matched together with user-selected originals', async ({ page }) => {
+  await sample(page);
+  const extra = await generated(page);
+  await page.getByLabel('追加する画像').setInputFiles(extra);
+  await expect(thumb(page, 4)).toHaveAttribute('aria-current', 'true');
+  await button(page, '対象なしで確認').click();
+  await page.setViewportSize({ width: 320, height: 735 });
+  const saved = await downloadAnnotations(page);
+  await button(page, '注釈を復元').click();
+  await jsonInput(page).setInputFiles(saved);
+  await expect(dialog(page)).toContainText('生成サンプル3枚を照合済み');
+  await originals(page).setInputFiles(extra);
+  await expect(apply(page)).toBeVisible();
+  expect(await dialog(page).evaluate(el => el.scrollWidth <= el.clientWidth && document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await apply(page).click();
+  await expect(thumb(page, 1)).toHaveAttribute('aria-current', 'true');
+  await expect(thumb(page, 4)).toHaveAccessibleName(/対象なし確認済み/);
+  expect((await downloadAnnotations(page)).buffer.equals(saved.buffer)).toBe(true);
 });

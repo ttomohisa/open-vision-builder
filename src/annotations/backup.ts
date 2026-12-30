@@ -1,10 +1,9 @@
 import { MAX_IMAGE_PIXELS, MAX_IMAGES, validateImageSelection } from '../project-images';
-import type { Category, Project } from './editor';
+import { categoryName, MAX_CLASSES, type Category, type Project } from './editor';
 import { createTargetEncoder, MAX_BOXES, validBounds, type Annotation } from './rectangles';
 
 const KIND = 'open-vision-rectangle-annotations';
 export const MAX_ANNOTATION_BYTES = 8 * 1024 * 1024;
-const MAX_CLASSES = 1000;
 const hashPattern = /^[a-f0-9]{64}$/;
 
 interface Entry extends Annotation {
@@ -56,7 +55,7 @@ function validate(data: unknown): asserts data is Manifest {
     fields(category, ['id', 'name']);
     uniqueId(category.id, classIds);
     const { name } = category;
-    if (typeof name !== 'string' || !name || name.length > 80 || name !== name.trim().normalize('NFC') || names.has(name)) {
+    if (typeof name !== 'string' || name !== categoryName(name) || names.has(name)) {
       throw new Error('クラス名が不正か重複しています。');
     }
     names.add(name);
@@ -71,7 +70,7 @@ function validate(data: unknown): asserts data is Manifest {
     uniqueId(image.id, imageIds);
     const { sha256, width, height, review, boxes } = image;
     if (typeof sha256 !== 'string' || !hashPattern.test(sha256)) throw new Error('画像の照合情報が不正です。');
-    if (hashes.has(sha256)) throw new Error('同じ内容の画像が重複しています。別の画像に置き換えてください。');
+    if (hashes.has(sha256)) throw new Error('注釈JSONに同じ内容の画像が重複しています。');
     hashes.add(sha256);
     if (typeof width !== 'number' || typeof height !== 'number' || !Number.isInteger(width) || !Number.isInteger(height)
       || width < 1 || height < 1 || width * height > MAX_IMAGE_PIXELS) throw new Error('画像の寸法が不正です。');
@@ -90,12 +89,24 @@ function validate(data: unknown): asserts data is Manifest {
   }
 }
 
-// Bound the whole selection before any decode. Only one file's bytes are hashed at a time.
-async function identify(files: readonly File[]) {
-  const sizes = await validateImageSelection([], files);
+// Reject ambiguous originals before editing as well as on save and restore.
+// Bound the whole selection before any decode. Hash only one file at a time.
+export async function inspectOriginals(files: readonly File[], existing: Project['images'] = [], signal?: AbortSignal) {
+  const sizes = await validateImageSelection(existing, files, signal);
+  const hashes = new Set<string>();
+  async function add(file: File) {
+    signal?.throwIfAborted();
+    const hash = await sha256(file);
+    if (hashes.has(hash)) throw new Error('同じ内容の画像が重複しています。元画像を1枚ずつ選んでください。');
+    hashes.add(hash);
+    return hash;
+  }
+  for (const { file } of existing) {
+    if (files.some(other => other.size === file.size)) await add(file);
+  }
   const identities = [];
   for (const [i, file] of files.entries()) {
-    identities.push({ ...sizes[i], sha256: await sha256(file) });
+    identities.push({ ...sizes[i], sha256: await add(file) });
   }
   return identities;
 }
@@ -110,7 +121,7 @@ export async function saveAnnotations(project: Project): Promise<Blob> {
   const images = project.images.map(({ id, review, boxes }) => ({
     id, review, boxes: boxes.map(({ id, classId, x0, y0, x1, y1 }) => ({ id, classId, x0, y0, x1, y1 })),
   }));
-  const identities = await identify(project.images.map(image => image.file));
+  const identities = await inspectOriginals(project.images.map(image => image.file));
   const data: Manifest = {
     kind: KIND, schemaVersion: 1, classes,
     images: images.map((image, i) => ({ ...image, ...identities[i] })),
@@ -137,12 +148,12 @@ export async function readAnnotations(file: Blob) {
 
   // Keep validated records private until the entire original set matches.
   const { classes, images } = data;
-  async function restore(selection: readonly File[]): Promise<Project> {
-    if (selection.length !== images.length) throw new Error(`元画像を${images.length}枚選んでください。`);
+  async function restore(selection: readonly File[], signal?: AbortSignal): Promise<Project> {
+    if (selection.length !== images.length) throw new Error(`元画像が計${images.length}枚必要です。`);
     const files = [...selection];
-    const identities = await identify(files);
+    const identities = await inspectOriginals(files, [], signal);
+    signal?.throwIfAborted();
     const byHash = new Map(identities.map((item, i) => [item.sha256, i]));
-    if (byHash.size !== files.length) throw new Error('同じ内容の画像が重複しています。元画像を1枚ずつ選んでください。');
     return {
       classes: classes.map(item => ({ ...item })),
       images: images.map(({ id, sha256, width, height, review, boxes }, position) => {
@@ -155,5 +166,15 @@ export async function readAnnotations(file: Blob) {
       }),
     };
   }
-  return { imageCount: images.length, classCount: classes.length, restore };
+  // The development screen can regenerate its own samples. Only exact originals
+  // qualify, and restore() still checks the complete selection, including these.
+  async function matchingSamples(samples: readonly File[]) {
+    const matches: File[] = [];
+    const expected = new Set(images.map(image => image.sha256));
+    for (const sample of samples) {
+      if (expected.has(await sha256(sample))) matches.push(sample);
+    }
+    return matches;
+  }
+  return { imageCount: images.length, classCount: classes.length, restore, matchingSamples };
 }

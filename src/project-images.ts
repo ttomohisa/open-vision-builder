@@ -23,7 +23,7 @@ export function validateImageName(name: unknown): name is string {
 }
 
 // Check the entire batch's metadata before reading or decoding any file.
-export async function validateImageSelection(samples: readonly { file: Blob }[], files: readonly File[]) {
+export async function validateImageSelection(samples: readonly { file: Blob }[], files: readonly File[], signal?: AbortSignal) {
   if (samples.length + files.length > MAX_IMAGES) throw new Error('画像は合計64枚までです。追加する枚数を減らしてください。');
   for (const file of files) {
     if (!validateImageName(file.name)) throw new Error('ファイル名は制御文字を含まない1〜255文字にしてください。');
@@ -36,6 +36,7 @@ export async function validateImageSelection(samples: readonly { file: Blob }[],
   }
   const dimensions = [];
   for (const file of files) {
+    signal?.throwIfAborted();
     // Check the training decoder's size fields before allocating decoded pixels.
     // PNG dimensions end at byte 24. JPEG and WebP use variable-length segments.
     const encoded = file.type === 'image/png' ? file.slice(0, 24) : file;
@@ -45,6 +46,7 @@ export async function validateImageSelection(samples: readonly { file: Blob }[],
     catch (caught) {
       throw new Error(`「${file.name}」を読み込めませんでした。${caught instanceof Error ? caught.message : ''}`);
     }
+    signal?.throwIfAborted();
     const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(unreadable);
     const { width, height } = bitmap;
     bitmap.close();
