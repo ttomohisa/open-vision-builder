@@ -7,11 +7,11 @@
 **先に [開いている PR](https://github.com/ttomohisa/open-vision-builder/pulls) を確認してください。** Draft も含めて進行中の 1 件を優先します。[引き継ぎ手順](../AGENTS.md#1-件を選んで再開する) に沿い、対象 PR がないときだけ main のこの欄から着手します。
 
 <!-- 同じ PR で、マージ後に選ぶ 1 件または判断待ちの理由に置き換える。未完了なら同じ ID のまま残件を絞る。 -->
-### [DET-02　枠を手動で保存し、元画像と一緒に復元する](ROADMAP.md#det-02)
+### [DET-03　分類と枠編集の操作をそろえる](ROADMAP.md#det-03)
 
-- **出発点**　[開発画面](../tests/fixtures/annotation-editor.tsx) の枠は再読み込みで消えます。[DET-01 の受け渡し](../src/annotations/detection-job.ts) は [編集状態](../src/annotations/editor.ts) を入力に取ります。
-- **最初の変更**　注釈 JSON の版・上限・履歴の扱いを決め、クラス順、各 ID、枠、確認状態と元画像の照合情報（SHA-256・向き補正後の寸法）を保存します。画像本体・パス・重みは含めません。
-- **最初の確認**　[モデル不要の試験](../README.md#開発用の矩形編集と受け渡し試験) に加え、別のブラウザ環境で生成画像を逆順に選び直しても一致し、同名の別画像やキャンセル時は既存の作業を保てることを確認します。分類の保存形式は変えません。
+- **出発点**　[分類画面](../src/workspace/) と [開発用の枠編集](../src/annotations/RectangleEditor.tsx) で、文字の大きさや操作、選択中の表示を見比べます。[起動手順](../README.md#開発用の矩形編集と受け渡し試験) で注釈を保存・復元できます。
+- **最初の変更**　画像を大きく保ちながら、囲むクラス、未確認の残り、保存方法、次の画像への移動先を見つけやすくします。選択状態は色以外でも伝えます。
+- **最初の確認**　幅 1440・390・320 px で同種 2 枠を描き、重なった片方を訂正、取り消し、再確認して次へ進みます。[枠編集](../tests/annotations.browser.spec.ts) と [分類](../tests/workspace.browser.spec.ts) で横はみ出し、キー・タッチ相当の操作、拡大・回転時の座標、保存への導線を確認します。実機の結果は分けて記録します。
 
 ## 使える機能と関連 PR
 
@@ -27,14 +27,22 @@
 | 分類の品質と再現性 | 花写真 5 クラスの限定比較は終了。実測時と異なる基盤 ONNX が生成される場合があり、精度への影響は未確認 | [#7](https://github.com/ttomohisa/open-vision-builder/pull/7)・[#12](https://github.com/ttomohisa/open-vision-builder/pull/12)・[#19](https://github.com/ttomohisa/open-vision-builder/pull/19) |
 | 資源と速度 | Cloud Chromium で 12・32・64 枚を測定。固定特徴の再利用は 2 方式とも採用を見送り、毎回全件を計算 | [#13](https://github.com/ttomohisa/open-vision-builder/pull/13)・[#15](https://github.com/ttomohisa/open-vision-builder/pull/15)・[#18](https://github.com/ttomohisa/open-vision-builder/pull/18) |
 | 物体検出の検証 | 既存 80 クラスの最終ヘッド更新と ONNX 生成を部分検証。中間特徴の一致（G1）、実画像での改善、実画像の Python 出力一致（G6）が未達 | [#4](https://github.com/ttomohisa/open-vision-builder/pull/4)・[#5](https://github.com/ttomohisa/open-vision-builder/pull/5)・[#6](https://github.com/ttomohisa/open-vision-builder/pull/6)・[#16](https://github.com/ttomohisa/open-vision-builder/pull/16)・[#21](https://github.com/ttomohisa/open-vision-builder/pull/21) |
-| 独自の対象を囲む | [開発画面](../src/annotations/RectangleEditor.tsx)で複数枠と「対象なし」を確認可能。再読込で消失。編集状態から[学習用の正解を作る処理](../src/ml/detection/custom-targets.ts)を模擬出力で確認済み。実学習・別画像の検出・完全 ONNX は未確認。公開画面には未接続 | [#28](https://github.com/ttomohisa/open-vision-builder/pull/28)・[#29](https://github.com/ttomohisa/open-vision-builder/pull/29)・[#31](https://github.com/ttomohisa/open-vision-builder/pull/31) |
+| 独自の対象を囲む | [開発画面](../tests/fixtures/annotation-editor.tsx)で複数枠と「対象なし」を確認し、注釈 JSON と元画像から編集を再開できる。自動保存なし。[学習用の正解を作る処理](../src/ml/detection/custom-targets.ts)を模擬出力で確認済み。実学習・別画像の検出・完全 ONNX は未確認。公開画面には未接続 | [#28](https://github.com/ttomohisa/open-vision-builder/pull/28)・[#29](https://github.com/ttomohisa/open-vision-builder/pull/29)・[#31](https://github.com/ttomohisa/open-vision-builder/pull/31)・[#32](https://github.com/ttomohisa/open-vision-builder/pull/32) |
 | 静的配信 | GitHub Pages で分類を配信。Python のキャッシュを除外。Cloudflare への実配信は未実施 | [#22](https://github.com/ttomohisa/open-vision-builder/pull/22) |
 
 検出の中間特徴量の不一致（G1）は既知の未達です。[CI](DEPLOYMENT.md#ci-と配布物) は失敗内容を検査して他のテストを続けるため、CI に成功しても検出の合格を意味しません。
 
-保存の旧案 [#8](https://github.com/ttomohisa/open-vision-builder/pull/8) はマージせず終了しました。現在の保存処理は [IndexedDB](../src/local-draft.ts) と [プロジェクト ZIP v1](../src/project-backup.ts) です。OPFS は使っていません。
+保存の旧案 [#8](https://github.com/ttomohisa/open-vision-builder/pull/8) はマージせず終了しました。分類の保存処理は [IndexedDB](../src/local-draft.ts) と [プロジェクト ZIP v1](../src/project-backup.ts) です。OPFS は使っていません。
 
 公開範囲は [配信手順](DEPLOYMENT.md) に沿って `build-info.json` の `commit` と実際の動作で確認します。以下の調査記録にある SHA、担当名、作業順は当時のものです。
+
+## DET-02　注釈の手動保存と復元（2026-12-30 UTC）
+
+[#32](https://github.com/ttomohisa/open-vision-builder/pull/32) で、開発画面に「注釈を保存」「注釈を復元」を追加した。[注釈 JSON v1](ARCHITECTURE.md#注釈-json-の手動保存と復元) には画像が入らない。手元の元ファイルを別途保管する。
+
+- [ブラウザ試験](../tests/annotations.browser.spec.ts) で、同名の生成 PNG 2 枚と EXIF 6 の JPEG 1 枚を使った。別の Chromium コンテキストで改名・逆順に選び、同種 2 枠の確認済み、対象なし、未確認の枠、クラス順、各 ID と座標を復元した。そのまま保存した JSON はバイト単位で一致し、枠を直して再確認・再保存できた。
+- 同名の別画像、欠落、重複、破損、未知の版では置換に進まず、キャンセル後にも元の編集と取り消し履歴が残った。照合中に閉じると次の画像には進まなかった。起動後の通信はなく、IndexedDB・ローカルストレージ・セッションストレージは空だった。
+- Node.js 24 の[関連試験](../README.md#開発用の矩形編集と受け渡し試験) 42 件を含む単体 224 件、型検査・ビルド、Python 3.12 の 133 件、Chromium の枠編集 13 件と分類 65 件が成功。実機・他ブラウザは未確認。[DET-04](ROADMAP.md#det-04) の学習入力との接続は未実施。実モデルの検証は始めておらず、G1・実画像 G6 の未達も変わらない。
 
 ## DET-01　確認済みの枠の受け渡し（2026-12-30 UTC）
 
@@ -147,7 +155,7 @@ canonical PNG・花5クラス・Small の固定 backbone とヘッド学習・�
 
 1. Node.js 24 で `npm ci --ignore-scripts`、`npm run prepare:deps`、`node tests/annotations-preview.ts` の順に実行し、表示されたローカル URL を開きます。開発画面の起動にモデルは不要です。
 2. 「生成サンプルを試す」か「手元の画像を選ぶ」で開始します。クラス名を追加し、ドラッグまたは対角の 2 点で囲みます。重なる枠は一覧から選び、移動・四隅の調整・ラベル変更・削除ができます。画像ごとに枠の操作を取り消し・やり直しできます。
-3. すべて囲んだら「対象ありで確認」、対象がない画像は「対象なしで確認」を押します。編集後は再確認が必要です。**再読み込みで作業は消えます。** 保存と復元はありません。
+3. すべて囲んだら「対象ありで確認」、対象がない画像は「対象なしで確認」を押します。編集後は再確認が必要です。#28 当時は保存に未対応でした。現在は再読み込みの前に[注釈を手動で保存](../README.md#開発用の矩形編集と受け渡し試験)できます。
 
 [単体試験](../tests/annotations.test.ts)と[履歴・確認状態の試験](../tests/annotation-editor.test.ts)は `npm test -- tests/annotations.test.ts tests/annotation-editor.test.ts` で実行できます。[ブラウザ試験](../tests/annotations.browser.spec.ts)は [README](../README.md) の通常ビルドと Chromium の準備後に `npm run test:browser -- tests/annotations.browser.spec.ts` で実行します。
 
