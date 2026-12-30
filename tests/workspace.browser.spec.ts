@@ -46,6 +46,24 @@ test('edits the class directly, adds a batch and browses the original images wit
   await expect(train(page)).toBeDisabled();
 });
 
+test('adding a class does not take focus back from the next edit', async ({ page }) => {
+  await page.goto('./');
+  const add = page.getByRole('button', { name: /クラスを追加/ });
+  await expect(add).toBeEnabled();
+  await add.evaluate(async button => {
+    // Start editing an existing name before the next paint, then type after it.
+    (button as HTMLButtonElement).click();
+    await Promise.resolve();
+    document.querySelector<HTMLInputElement>('[aria-label="クラス2の名前"]')!.select();
+    await new Promise(requestAnimationFrame);
+  });
+  await page.keyboard.insertText('B 2');
+  await expect(page.getByLabel('クラス2の名前')).toHaveValue('B 2');
+  await expect(page.getByLabel('クラス3の名前')).toHaveValue('クラス3');
+  await add.click();
+  await expect(page.getByLabel('クラス4の名前')).toBeFocused();
+});
+
 test('keeps arrow keys working after a viewer button reaches either end', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');

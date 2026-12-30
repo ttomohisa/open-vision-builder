@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ImageRows } from './workspace/ImageRows';
 import { Icon } from './workspace/Icon';
 import { ResultPanel, type Result } from './workspace/ResultPanel';
@@ -91,6 +91,7 @@ export default function App() {
   const draftWriteRef = useRef<Promise<void>>(Promise.resolve());
   const workerRef = useRef<Worker | null>(null);
   const projectInputRef = useRef<HTMLInputElement | null>(null);
+  const selectNewClassRef = useRef(false);
   const jobIdRef = useRef(0);
   const samplesRef = useRef<PreviewSample[]>([]);
   const urlsRef = useRef(new Set<string>());
@@ -496,12 +497,19 @@ export default function App() {
     }, 10_000);
   }
 
+  // Select in the same commit. Waiting for a frame can redirect the user's next edit.
+  useLayoutEffect(() => {
+    if (!selectNewClassRef.current) return;
+    selectNewClassRef.current = false;
+    document.querySelector<HTMLInputElement>('.class-card:last-of-type .class-name input')?.select();
+  }, [labels.length]);
+
   function addClass() {
     invalidate();
     let next = labels.length + 1;
     while (trimmedLabels.includes(`クラス${next}`)) next += 1;
+    selectNewClassRef.current = true;
     setLabels([...labels, `クラス${next}`]);
-    requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.class-card:last-of-type .class-name input')?.select());
   }
 
   const errorTarget = labelError ? 'label-error' : importError ? 'import-error' : !parametersValid ? 'settings-error'
