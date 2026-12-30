@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { RectangleEditor } from '../../src/annotations/RectangleEditor';
 import type { Project } from '../../src/annotations/editor';
 import { Icon } from '../../src/annotations/visuals';
+import { RestoreAnnotations, SaveAnnotations } from './annotation-files';
 import './annotation-editor.css';
 
 function sample(index: number): Promise<File> {
@@ -34,16 +35,32 @@ function sample(index: number): Promise<File> {
   }));
 }
 
+const examples = () => Promise.all([0, 1, 2].map(sample));
+
 function Screen() {
   const [project, setProject] = useState<Project>({ classes: [], images: [] });
+  const [busy, setBusy] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const [session, setSession] = useState(0);
+
   return <main>
     <header>
-      <span><Icon name="focus" />Open Vision Builder</span>
-      <h1>矩形エディター</h1>
-      <small>開発用</small>
-      <p><Icon name="lock" />このタブ内のみ。再読み込みで作業は消えます。</p>
+      <div className="editor-title">
+        <span><Icon name="focus" /><b>Open Vision Builder</b></span>
+        <h1>矩形エディター</h1>
+        <small>開発用</small>
+      </div>
+      <p><Icon name="lock" /><span>クラス・枠・確認状態と画像の照合情報をJSONに手動保存。<br/>
+        画像は含まれません。復元には元画像も必要です。</span></p>
+      <SaveAnnotations {...{ project, busy, setBusy }} />
+      <button type="button" disabled={busy} onClick={() => setRestoring(true)}><Icon name="upload" />注釈を復元</button>
     </header>
-    <RectangleEditor project={project} onChange={setProject} exampleImages={() => Promise.all([0, 1, 2].map(sample))} />
+    {restoring && <RestoreAnnotations examples={examples} onClose={() => setRestoring(false)} onRestore={next => {
+      setProject(next);
+      // Reset selection, pending gestures and rename inputs even when reloading the same IDs.
+      setSession(value => value + 1);
+    }} />}
+    <RectangleEditor key={session} {...{ project, busy, setBusy }} onChange={setProject} exampleImages={examples} />
   </main>;
 }
 

@@ -1,6 +1,7 @@
 import { createTargetEncoder, MAX_BOXES, validBounds, type Annotation, type Rectangle } from './rectangles';
 
 export interface Category { id: string; name: string }
+export const MAX_CLASSES = 1000;
 type Boxes = Annotation['boxes'];
 
 export interface ImageWork extends Annotation {
@@ -53,15 +54,23 @@ export function reviewImage(image: ImageWork, classes: readonly Category[], revi
   return next;
 }
 
-export function saveCategory(project: Project, input: string, renameId?: string): Project {
+export function categoryName(input: string): string {
   const name = input.trim().normalize('NFC');
-  if (!name || name.length > 80) throw new Error('クラス名を1〜80文字で入力してください。');
+  if (!name || name.length > 80 || /[\x00-\x1f\x7f]/.test(name)) {
+    throw new Error('クラス名を制御文字を含まない1〜80文字で入力してください。');
+  }
+  return name;
+}
+
+export function saveCategory(project: Project, input: string, renameId?: string): Project {
+  const name = categoryName(input);
   if (project.classes.some(item => item.id !== renameId && item.name === name)) {
     throw new Error('同じ名前のクラスがあります。');
   }
   if (renameId) {
     return { ...project, classes: project.classes.map(item => item.id === renameId ? { ...item, name } : item) };
   }
+  if (project.classes.length >= MAX_CLASSES) throw new Error(`クラスは${MAX_CLASSES}件までです。`);
   // A newly requested object may occur on a previously reviewed image,
   // including one on which the old set of objects was absent.
   return {

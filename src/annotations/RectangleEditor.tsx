@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { validateImageSelection } from '../project-images';
+import { inspectOriginals } from './backup';
 import { ImageStage, type Tool } from './ImageStage';
 import { accent, Icon, Preview } from './visuals';
 import {
@@ -15,10 +15,12 @@ const accept = 'image/png,image/jpeg,image/webp';
 interface Props {
   project: Project;
   onChange: (project: Project) => void;
+  busy: boolean;
+  setBusy: (busy: boolean) => void;
   exampleImages?: () => Promise<File[]>;
 }
 
-export function RectangleEditor({ project, onChange, exampleImages }: Props) {
+export function RectangleEditor({ project, onChange, busy, setBusy, exampleImages }: Props) {
   const { images, classes } = project;
   const [currentId, setCurrentId] = useState<string>();
   const [drawingId, setDrawingId] = useState<string>();
@@ -27,7 +29,6 @@ export function RectangleEditor({ project, onChange, exampleImages }: Props) {
   const [renaming, setRenaming] = useState<string>();
   const [name, setName] = useState('');
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
   const add = useRef<HTMLInputElement>(null);
   const replace = useRef<HTMLInputElement>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -56,7 +57,7 @@ export function RectangleEditor({ project, onChange, exampleImages }: Props) {
       if (!files.length) return;
       if (replacing && files.length !== 1) throw new Error('置き換える画像を1枚だけ選んでください。');
       const remaining = images.filter(item => item !== replacing);
-      await validateImageSelection(remaining, files);
+      await inspectOriginals(files, remaining);
       const prepared = files.map(newImage);
       if (replacing) {
         const scope = `「${replacing.file.name}」を「${prepared[0].file.name}」に置き換えますか？`;

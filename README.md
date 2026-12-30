@@ -138,13 +138,20 @@ npm run test:browser -- tests/run-comparison.browser.spec.ts tests/classificatio
 Node.js 24 で `npm ci --ignore-scripts` と `npm run prepare:deps` を済ませた後、次を実行します。モデルの準備は不要です。
 
 ```bash
-npm test -- tests/annotations.test.ts tests/annotation-editor.test.ts tests/custom-detector-contract.test.ts tests/detection-handoff.test.ts
+npm test -- tests/annotations.test.ts tests/annotation-editor.test.ts tests/custom-detector-contract.test.ts tests/detection-handoff.test.ts tests/annotation-backup.test.ts
 node tests/annotations-preview.ts
 ```
 
 最初のコマンドは [DET-01 の受け渡し](tests/detection-handoff.test.ts) を含む単体試験です。生成した 4×2 画素の画像と模擬出力を使い、確認済みの枠が学習用の正解になること、「対象なし」と「未確認」が区別されること、編集や中断の前の応答が破棄されることを確かめます。独自の対象を実際に学習・検出する機能は未実装です。
 
-次のコマンドで表示されたローカル URL で「生成サンプルを試す」を押し、クラス名を追加します。最初の画像では 2 個を囲んで「対象ありで確認」、3 枚目では「対象なしで確認」を押します。**この開発画面の編集は再読み込みで消えます。** 画面からの学習、分類用の自動保存とプロジェクト ZIP には接続していません。
+次のコマンドで表示されたローカル URL を開きます。**この開発画面に自動保存はありません。** タブを閉じたり再読み込みしたりする前に、注釈 JSON と元画像を手元に残してください。
+
+1. 「生成サンプルを試す」でクラス名を追加します。最初の画像では 2 個を囲んで「対象ありで確認」、3 枚目では「対象なしで確認」を押し、2 枚目は未確認のままにします。
+2. 「注釈を保存」で `open-vision-annotations.json` をダウンロードします。クラス名と順序、各 ID、枠、確認状態、画像の照合情報が入ります。画像本体・ファイル名・操作履歴・重みは入りません。
+3. 別のブラウザ環境で同じ画面を開き、「注釈を復元」で JSON を選びます。手元の画像を使った場合は元ファイルも選び直します。名前や選択順は変わっても構いません。生成サンプルは再生成したファイルが完全に一致したときだけ自動で照合されます。
+4. 枚数と枠数を確認し、「置き換えて復元」を押します。復元後は履歴が空になります。確認前にキャンセルした場合や照合に失敗した場合は今の作業が残ります。復元した枠を直し、再確認して保存できます。
+
+再圧縮した画像や同じ内容の重複は使えません。[形式と上限](docs/ARCHITECTURE.md#注釈-json-の手動保存と復元) を参照してください。画面からの学習、分類用の自動保存とプロジェクト ZIP には接続していません。ビルドと Chromium の準備後、`npm run test:browser -- tests/annotations.browser.spec.ts` で生成画像を使った操作を確認できます。
 
 ### 開発用 D-FINE 検証
 
