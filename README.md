@@ -6,7 +6,7 @@ A browser-based vision model builder for image classification and object detecti
 
 画像の取り込み、アノテーション、追加学習、評価、モデルの持ち出しをブラウザで行うアプリを開発しています。学習にはユーザーの計算資源を使い、生成したモデルは Python、ユーザーの API サーバー、検証したエッジ端末へ持ち出す構成です。Browser Kitty とは独立したプロジェクトです。
 
-[ブラウザで分類を試す](https://ttomohisa.github.io/open-vision-builder/) · [機能別の進捗と関連 PR](docs/STATUS.md) · [開発中の PR](https://github.com/ttomohisa/open-vision-builder/pulls)
+[ブラウザで分類を試す](https://ttomohisa.github.io/open-vision-builder/) · [進捗と次の作業](docs/STATUS.md) · [ロードマップ](docs/ROADMAP.md) · [開発を引き継ぐ](#開発時に参照する文書)
 
 ## 現在できること
 
@@ -17,7 +17,8 @@ A browser-based vision model builder for image classification and object detecti
 - 学習に使わない画像で結果を確認し、完全な FP32 ONNX をブラウザで生成する。
 - 学習直後に手元の画像を1枚ずつ試す。評価画像はクラス別の正解数を確認し、誤分類だけを表示できる。
 - 評価画像に付けた正解ラベルを1枚ずつ訂正する。訂正後も画像は評価用に残る。
-- モデル、ラベル、入出力仕様、検証レポート、Python 推論例、モデルのライセンスを ZIP で持ち出す。
+- 評価条件が同じなら、同じタブで前回の学習と比較し、予測が変わった画像を確認する。
+- モデル、ラベル、入出力仕様、検証レポート、Python 推論例、モデルのライセンスを ZIP で持ち出し、同梱の参照入力で出力を確認する。
 - 分類の元画像・ラベル・学習/評価の分割・学習設定を、別の **プロジェクトZIP** に手動バックアップし、復元する（PR #9）。復元前にファイルのSHA-256と画像を検証する。
 
 画像・ラベル・学習後の重みをサーバーへ送る経路はありません。アプリ、公開モデル、WASM の取得は同じサイトの静的ファイルへの GET です。アプリの操作で Python や変換サーバーを呼びません。
@@ -132,6 +133,17 @@ npm run test:browser -- tests/run-comparison.browser.spec.ts tests/classificatio
 
 `npm run probe:detector` は修正済み GridSample の値・両勾配を検証し、現在は成功します。[元実装の失敗](docs/verification/2026-10-24-dfine-probe.md)と[修正の独立検証](docs/verification/2026-10-24-grid-sample-correction.md)を分けて記録しています。この演算の成功だけで検出器全体のゲートは合格にしません。
 
+### 開発用の矩形編集と受け渡し試験
+
+Node.js 24 で `npm ci --ignore-scripts` と `npm run prepare:deps` を済ませた後、次を実行します。モデルの準備は不要です。
+
+```bash
+npm test -- tests/annotations.test.ts tests/annotation-editor.test.ts tests/custom-detector-contract.test.ts
+node tests/annotations-preview.ts
+```
+
+表示されたローカル URL で「生成サンプルを試す」を押し、クラス名を追加します。最初の画像では 2 個を囲んで「対象ありで確認」、3 枚目では「対象なしで確認」を押します。**この開発画面の編集は再読み込みで消えます。** 公開版の分類用自動保存とプロジェクト ZIP の対象外です。学習側は[模擬出力による仕様の試験](docs/verification/2026-12-30-custom-detector-plan.md)までで、独自の対象の学習・自動検出には未接続です。
+
 ### 開発用 D-FINE 検証
 
 検出の追加依存は分類と別の環境に入れます。準備処理は公開重みだけを扱い、各 revision・hash・形状・ライセンスを検査します。
@@ -228,7 +240,15 @@ node scripts/run_detector_impact.mjs --adamw --check
 
 ## 開発時に参照する文書
 
-毎回 [AGENTS.md](AGENTS.md) から読み、会話の記憶だけに依存せず、変更した状態を同じ PR で更新します。
+開発は 1 件ずつ進めます。交代したら [AGENTS.md](AGENTS.md) を読み、[開いている PR](https://github.com/ttomohisa/open-vision-builder/pulls) を確認します。進行中の作業は PR 冒頭から再開します。該当する PR がなければ main の [次の作業](docs/STATUS.md#次の作業) を選びます。
+
+**交代する前に、今の会話で伝えること**
+
+> ここで作業を区切り、AGENTS.md に従って引き継ぎを残してください。保存した PR の URL、リモート HEAD、残件、再開時の最初の操作を教えてください。
+
+**新しい会話に渡す指示文**
+
+> https://github.com/ttomohisa/open-vision-builder の開発を引き継いでください。最新の main の AGENTS.md に従い、引き継ぎ可能な PR があればその続き、進行中の PR がなければ docs/STATUS.md 冒頭の 1 件だけを docs/ROADMAP.md の合格条件まで進めてください。検証・記録・PR 提出まで行い、残件と再開手順を PR に残してください。判断待ちの作業は理由を報告し、マージと公開は行いません。
 
 | 文書 | 役割 |
 | --- | --- |
@@ -236,8 +256,8 @@ node scripts/run_detector_impact.mjs --adamw --check
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | データ、学習、保存、ONNX、配信の境界 |
 | [MODELS](docs/MODELS.md) | 固定したモデルと採用候補、出典、利用条件 |
 | [VERIFICATION](docs/VERIFICATION.md) | 全体の合格条件と現在の部分結果 |
-| [ROADMAP](docs/ROADMAP.md) | 導入順序 |
-| [STATUS](docs/STATUS.md) | 実装済み・未検証・次の作業 |
+| [ROADMAP](docs/ROADMAP.md) | 作業順序・合格条件・次に進む前の判断 |
+| [STATUS](docs/STATUS.md) | main に入った機能・残る課題・次の 1 件 |
 | [設計判断](docs/decisions/README.md) | 選択の理由と変更履歴 |
 
 専用ブランチから PR を提出し、マージはリポジトリ所有者が行います。
