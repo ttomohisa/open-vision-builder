@@ -1,6 +1,6 @@
 # Open Vision Builder: 作業ガイド
 
-このファイルは、人と AI が会話を引き継いでも、合意済みの目的と判断を参照して作業するための入口です。
+**アカウントが替わっても、進める作業はチーム全体で 1 件です。** [開いている PR](https://github.com/ttomohisa/open-vision-builder/pulls) → main の [次の作業](docs/STATUS.md#次の作業) → [ロードマップ](docs/ROADMAP.md) の順に確認します。以前の会話やローカルファイルは不要です。
 
 ## 作業開始時に読むもの
 
@@ -13,6 +13,20 @@
 5. 対象に関連する [ARCHITECTURE](docs/ARCHITECTURE.md)、[MODELS](docs/MODELS.md)、[VERIFICATION](docs/VERIFICATION.md)、[設計判断](docs/decisions/README.md)。
 
 その後、実際のコード、変更差分、対象 PR のレビューを確認します。文書に「実装済み」とあっても、必要な動作確認は省略しません。新しいユーザー指示によって方針が変わった場合は、その指示を反映して関連文書を更新します。
+
+## 1 件を選んで再開する
+
+`git status --short --branch` と `git worktree list` で既存作業を確認します。別の作業や未コミット変更がある場合は新しい作業場所を使います。`git fetch origin` 後に `git show origin/main:docs/STATUS.md` で冒頭を読み、GitHub と照合します。開始時に対象の PR または作業 ID、比較元 SHA、変更範囲、合格条件を短く報告します。
+
+| GitHub で確認した状況 | 今回の動き |
+| --- | --- |
+| 進行中の PR がある（Draft を含む） | その PR を先に扱う。本文の引き継ぎ、比較先、最新 HEAD、変更ファイル、レビューと CI を確認する。PR ブランチに書かれた「次の作業」はマージ後の予定 |
+| 「引き継ぎ可」またはユーザーから交代の指定がある | リモートの作業ブランチを取得し、PR の HEAD と一致する地点から同じ PR を継続。書き込み権限を確認し、着手時に「作業中」に戻す |
+| 他者が作業中、候補が複数、または権限が不足 | 差分の確認・独立した検証まで進める。作業先が確定するまで他者のブランチを更新せず、同じ仕事の PR を増やさない |
+| レビュー待ち・判断待ち | その PR の指摘・失敗・未確認事項を扱い、判断が必要なら理由を報告する。次の実装には移らない |
+| 対象 PR がない | main の [次の作業](docs/STATUS.md#次の作業) 1 件だけ。関連ブランチと直近のマージ・未マージ終了も調べ、重複がなければ最新 `origin/main` から専用ブランチを切る |
+
+本文の記録と HEAD が違う場合は、最新のコミット本文とその間の差分・テストを確認してから再開します。経過時間だけで引き継ぎを判断しません。調査の試行回数・時間上限はアカウントを替えても通算します。
 
 ## 守る製品要件
 
@@ -63,7 +77,7 @@ P1a は分類の固定バックボーン + ヘッド更新です。P1b の部分
 
 同じ診断は [decoder の各段と同一入力 replay](docs/verification/2026-10-25-decoder-localization.md)も記録します。`references` は固定 anchor、各 layer の `reference_points` は更新後の消費座標です。局所 replay の成功で元の G1 を合格に変更しません。
 
-2026-10-25 の方針点検で、予定していた decoder 全体の同一入口 replay は保留しました。PR #5 は保存済み診断の範囲で区切り、次は各実行系自身の特徴を使う学習・出力への影響を優先します。詳細は [ADR 0005](docs/decisions/0005-bound-numerical-investigation.md)。
+2026-10-25 の方針点検で、予定していた decoder 全体の同一入口 replay は保留しました。PR #5 は保存済み診断の範囲で区切り、各実行系自身の特徴を使う学習・出力への影響を優先しました。詳細は [ADR 0005](docs/decisions/0005-bound-numerical-investigation.md)。
 
 その後、[PR #6 の実画像比較](docs/verification/2026-10-25-own-prefix-impact.md)を一回完了しました。同一特徴対照は通りましたが、両実装の学習改善が1%基準に届かず、Python export は2画像で不一致でした。条件未達を保持してこの実験は終了です。検出の追加試験や数値調査を自動的に継続せず、STATUS の次作業と ADR 0005 に従ってください。
 
@@ -71,7 +85,7 @@ P1a は分類の固定バックボーン + ヘッド更新です。P1b の部分
 
 [PR #7 の分類実画像比較](docs/verification/2026-10-25-classification-real-images.md)も、事前登録 commit `261fcc70c4d795963349bb1f15d1fd816e4fe1f7` の条件で一回の科学的比較を完了しました。ブラウザと独立 PyTorch はともに train 30/30、evaluation 15/20、macro F1 0.7504761905。完全 ONNX は fresh browser と Python の各50画像で比較条件内です。**ただし元 controller は比較保存後、同一 origin の任意メタデータ GET `/open-vision-builder/build-info.json` を未許可と判定して ERROR 終了しました。科学的比較の PASS と controller の ERROR を併記し、元の失敗記録を消しません。**
 
-`python scripts/prepare_classification_data.py` と `node scripts/run_classification_real.mjs --check` はデータ準備・推論しない事前確認です。引数なしの分類実験は既に一回実行済みで、controller 修正の確認や通常のテストのためにモデル学習・推論を再実行しません。計画・画像・レシピ・判定条件は変更しません。分類の次作業はローカル保存・復元、対象環境の資源量、中断・再開の確認であり、検出調査の自動延長ではありません。花5クラス・固定 backbone とヘッド学習・canonical PNG・WASM の部分結果として扱い、G4 全体やリリースを認定しません。
+`python scripts/prepare_classification_data.py` と `node scripts/run_classification_real.mjs --check` はデータ準備・推論しない事前確認です。引数なしの分類実験は既に一回実行済みで、controller 修正の確認や通常のテストのためにモデル学習・推論を再実行しません。計画・画像・レシピ・判定条件は変更しません。分類の保存・復元の実装と、対象環境の資源量・中断後の復旧に残る課題は [STATUS](docs/STATUS.md) を参照してください。花5クラス・固定 backbone とヘッド学習・canonical PNG・WASM の部分結果として扱い、G4 全体やリリースを認定しません。
 
 PR #7 の初回 CI は分類の strict `--check` で停止しました。CI が再生成した ONNX は過去記録と同じ `28857aef…`、実測当時に配信していた artifact は `eb823aa2…` でした。[基盤 ONNX の照合手順と2026-12-29時点の判定](docs/verification/2026-12-29-classifier-model-provenance.md)を参照してください。同じ checkpoint/revision の生成 fixture 比較とデータ60枚の再現は成功しましたが、異なる bytes の原因は未確定です。実験の固定 hash を変えて CI を通しません。CI が使う `--check-app` は、CI artifact 自身の manifest/hash・checkpoint/revision・dist 整合と App/helper の起動だけを確認する別の非測定モードです。`measurementModelMatches=false` を明示する場合があり、元実験の再現・数値合格を意味しません。通常実行と `--check` は元の固定 artifact に対して strict のままです。最新コミットの CI 判定とマージ状況は [PR #7](https://github.com/ttomohisa/open-vision-builder/pull/7) を参照してください。
 
@@ -81,13 +95,12 @@ PR #9の`src/project-backup.ts`によるZIPは他のブラウザ/端末へ運ぶ
 
 ## PR とマージ
 
-- 作業ごとに専用ブランチを用い、`main` へ直接変更を push しない。
-- 長い調査・実装はレビュー可能な小さな単位に分け、節目で専用ブランチへ保存する。未完成なら draft PR と未検証事項を残し、作業停止前に GitHub で保存済みの SHA を確認する。ローカル commit だけを永続保存と扱わない。
-- PR #4 後の未 push 作業は自動整理で失われた。[復元メモ](docs/verification/2026-10-24-dfine-prefix-investigation.md)の過去の観測値を、現在のコード・生ログ・テスト成功の代用にしない。未保存の検証コードは再構築と再実行が必要。
-- レビュー可能な単位で PR を作る。マージと自動マージの設定はユーザーが行う。
-- PR には変更理由、実装した動作、確認した内容、未検証事項、必要なら動作確認 URL を記載する。
-- 他の PR が未マージの場合は、依存関係と比較元を明記する。無関係な変更を含めない。
-- GitHub Pages で確認できるアプリの導入は ROADMAP に従う。公開や動作を確認していない URL を「プレビュー」として示さない。
+1. **着手**　レビューできる単位で専用ブランチにコミットし、最初の差分を push したら早めに [PR テンプレート](.github/pull_request_template.md) で Draft を作ります。作業 ID と目的をタイトルで識別できるようにします。main への直接 push・強制 push はしません。
+2. **中断・交代**　節目にリモート HEAD の変化を確認してから通常の push を行い、`git rev-parse HEAD` と GitHub の PR の HEAD を照合します。本文冒頭に保存済み SHA、確認したこと、残件、次の具体的な操作を残し、作業を離れる時点で「引き継ぎ可」か「判断待ち」にします。本文を編集できない場合は権限のある作業ブランチの最新コミット本文に同じ引き継ぎを残します。push できない場合は差分と再開手順をユーザーに渡し、GitHub に未保存の範囲を明記します。[過去に失われた作業の記録](docs/verification/2026-10-24-dfine-prefix-investigation.md)も参照してください。
+3. **レビュー依頼**　対象の確認結果と未検証範囲を分けます。同じ PR で STATUS 冒頭をマージ後の状態に更新し、次の 1 件か判断待ちの理由を示します。最新 HEAD の CI と未解決レビューを確認し、提出できる状態なら「レビュー待ち」にします。マージ・自動マージはユーザーが行います。
+4. **マージ後**　main を取得し直して変更の取り込みを確認します。配信は [Pages の手順](docs/DEPLOYMENT.md) に従い、対象の build・deploy と実サイトの `build-info.json`、該当する動作まで照合して報告します。未公開の URL は案内しません。
+
+引き継ぎに認証情報、利用者の画像・ラベル・重み、大きなログを含めません。検証手順には生成データの作り方と必要な環境を記載します。
 
 ## 記録の更新
 
