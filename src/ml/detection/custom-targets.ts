@@ -1,6 +1,6 @@
 import type { Tensor } from 'onnxruntime-web/wasm';
 import type { Review } from '../../annotations/rectangles';
-import { buildDFineLossTargets } from './loss';
+import { buildDFineLossTargets } from './loss-targets';
 import type { DetectionTargets } from './matching';
 
 export const CUSTOM_QUERIES = 300;
