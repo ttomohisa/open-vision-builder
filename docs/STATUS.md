@@ -7,11 +7,11 @@
 **先に [開いている PR](https://github.com/ttomohisa/open-vision-builder/pulls) を確認してください。** Draft も含めて進行中の 1 件を優先します。[引き継ぎ手順](../AGENTS.md#1-件を選んで再開する) に沿い、対象 PR がないときだけ main のこの欄から着手します。
 
 <!-- 同じ PR で、マージ後に選ぶ 1 件または判断待ちの理由に置き換える。未完了なら同じ ID のまま残件を絞る。 -->
-### [DET-01　確認済みの枠を学習側で受け取る](ROADMAP.md#det-01)
+### [DET-02　枠を手動で保存し、元画像と一緒に復元する](ROADMAP.md#det-02)
 
-- **出発点**　[#28](https://github.com/ttomohisa/open-vision-builder/pull/28) の [枠変換](../src/annotations/rectangles.ts) は実装済み。[#29](https://github.com/ttomohisa/open-vision-builder/pull/29) の `receive` は [テスト内の仕様例](../tests/custom-detector-contract.test.ts) です。
-- **最初の変更**　受信処理を [学習側](../src/ml/detection/) に実装し、実際に変換した同種 2 枠と「対象なし」を通します。未確認の画像と編集前の古い応答は拒否します。
-- **最初の確認**　[モデル不要の試験](../README.md#開発用の矩形編集と受け渡し試験) を変更前後に実行します。実モデルの学習実験、保存形式・公開画面の変更は含めません。
+- **出発点**　[開発画面](../tests/fixtures/annotation-editor.tsx) の枠は再読み込みで消えます。[DET-01 の受け渡し](../src/annotations/detection-job.ts) は [編集状態](../src/annotations/editor.ts) を入力に取ります。
+- **最初の変更**　注釈 JSON の版・上限・履歴の扱いを決め、クラス順、各 ID、枠、確認状態と元画像の照合情報（SHA-256・向き補正後の寸法）を保存します。画像本体・パス・重みは含めません。
+- **最初の確認**　[モデル不要の試験](../README.md#開発用の矩形編集と受け渡し試験) に加え、別のブラウザ環境で生成画像を逆順に選び直しても一致し、同名の別画像やキャンセル時は既存の作業を保てることを確認します。分類の保存形式は変えません。
 
 ## 使える機能と関連 PR
 
@@ -27,7 +27,7 @@
 | 分類の品質と再現性 | 花写真 5 クラスの限定比較は終了。実測時と異なる基盤 ONNX が生成される場合があり、精度への影響は未確認 | [#7](https://github.com/ttomohisa/open-vision-builder/pull/7)・[#12](https://github.com/ttomohisa/open-vision-builder/pull/12)・[#19](https://github.com/ttomohisa/open-vision-builder/pull/19) |
 | 資源と速度 | Cloud Chromium で 12・32・64 枚を測定。固定特徴の再利用は 2 方式とも採用を見送り、毎回全件を計算 | [#13](https://github.com/ttomohisa/open-vision-builder/pull/13)・[#15](https://github.com/ttomohisa/open-vision-builder/pull/15)・[#18](https://github.com/ttomohisa/open-vision-builder/pull/18) |
 | 物体検出の検証 | 既存 80 クラスの最終ヘッド更新と ONNX 生成を部分検証。中間特徴の一致（G1）、実画像での改善、実画像の Python 出力一致（G6）が未達 | [#4](https://github.com/ttomohisa/open-vision-builder/pull/4)・[#5](https://github.com/ttomohisa/open-vision-builder/pull/5)・[#6](https://github.com/ttomohisa/open-vision-builder/pull/6)・[#16](https://github.com/ttomohisa/open-vision-builder/pull/16)・[#21](https://github.com/ttomohisa/open-vision-builder/pull/21) |
-| 独自の対象を囲む | [開発画面](../src/annotations/RectangleEditor.tsx)で複数枠と「対象なし」を確認可能。再読込で消失。独自クラスは[設計とモデル不要試験](decisions/0007-custom-detector-onnx.md)まで。実学習・別画像の検出・完全 ONNX は未確認。公開画面には未接続 | [#28](https://github.com/ttomohisa/open-vision-builder/pull/28)・[#29](https://github.com/ttomohisa/open-vision-builder/pull/29) |
+| 独自の対象を囲む | [開発画面](../src/annotations/RectangleEditor.tsx)で複数枠と「対象なし」を確認可能。再読込で消失。編集状態から[学習用の正解を作る処理](../src/ml/detection/custom-targets.ts)を模擬出力で確認済み。実学習・別画像の検出・完全 ONNX は未確認。公開画面には未接続 | [#28](https://github.com/ttomohisa/open-vision-builder/pull/28)・[#29](https://github.com/ttomohisa/open-vision-builder/pull/29)・[#31](https://github.com/ttomohisa/open-vision-builder/pull/31) |
 | 静的配信 | GitHub Pages で分類を配信。Python のキャッシュを除外。Cloudflare への実配信は未実施 | [#22](https://github.com/ttomohisa/open-vision-builder/pull/22) |
 
 検出の中間特徴量の不一致（G1）は既知の未達です。[CI](DEPLOYMENT.md#ci-と配布物) は失敗内容を検査して他のテストを続けるため、CI に成功しても検出の合格を意味しません。
@@ -35,6 +35,14 @@
 保存の旧案 [#8](https://github.com/ttomohisa/open-vision-builder/pull/8) はマージせず終了しました。現在の保存処理は [IndexedDB](../src/local-draft.ts) と [プロジェクト ZIP v1](../src/project-backup.ts) です。OPFS は使っていません。
 
 公開範囲は [配信手順](DEPLOYMENT.md) に沿って `build-info.json` の `commit` と実際の動作で確認します。以下の調査記録にある SHA、担当名、作業順は当時のものです。
+
+## DET-01　確認済みの枠の受け渡し（2026-12-30 UTC）
+
+[#31](https://github.com/ttomohisa/open-vision-builder/pull/31) で [ADR 0007](decisions/0007-custom-detector-onnx.md) の受信検査を実装した。[編集からの試験](../tests/detection-handoff.test.ts) と [受信側の試験](../tests/custom-detector-contract.test.ts) は、生成した 4×2 画素と模擬出力を使う。
+
+- 確認済みの 1 枠・同種 2 枠・対象なしを画像 ID で対応付け、未確認は除外。改名後も 2 クラスの出力列を維持し、枠の編集・画像置換・中断前の応答を破棄した。300 枠は全件を割り当て、301 枠や不正な ID・数値・出力形状は拒否した。
+- Node.js 24 で関連 32 件を含む単体試験 214 件、型検査とビルド、Python 3.12 で 133 件、Chromium で[既存の枠編集試験](../tests/annotations.browser.spec.ts) 9 件が成功した。公開用の JS・CSS・WASM は比較元 `f4dc4da` と同一だった。
+- この確認は損失用の正解作成まで。開発画面と受信処理の接続は [DET-04](ROADMAP.md#det-04)、実モデルの検証は開始判断を伴う [DET-05](ROADMAP.md#det-05) に残る。既存 80 クラスの G1・実画像 G6 は未達のまま。
 
 ## PR #4 後の作業と復元範囲
 

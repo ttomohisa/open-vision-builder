@@ -138,11 +138,13 @@ npm run test:browser -- tests/run-comparison.browser.spec.ts tests/classificatio
 Node.js 24 で `npm ci --ignore-scripts` と `npm run prepare:deps` を済ませた後、次を実行します。モデルの準備は不要です。
 
 ```bash
-npm test -- tests/annotations.test.ts tests/annotation-editor.test.ts tests/custom-detector-contract.test.ts
+npm test -- tests/annotations.test.ts tests/annotation-editor.test.ts tests/custom-detector-contract.test.ts tests/detection-handoff.test.ts
 node tests/annotations-preview.ts
 ```
 
-表示されたローカル URL で「生成サンプルを試す」を押し、クラス名を追加します。最初の画像では 2 個を囲んで「対象ありで確認」、3 枚目では「対象なしで確認」を押します。**この開発画面の編集は再読み込みで消えます。** 公開版の分類用自動保存とプロジェクト ZIP の対象外です。学習側は[模擬出力による仕様の試験](docs/verification/2026-12-30-custom-detector-plan.md)までで、独自の対象の学習・自動検出には未接続です。
+最初のコマンドは [DET-01 の受け渡し](tests/detection-handoff.test.ts) を含む単体試験です。生成した 4×2 画素の画像と模擬出力を使い、確認済みの枠が学習用の正解になること、「対象なし」と「未確認」が区別されること、編集や中断の前の応答が破棄されることを確かめます。独自の対象を実際に学習・検出する機能は未実装です。
+
+次のコマンドで表示されたローカル URL で「生成サンプルを試す」を押し、クラス名を追加します。最初の画像では 2 個を囲んで「対象ありで確認」、3 枚目では「対象なしで確認」を押します。**この開発画面の編集は再読み込みで消えます。** 画面からの学習、分類用の自動保存とプロジェクト ZIP には接続していません。
 
 ### 開発用 D-FINE 検証
 

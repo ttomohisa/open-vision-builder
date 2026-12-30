@@ -4,6 +4,8 @@
 
 ## 今回の再現手順
 
+以下は [#29 当時の試験](https://github.com/ttomohisa/open-vision-builder/blob/5b5fb6d82ab46aebc5a0b09a7ff79011741e66d6/tests/custom-detector-contract.test.ts) の記録。後続の [DET-01](../../src/ml/detection/custom-targets.ts) で受信検査を実装した。編集状態からの試験を含む現行の手順は [README](../../README.md#開発用の矩形編集と受け渡し試験) を参照。
+
 Node.js 24 でリポジトリのルートから実行する。検出重み・Python・ブラウザの起動は不要。
 
 ```bash
