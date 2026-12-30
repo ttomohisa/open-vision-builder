@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createDetectionHandoff } from '../src/annotations/detection-job';
 import {
-  editBox, newImage, planRemoval, replaceWork, reviewImage, saveCategory, stepHistory, type Project,
+  editBox, newImage, planRemoval, replaceWork, reviewImage, saveCategory, stepHistory, type ImageWork, type Project,
 } from '../src/annotations/editor';
 import { outputs } from './fixtures/custom-detector';
 
@@ -35,11 +35,12 @@ describe('reviewed editor images to custom detector loss targets', () => {
     const handoff = createDetectionHandoff();
     const { images, jobId } = handoff.start(project);
     expect(images.map(i => i.imageId)).toEqual([single.id, pair.id, negative.id]);
-    expect(images[1].file).toBe(pair.file);
+    [single, pair, negative].forEach((item, i) => expect(images[i].file).toBe(item.file));
     expect(() => handoff.receive(project, reply(jobId, unfinished.id))).toThrow('image ID');
     const empty = handoff.receive(project, reply(jobId, negative.id, 0))!;
     expect(empty.loss.matches.targetIndices).toHaveLength(0);
     expect(empty.loss.vflWeights.every(weight => weight > 0)).toBe(true);
+    expect(() => handoff.receive(project, reply(jobId, negative.id, 0))).toThrow('image ID');
     const both = handoff.receive(project, reply(jobId, pair.id, 1, 1))!;
     expect(both.loss.matches.predictionIndices).toEqual(Int32Array.of(0, 299));
     expect(both.loss.matchedBoxes).toEqual(Float32Array.of(0.125, 0.25, 0.25, 0.5, 0.875, 0.75, 0.25, 0.5));
@@ -94,6 +95,38 @@ describe('reviewed editor images to custom detector loss targets', () => {
 });
 
 describe('detection job lifetime', () => {
+  it('cannot pair the old targets with a file, review or box mutated in place', () => {
+    const changes: ((item: ImageWork) => void)[] = [
+      item => { item.file = image().file; },
+      item => { item.review = 'unreviewed'; },
+      item => { item.boxes[0].x1 = 0.5; },
+      item => { item.boxes[0].classId = 'a'; },
+    ];
+    for (const change of changes) {
+      const item = { ...reviewed(classes), boxes: [{ ...left }] };
+      const project = { classes, images: [item] };
+      const handoff = createDetectionHandoff();
+      const { jobId } = handoff.start(project);
+      change(item);
+      const late = { jobId, imageId: item.id, classIds: ['z', 'a'], outputs: outputs(2, 1) };
+      expect(handoff.receive(project, late)).toBeNull();
+    }
+  });
+
+  it('leaves no pending images after an incomplete start and only accepts new work once', () => {
+    const item = reviewed();
+    const project = { classes: one, images: [item] };
+    const handoff = createDetectionHandoff();
+    const old = handoff.start(project);
+    const inconsistent = { ...reviewed(), boxes: [] };
+    expect(() => handoff.start({ ...project, images: [item, inconsistent] })).toThrow('確認状態');
+    expect(handoff.receive(project, reply(old.jobId, item.id))).toBeNull();
+    const { jobId } = handoff.start(project);
+    const response = reply(jobId, item.id);
+    expect(handoff.receive(project, response)!.imageId).toBe(item.id);
+    expect(handoff.receive(project, response)).toBeNull();
+  });
+
   it('drops late results after edits, undo and re-review, replacement or a changed class schema', () => {
     const item = reviewed(classes);
     const project = { classes, images: [item] };

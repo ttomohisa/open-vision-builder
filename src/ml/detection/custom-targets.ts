@@ -14,7 +14,7 @@ export interface EncodedImage {
 
 export interface CustomPrediction {
   classIds: readonly string[];
-  outputs: Record<string, Tensor>;
+  outputs: Record<string, Pick<Tensor, 'type' | 'dims' | 'data'>>;
 }
 
 export function checkCustomClassCount(count: number) {
@@ -25,11 +25,11 @@ export function checkCustomClassCount(count: number) {
 export function receiveCustomTargets(encoded: EncodedImage, prediction: CustomPrediction) {
   const { review, targets } = encoded;
   const { classIds, outputs } = prediction;
+  if (!Array.isArray(classIds) || !Array.isArray(encoded.classIds)) throw new Error('Expected class ID arrays.');
   const classes = classIds.length;
   checkCustomClassCount(classes);
-  if (!Array.isArray(classIds) || !Array.isArray(encoded.classIds) || encoded.classIds.length !== classes
-    || new Set(classIds).size !== classes || Array.from(classIds).some((id, i) =>
-      typeof id !== 'string' || !id.trim() || id !== encoded.classIds[i])) {
+  if (encoded.classIds.length !== classes || new Set(classIds).size !== classes
+    || Array.from(classIds).some((id, i) => typeof id !== 'string' || !id.trim() || id !== encoded.classIds[i])) {
     throw new Error('Unexpected class ID or order.');
   }
   if ((review !== 'complete' && review !== 'empty') || (review === 'empty') !== (targets.labels.length === 0)) {
@@ -40,11 +40,13 @@ export function receiveCustomTargets(encoded: EncodedImage, prediction: CustomPr
   if (Object.keys(outputs).length !== 2) throw new Error('Unexpected outputs.');
   function read(name: 'logits' | 'boxes', width: number) {
     const tensor = outputs[name];
-    if (!Object.hasOwn(outputs, name) || tensor?.type !== 'float32' || !(tensor.data instanceof Float32Array)
+    if (!Object.hasOwn(outputs, name) || tensor?.type !== 'float32' || !Array.isArray(tensor.dims)
       || tensor.dims.length !== 3 || tensor.dims[0] !== 1 || tensor.dims[1] !== CUSTOM_QUERIES || tensor.dims[2] !== width) {
       throw new Error('Invalid output ' + name);
     }
-    return tensor.data;
+    const data = tensor.data;
+    if (!(data instanceof Float32Array)) throw new Error('Invalid output ' + name);
+    return data;
   }
 
   // The matcher validates buffer lengths, label ranges, finite values and box geometry, even for empty images.

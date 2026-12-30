@@ -91,6 +91,17 @@ describe('custom detector handoff without a model', () => {
     expect(check({ classInput: raw.logits })).toThrow('Unexpected outputs');
   });
 
+  it('does not trust the declared dtype, dimensions or inherited keys of a raw output', () => {
+    const { boxes, logits } = outputs(2);
+    const check = (data: Float32Array | Int32Array) => () => receiveCustomTargets(empty, {
+      classIds: two, outputs: { boxes, logits: { type: 'float32', dims: [1, 300, 2], data } },
+    });
+    expect(check(new Int32Array(600))).toThrow('logits');
+    expect(check(new Float32Array(599))).toThrow('shapes');
+    const inherited = Object.assign(Object.create({ logits }), { boxes, extra: logits });
+    expect(() => receiveCustomTargets(empty, { classIds: two, outputs: inherited })).toThrow('logits');
+  });
+
   it('checks all prediction values even when there are no positive matches', () => {
     for (const name of ['logits', 'boxes'] as const) {
       for (const value of [NaN, Infinity, -Infinity]) {
