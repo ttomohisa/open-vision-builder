@@ -13,6 +13,7 @@ header h1 { margin: 0 0 0 8px; padding-inline-start: 18px; border-left: 1px soli
 header small { font-size: 11px; font-weight: 600; background: #dce7ed; padding: 3px 8px; border-radius: 6px; }
 header p { margin: 0 10px 0 0; color: #455f6e; font-size: 12px; line-height: 1.6; }
 header p svg { flex: none; width: 16px; }
+header p span, .restore-annotations p { text-wrap: balance; }
 header button, .restore-annotations button {
   display: inline-flex;
   justify-content: center;

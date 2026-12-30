@@ -50,8 +50,8 @@ function Screen() {
         <h1>矩形エディター</h1>
         <small>開発用</small>
       </div>
-      <p><Icon name="lock" /><span>クラス・枠・確認状態と画像の照合情報をJSONに保存。<br/>
-        自動保存はありません。復元には元画像も必要です。</span></p>
+      <p><Icon name="lock" /><span>クラス・枠・確認状態と画像の照合情報をJSONに手動保存。<br/>
+        画像は含まれません。復元には元画像も必要です。</span></p>
       <SaveAnnotations {...{ project, busy, setBusy }} />
       <button type="button" disabled={busy} onClick={() => setRestoring(true)}><Icon name="upload" />注釈を復元</button>
     </header>

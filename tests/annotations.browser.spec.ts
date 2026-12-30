@@ -554,6 +554,32 @@ test('annotation restore keeps pending work and undo on failure or cancel, even 
   await expect(button(page, '全体を表示')).toHaveText('100%');
 });
 
+test('a read failure during annotation save preserves the annotations and undo for retry', async ({ page }) => {
+  await expect(button(page, '注釈を保存')).toBeDisabled();
+  await expect(page.getByText(/復元には元画像も必要/)).toBeVisible();
+  await sample(page);
+  const at = await frame(image(page));
+  await drag(page, at(0.2, 0.1), at(0.6, 0.6));
+  await button(page, '対象ありで確認').click();
+  const before = await downloadAnnotations(page);
+  await page.evaluate(() => {
+    const decode = window.createImageBitmap;
+    window.createImageBitmap = async () => {
+      window.createImageBitmap = decode;
+      throw new Error('read failed');
+    };
+  });
+  let downloads = 0;
+  page.on('download', () => downloads++);
+  await button(page, '注釈を保存').click();
+  await expect(page.getByRole('alert')).toContainText('読み込めません');
+  await expect(thumb(page, 1)).toHaveAccessibleName(/対象あり確認済み 枠1個/);
+  await expect(button(page, '元に戻す')).toBeEnabled();
+  expect((await downloadAnnotations(page)).buffer.equals(before.buffer)).toBe(true);
+  expect(downloads).toBe(1);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
 test('closing during image validation discards the pending restore and stops the batch', async ({ page }) => {
   const files = [await generated(page), await generated(page, true)];
   await page.getByLabel('追加する画像').setInputFiles(files);
@@ -599,6 +625,9 @@ test('generated samples can be matched together with user-selected originals', a
   await button(page, '注釈を復元').click();
   await jsonInput(page).setInputFiles(saved);
   await expect(dialog(page)).toContainText('生成サンプル3枚を照合済み');
+  await originals(page).setInputFiles([extra, extra]);
+  await expect(dialog(page).getByRole('alert')).toContainText('元画像を1枚');
+  await expect(apply(page)).toHaveCount(0);
   await originals(page).setInputFiles(extra);
   await expect(apply(page)).toBeVisible();
   expect(await dialog(page).evaluate(el => el.scrollWidth <= el.clientWidth && document.documentElement.scrollWidth <= innerWidth)).toBe(true);

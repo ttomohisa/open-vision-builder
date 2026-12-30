@@ -54,6 +54,7 @@ export function RestoreAnnotations({ examples, onRestore, onClose }: {
   const [candidate, setCandidate] = useState<Project>();
   const [controller] = useState(() => new AbortController());
   const { signal } = controller;
+  const needed = pending ? pending.backup.imageCount - pending.samples.length : 0;
 
   useEffect(() => { dialog.current!.showModal(); }, []);
 
@@ -100,15 +101,18 @@ export function RestoreAnnotations({ examples, onRestore, onClose }: {
     {pending && <>
       <p>{pending.backup.classCount}クラス / 画像{pending.backup.imageCount}枚
         {!!pending.samples.length && `（生成サンプル${pending.samples.length}枚を照合済み）`}</p>
-      {pending.backup.imageCount > pending.samples.length && <>
+      {needed > 0 && <>
         <input hidden type="file" aria-label="復元用の元画像" ref={originals} multiple disabled={loading}
           accept="image/png,image/jpeg,image/webp" onChange={event => {
             const files = Array.from(event.target.files ?? []);
             event.target.value = '';
-            if (files.length) void check(() => pending.backup.restore([...pending.samples, ...files], signal));
+            if (files.length) void check(() => {
+              if (files.length !== needed) throw new Error(`元画像を${needed}枚選んでください。`);
+              return pending.backup.restore([...pending.samples, ...files], signal);
+            });
           }} />
         <div className="restore-line">
-          <strong>2　元画像 {pending.backup.imageCount - pending.samples.length}枚</strong>
+          <strong>2　元画像 {needed}枚</strong>
           <button type="button" onClick={() => originals.current?.click()} disabled={loading}>
             {candidate ? '元画像を選び直す' : '元画像を選ぶ'}
           </button>

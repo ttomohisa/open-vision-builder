@@ -41,8 +41,19 @@
 [#32](https://github.com/ttomohisa/open-vision-builder/pull/32) で、開発画面に「注釈を保存」「注釈を復元」を追加した。[注釈 JSON v1](ARCHITECTURE.md#注釈-json-の手動保存と復元) には画像が入らない。手元の元ファイルを別途保管する。
 
 - [ブラウザ試験](../tests/annotations.browser.spec.ts) で、同名の生成 PNG 2 枚と EXIF 6 の JPEG 1 枚を使った。別の Chromium コンテキストで改名・逆順に選び、同種 2 枠の確認済み、対象なし、未確認の枠、クラス順、各 ID と座標を復元した。そのまま保存した JSON はバイト単位で一致し、枠を直して再確認・再保存できた。
-- 同名の別画像、欠落、重複、破損、未知の版では置換に進まず、キャンセル後にも元の編集と取り消し履歴が残った。照合中に閉じると次の画像には進まなかった。起動後の通信はなく、IndexedDB・ローカルストレージ・セッションストレージは空だった。
-- Node.js 24 の[関連試験](../README.md#開発用の矩形編集と受け渡し試験) 42 件を含む単体 224 件、型検査・ビルド、Python 3.12 の 133 件、Chromium の枠編集 13 件と分類 65 件が成功。実機・他ブラウザは未確認。[DET-04](ROADMAP.md#det-04) の学習入力との接続は未実施。実モデルの検証は始めておらず、G1・実画像 G6 の未達も変わらない。
+- 同名の別画像、欠落、重複、破損、未知の版では置換に進まず、キャンセル後にも元の編集と取り消し履歴が残った。照合中に閉じると次の画像には進まなかった。保存時の読み取り失敗後は同じ内容で再試行できた。起動後の通信はなく、IndexedDB・ローカルストレージ・セッションストレージは空だった。
+- Node.js 24 の[関連試験](../README.md#開発用の矩形編集と受け渡し試験) 42 件を含む単体 224 件、型検査・ビルド、Python 3.12 の 133 件、Chromium の枠編集 14 件と分類 65 件が成功。Playwright の Firefox でも下記の保存関連 6 件が成功した。
+
+```bash
+# ビルドと Playwright Firefox の準備後
+npm run test:browser -- tests/annotations.browser.spec.ts --browser=firefox --grep 'annotation JSON|annotation restore|closing during|generated samples|invalid batch|annotation save'
+```
+
+追加の操作確認は Linux の Chromium 156 と Firefox 157 で行った。生成した 400 × 240 の JPEG（EXIF 6）・PNG・WebP を手元のファイルとして選び、Chromium → Firefox（幅 390 px）→ Chromium（幅 320 px）の順に復元・保存した。元画像のファイル名と選択順を変えても JSON は一致した。組み込みサンプルの再生成結果はブラウザによって異なる可能性がある。
+
+容量の確認には色を変えた 32 × 16 の PNG 64 枚と v1 形式の JSON を使用した。80 文字の名前 1,000 件、各画像に 300 枠、各 ID は 64 文字。Chromium で画像を逆順に選び、19,200 枠を復元し全 5,071,560 バイトを同じ内容で再保存できた。8 MiB を 1 バイト超える JSON は拒否した。実機や大きな写真での速度・メモリは未確認。
+
+これらは注釈ファイルの検証範囲。[DET-04](ROADMAP.md#det-04) の学習入力との接続は未実施。独自クラスの実モデルの検証は始めておらず、G1・実画像 G6 の未達も変わらない。
 
 ## DET-01　確認済みの枠の受け渡し（2026-12-30 UTC）
 
