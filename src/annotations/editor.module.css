@@ -113,7 +113,7 @@
 .tools { gap: 2px; }
 .tools button[aria-pressed=true] { background: var(--selection); color: #a13116; box-shadow: inset 0 -3px var(--action); }
 .magnification { font-variant-numeric: tabular-nums; }
-.quick { display: grid; grid-template-columns: auto minmax(0, 160px); align-items: center; gap: 8px; min-width: 0; white-space: nowrap; font-size: 12px; }
+.quick { display: grid; grid-template-columns: max-content minmax(0, 160px); align-items: center; gap: 8px; min-width: 0; white-space: nowrap; font-size: 12px; }
 .quick span { color: var(--muted); }
 .quick i, .quick select { grid-area: 1 / 2; }
 .quick i { margin-left: 10px; z-index: 1; pointer-events: none; }
@@ -248,6 +248,10 @@
   .empty { min-height: 350px; }
 }
 @container stage (max-width: 720px) {
+  .toolbar { gap: 4px; padding-inline: 8px; }
+  .tools button { gap: 4px; padding-inline: 4px; }
+}
+@container stage (max-width: 655px) {
   .toolbar { flex-wrap: wrap; padding: 4px 10px; gap: 4px; }
   .toolbar .tools { flex: 1; }
   .quick { flex: 1; flex-basis: calc(100% - 138px); }

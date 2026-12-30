@@ -179,7 +179,7 @@ export function ImageStage({ image, drawWith, classes, drawing, selected, tool, 
       <label className={s.quick} style={drawing && accent(classes.indexOf(drawing))}>
         <span>囲むクラス</span>
         {drawing && <i />}
-        <select aria-label="囲むクラス" value={drawing?.id ?? ''} disabled={!drawing}
+        <select aria-label="囲むクラス" title={drawing?.name} value={drawing?.id ?? ''} disabled={!drawing}
           onChange={event => drawWith(classes[event.target.selectedIndex])}>
           {!drawing && <option value="">未登録</option>}
           {classes.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}

@@ -662,6 +662,7 @@ for (const [width, height] of [[1440, 900], [390, 844], [320, 780]]) {
       await page.getByLabel('囲むクラス').selectOption({ label: '果物' });
       await page.evaluate(() => scrollTo(0, 0));
       await visibleInEditor(button(page, '注釈を保存'));
+      await expect(button(page, '注釈を保存')).toHaveAccessibleDescription(/手動保存.*復元には元画像も必要/);
       await visibleInEditor(page.getByLabel('囲むクラス'));
       await visibleInEditor(stage(page));
       // The sample fills the available width except for the corner handles.
@@ -787,6 +788,9 @@ test('keeps the current thumbnail in the strip with long names and two-digit ima
   await expect(thumb(page, 12)).toBeFocused();
   await expect(thumb(page, 12)).toHaveAttribute('aria-current', 'true');
   await visibleInEditor(thumb(page, 12));
+  await page.setViewportSize({ width: 1152, height: 864 });
+  await visibleInEditor(page.getByLabel('囲むクラス'));
+  await visibleInEditor(button(page, '対象なしで確認'));
   await page.setViewportSize({ width: 320, height: 780 });
   await expect.poll(() => inStrip(12), { timeout: 2000 }).toBe(true);
   await button(page, '前の画像').click();

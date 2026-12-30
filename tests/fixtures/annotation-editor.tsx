@@ -47,11 +47,11 @@ function Screen() {
   return <>
     <WorkspaceHeader title="枠編集" development>
       <SaveAnnotations {...{ project, busy, setBusy }} />
-      <button type="button" aria-label="注釈を復元" disabled={busy} onClick={() => setRestoring(true)}>
+      <button type="button" aria-label="注釈を復元" aria-describedby="file-help" disabled={busy} onClick={() => setRestoring(true)}>
         <Icon kind="restore" /><span><span className="file-prefix">注釈を</span>復元</span>
       </button>
     </WorkspaceHeader>
-    <p className="file-help">
+    <p className="file-help" id="file-help">
       <span>クラス・枠・確認状態・画像の照合情報をJSONに手動保存。</span>
       <span>画像は含みません。復元には元画像も必要です。</span>
     </p>

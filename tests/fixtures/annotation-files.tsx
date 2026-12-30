@@ -32,7 +32,8 @@ export function SaveAnnotations({ project, busy, setBusy }: {
   }
 
   return <>
-    <button type="button" aria-label="注釈を保存" disabled={busy || !(project.images.length || project.classes.length)} onClick={save}>
+    <button type="button" aria-label="注釈を保存" aria-describedby="file-help"
+      disabled={busy || !(project.images.length || project.classes.length)} onClick={save}>
       <Icon kind="download" /><span><span className="file-prefix">注釈を</span>保存</span>
     </button>
     {notice && <div className="file-notice" role={notice.error ? 'alert' : 'status'}>
