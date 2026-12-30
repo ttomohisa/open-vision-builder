@@ -43,6 +43,28 @@ WebGPU は安全なコンテキストを必要とし、Worker 内でも adapter 
 
 通常の Worker、WebGPU、WASM のマルチスレッドは別々に判定する。ONNX Runtime Web の WASM マルチスレッドは cross-origin isolation を必要とする。WebGPU 用 Worker は WASM proxy worker と分けて設計する。[ONNX Runtime の設定](https://onnxruntime.ai/docs/tutorials/web/env-flags-and-session-options.html)
 
+### 独自クラスの矩形入力
+
+[RectangleEditor](../src/annotations/RectangleEditor.tsx) は、親から受け取った `Project` を編集し、変更後の値を `onChange` に渡す。画像・クラス・枠にはそれぞれ ID を発行する。ファイル名をキーにせず、同名の画像も別々に扱う。画像は追加分をすべて検証してから反映し、置換は検証と確認の後でその 1 枚に新しい ID を発行する。開発画面はタブのメモリだけを使い、画像、名前、枠を送信・永続化しない。分類の自動保存、ZIP v1、製品画面、学習器には接続しない。
+
+[画像ごとの編集状態](../src/annotations/editor.ts) は次の規則で管理する。
+
+- `unreviewed` は未確認。枠の追加・移動・変形・割り当て変更・削除・取り消し・やり直しでその画像を未確認に戻す。最後の枠を削除しても負例にはならない。
+- `complete` は 1 枠以上で「対象ありで確認」を押した画像、`empty` は 0 枠で「対象なしで確認」を押した画像。履歴は枠の集合だけを持ち、過去の確認を復活させない。
+- クラス名は前後の空白を除き NFC で正規化してから重複を調べる。改名ではクラス ID と順序を維持する。対象クラスの追加は負例を含む確認済み画像をすべて再確認の対象にする。
+- クラス削除では該当する枠を取り除き、枠が減った画像を未確認に戻す。削除したクラスが取り消しややり直しで復活しないよう、関連する画像の枠履歴も消す。最後のクラスを消すと確認済みの負例も未確認に戻す。変更前に影響を表示し、キャンセル時は適用しない。
+
+[描画面](../src/annotations/ImageStage.tsx) は向き補正後の画像全体を基準とする。枠は `{ id, classId, x0, y0, x1, y1 }`。左上を原点として右下までを各軸 0〜1 で表し、幅と高さは正とする。操作位置から余白を除くため、倍率とスクロールを反映した画像の表示矩形を使う。余白からは描き始めず、画像外までドラッグしたときは端に収める。
+
+検出側には [createTargetEncoder](../src/annotations/rectangles.ts) で [DetectionTargets](../src/ml/detection/matching.ts) を渡せる。クラス構成を確定した時点で ID 順のコピーを固定し、同じ変換器を各画像に使う。
+
+```ts
+const encoder = createTargetEncoder(project.classes.map(c => c.id), queries);
+const targets = encoder.toDetectionTargets(image);
+```
+
+`labels` は固定順の 0 始まりの `Int32Array`。`boxes` は枠ごとに `(x0+x1)/2, (y0+y1)/2, x1-x0, y1-y0` を並べた正規化済み `Float32Array`。未確認、確認と枠数の矛盾、未知クラス、ID 重複、不正な座標や面積、クエリ数超過は例外とし、枠を間引かない。クエリ数は 1〜300（省略時 300）。両配列が空になるのは明示した `empty` だけ。画像全体を伸縮する前提で、切り抜きや余白を含む前処理には別途変換が必要になる。
+
 ## 3. ローカル保存・バックアップ・再開
 
 分類の手動バックアップ（PR #9）は、元画像・ラベル・train/test 割当・学習設定を含むプロジェクト ZIP v1 を使う。復元前に中央目録のサイズ、manifest、各画像の SHA-256 とデコードを検証し、利用者の確認後に現在の作業を置き換える。サンプルの適用も、作業中は確認を受けてからクラス・画像を置き換え、学習結果を無効化する。
