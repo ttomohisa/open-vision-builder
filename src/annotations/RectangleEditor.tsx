@@ -1,7 +1,9 @@
-import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { Icon } from '../workspace/Icon';
+import { ImageNavigation, navigateImages } from '../workspace/Workspace';
 import { inspectOriginals } from './backup';
 import { ImageStage, type Tool } from './ImageStage';
-import { accent, Icon, Preview } from './visuals';
+import { accent, Preview } from './visuals';
 import {
   editBox, newImage, planRemoval, replaceWork, reviewImage, saveCategory, stepHistory,
   type Category, type ImageWork, type Project,
@@ -11,6 +13,84 @@ import s from './editor.module.css';
 
 const reviews = { unreviewed: '未確認', complete: '対象あり確認済み', empty: '対象なし確認済み' };
 const accept = 'image/png,image/jpeg,image/webp';
+
+function ImageStrip({ images, index, onMove, onOpen }: {
+  images: Project['images']; index: number; onMove: (i: number) => void; onOpen: () => void;
+}) {
+  const strip = useRef<HTMLDivElement>(null);
+  const active = useRef<HTMLButtonElement>(null);
+
+  // Keep the active thumbnail in view without scrolling the whole page away from the image.
+  useLayoutEffect(() => {
+    const list = strip.current;
+    const button = active.current;
+    if (!list || !button) return;
+    const reveal = () => {
+      const item = button.getBoundingClientRect();
+      const frame = list.getBoundingClientRect();
+      list.scrollBy({
+        top: Math.min(0, item.top - frame.top) + Math.max(0, item.bottom - frame.bottom),
+        left: Math.min(0, item.left - frame.left) + Math.max(0, item.right - frame.right),
+      });
+    };
+    reveal();
+    // The vertical column becomes a horizontal strip on smaller screens.
+    const observer = new ResizeObserver(reveal);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [images[index]?.id]);
+
+  return <div className={s.thumbnails} ref={strip}>
+    {images.map((item, i) => <button key={item.id} type="button" ref={index === i ? active : null} aria-current={index === i}
+      onKeyDown={event => navigateImages(event, { index: i, count: images.length, onMove: to => {
+        onMove(to);
+        strip.current?.querySelectorAll('button')[to].focus({ preventScroll: true });
+      } })}
+      onClick={() => { onMove(i); onOpen(); }}
+      aria-label={`画像${i + 1} ${item.file.name} ${reviews[item.review]} 枠${item.boxes.length}個`}>
+      <Preview file={item.file} alt="" loading="lazy" />
+      <span><strong title={item.file.name}>{i + 1}. {item.file.name}</strong>
+        <small data-review={item.review}>{reviews[item.review]} · {item.boxes.length}枠</small></span>
+    </button>)}
+    {!images.length && <p>追加した画像をここで切り替えられます。</p>}
+  </div>;
+}
+
+function ReviewBar({ images, index, reviewed, onCreate, onReview, onAdvance }: {
+  images: Project['images']; index: number; reviewed: number;
+  onCreate?: () => void; onReview: () => void; onAdvance: (i: number) => void;
+}) {
+  const current = images[index];
+  const confirmed = current.review !== 'unreviewed';
+  const remaining = images.length - reviewed;
+  const progress = remaining ? `未確認 ${remaining}枚` : 'すべて確認済み';
+  const after = images.findIndex((item, i) => i > index && item.review === 'unreviewed');
+  const next = after < 0 ? images.findIndex(item => item.review === 'unreviewed') : after;
+
+  return <div className={s.reviewBar}>
+    <div className={s.progress}>
+      <strong aria-live="polite">{progress}</strong>
+      <progress max={images.length} value={reviewed} aria-label="確認の進捗" aria-valuetext={progress} />
+    </div>
+    <div className={s.state}>
+      <strong data-review={current.review}>{reviews[current.review]} · {current.boxes.length}枠</strong>
+      <p>{onCreate ? 'まず対象の名前を登録します。'
+        : confirmed ? '枠を編集すると未確認に戻ります。'
+          : current.boxes.length ? 'すべての対象を囲んでください。' : '対象がない場合だけ確認してください。'}</p>
+    </div>
+    <div className={s.actions}>
+      {onCreate ? <button type="button" className={s.primary} onClick={onCreate}>クラスを作成</button>
+        : <button type="button" className={confirmed ? undefined : s.primary} onClick={onReview}>
+          {confirmed ? '確認を解除' : <><Icon kind="check" />{current.boxes.length ? '対象ありで確認' : '対象なしで確認'}</>}
+        </button>}
+      {confirmed && next >= 0 && <button type="button" className={s.primary}
+        aria-label={`次の未確認へ 画像${next + 1} ${images[next].file.name}`}
+        title={images[next].file.name} onClick={() => onAdvance(next)}>
+        次の未確認へ · 画像{next + 1}<Icon kind="next" />
+      </button>}
+    </div>
+  </div>;
+}
 
 interface Props {
   project: Project;
@@ -32,10 +112,12 @@ export function RectangleEditor({ project, onChange, busy, setBusy, exampleImage
   const add = useRef<HTMLInputElement>(null);
   const replace = useRef<HTMLInputElement>(null);
   const field = useRef<HTMLInputElement>(null);
+  const work = useRef<HTMLElement>(null);
   const current = images.find(image => image.id === currentId) ?? images[0];
   const selected = current?.boxes.find(box => box.id === selectedId);
   const drawing = classes.find(item => item.id === drawingId) ?? classes[0];
   const reviewed = images.filter(image => image.review !== 'unreviewed').length;
+  const index = images.indexOf(current);
 
   function fail(reason: unknown) {
     setError(reason instanceof Error ? reason.message : '操作を完了できませんでした。');
@@ -46,6 +128,11 @@ export function RectangleEditor({ project, onChange, busy, setBusy, exampleImage
     select(undefined);
     chooseTool('draw');
     setError('');
+  }
+
+  function focusEditor() {
+    work.current?.focus({ preventScroll: true });
+    work.current?.scrollIntoView({ block: 'nearest' });
   }
 
   async function load(read: () => Promise<File[]>, replacing?: ImageWork) {
@@ -87,6 +174,7 @@ export function RectangleEditor({ project, onChange, busy, setBusy, exampleImage
         const negatives = images.filter(item => item.review === 'empty').length;
         if (reviewed && !window.confirm(`対象「${category.name}」を追加しますか？\n新しい対象を探すため、確認済み${reviewed}枚（対象なし${negatives}枚を含む）を未確認に戻します。枠と操作履歴は残ります。`)) return;
         drawWith(category);
+        if (!classes.length && current) focusEditor();
       }
       onChange(next);
       setError('');
@@ -163,53 +251,31 @@ export function RectangleEditor({ project, onChange, busy, setBusy, exampleImage
     <div className={s.layout} inert={busy}>
       <section className={s.film} aria-label="画像一覧">
         <div className={s.heading}><h2>画像 <small>{images.length}</small></h2>
-          <button type="button" className={s.addImages} onClick={() => add.current?.click()}><Icon name="add" />画像を追加</button>
+          <button type="button" className={s.addImages} onClick={() => add.current?.click()}><Icon kind="plus" />画像を追加</button>
         </div>
-        {images.length > 0 && <div className={s.progress}>
-          <progress max={images.length} value={reviewed} aria-label="確認の進捗" />
-          {reviewed} / {images.length} 枚を確認
-        </div>}
-        <div className={s.thumbnails}>
-          {images.map((item, i) => <button key={item.id} type="button" aria-current={current.id === item.id}
-            onClick={() => showImage(item.id)} aria-label={`画像${i + 1} ${item.file.name} ${reviews[item.review]} 枠${item.boxes.length}個`}>
-            <Preview file={item.file} alt="" loading="lazy" />
-            <span><strong title={item.file.name}>{i + 1}. {item.file.name}</strong>
-              <small data-review={item.review}>{reviews[item.review]} · {item.boxes.length}枠</small></span>
-          </button>)}
-          {!images.length && <p>追加した画像をここで切り替えられます。</p>}
-        </div>
+        <ImageStrip images={images} index={index} onMove={i => showImage(images[i].id)}
+          onOpen={() => { if (work.current!.getBoundingClientRect().top < 0) focusEditor(); }} />
       </section>
-      <section className={s.work} aria-label="矩形の編集">
+      <section ref={work} tabIndex={-1} className={s.work} aria-label="矩形の編集">
         {!current ? <div className={s.empty}>
-          <Icon name="image" />
+          <Icon kind="image" />
           <h2>囲みたい画像を選びます</h2>
           <p>PNG・JPEG・WebPを複数選べます。<br/>1枚20 MiB・1600万画素以下、合計64枚まで。</p>
           <button className={s.primary} type="button" onClick={() => add.current?.click()}>手元の画像を選ぶ</button>
-          {exampleImages && <button type="button" onClick={() => void load(exampleImages)}>生成サンプルを試す</button>}
+          {exampleImages && <button type="button" onClick={() => void load(exampleImages)}><Icon kind="stack" />生成サンプルを試す</button>}
         </div> : <>
           <div className={s.fileBar}>
+            <ImageNavigation index={index} count={images.length} onMove={i => showImage(images[i].id)} />
             <strong title={current.file.name}>{current.file.name}</strong>
-            {drawing && <label className={s.quick} style={accent(classes.indexOf(drawing))}>
-              <i /> <span>囲むクラス</span>
-              <select aria-label="囲むクラス" value={drawing.id} onChange={event => drawWith(classes[event.target.selectedIndex])}>
-                {classes.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-              </select>
-            </label>}
             <button type="button" aria-label="画像を置換" title="画像を置換" onClick={() => replace.current?.click()}>
-              <Icon name="replace" /><span>画像を置換</span>
+              <Icon kind="replace" /><span>画像を置換</span>
             </button>
           </div>
-          <ImageStage key={current.id} {...{ classes, drawing, selected, tool, chooseTool, select, commit, step }} image={current} />
-          <div className={s.reviewBar}>
-            <div><strong data-review={current.review}>{reviews[current.review]}</strong>
-              <p>{current.review !== 'unreviewed' ? '枠や割り当てを編集すると未確認に戻ります。'
-                : current.boxes.length ? '対象をすべて囲んだら確認してください。' : '対象が写っていない場合だけ確認してください。'}</p>
-            </div>
-            {!drawing ? <button type="button" className={s.primary} onClick={() => field.current?.focus()}>クラスを作成</button>
-              : <button type="button" className={current.review === 'unreviewed' ? s.primary : ''} onClick={review}>
-                {current.review === 'unreviewed' ? <><Icon name="check" />{current.boxes.length ? '対象ありで確認' : '対象なしで確認'}</> : '確認を解除'}
-              </button>}
-          </div>
+          <ImageStage key={current.id} image={current}
+            {...{ classes, drawing, drawWith, selected, tool, chooseTool, select, commit, step }} />
+          <ReviewBar images={images} index={index} reviewed={reviewed} onReview={review}
+            onCreate={drawing ? undefined : () => field.current?.focus()}
+            onAdvance={i => { showImage(images[i].id); focusEditor(); }} />
         </>}
       </section>
       <div className={s.side}>
@@ -225,15 +291,15 @@ export function RectangleEditor({ project, onChange, busy, setBusy, exampleImage
           <div className={s.categories}>
             {classes.map((item, i) => <div key={item.id} style={accent(i)}>
               <button type="button" aria-pressed={drawing?.id === item.id} onClick={() => drawWith(item)}>
-                <i /><span title={item.name}>{item.name}</span>{item.id === drawing?.id && <Icon name="check" />}</button>
+                <i /><span title={item.name}>{item.name}</span>{item.id === drawing?.id && <Icon kind="check" />}</button>
               <button type="button" aria-label={`${item.name}を改名`} title="改名"
-                onClick={() => { setRenaming(item.id); setName(item.name); setError(''); field.current?.focus(); }}><Icon name="edit" /></button>
+                onClick={() => { setRenaming(item.id); setName(item.name); setError(''); field.current?.focus(); }}><Icon kind="edit" /></button>
               <button type="button" className={s.danger} aria-label={`${item.name}を削除`} title="クラスを削除"
-                onClick={() => removeClass(item)}><Icon name="delete" /></button>
+                onClick={() => removeClass(item)}><Icon kind="trash" /></button>
             </div>)}
           </div>
         </section>
-        <section aria-label="枠一覧">
+        <section className={s.inspector} aria-label="枠一覧">
           <h2>この画像の枠 <small>{current?.boxes.length ?? 0}</small></h2>
           <p>{current?.boxes.length ? '重なった枠も一覧から選択できます。' : '囲んだ対象が一覧に並びます。'}</p>
           <div className={s.boxes}>
@@ -241,7 +307,7 @@ export function RectangleEditor({ project, onChange, busy, setBusy, exampleImage
               const index = classes.findIndex(item => item.id === box.classId);
               return <button type="button" key={box.id} aria-pressed={selected?.id === box.id} style={accent(index)}
                 onClick={() => { select(box.id); chooseTool('select'); }}>
-                <b>{i + 1}</b><span>{classes[index].name}</span><Icon name="select" />
+                <b>{i + 1}</b><span>{classes[index].name}</span>{selected?.id === box.id && <Icon kind="check" />}
               </button>;
             })}
           </div>
@@ -252,7 +318,7 @@ export function RectangleEditor({ project, onChange, busy, setBusy, exampleImage
               </select>
             </label>
             <button type="button" className={s.danger} onClick={() => { changeImage(editBox(current, selected.id, null)); select(undefined); }}>
-              <Icon name="delete" />枠を削除</button>
+              <Icon kind="trash" />枠を削除</button>
           </div>}
         </section>
       </div>

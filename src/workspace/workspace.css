@@ -1,0 +1,116 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+  font-synthesis: weight;
+  -webkit-font-smoothing: antialiased;
+  --navy: #202328;
+  --muted: #60656c;
+  --line: #dedfdf;
+  --surface: #f5f6f6;
+  --teal: #087372;
+  --action: #c43c1e;
+  --action-hover: #a53017;
+  --selection: #fff1e9;
+  --gutter: clamp(20px, 2.5vw, 48px);
+  background: var(--surface);
+  color: var(--navy);
+  font-size: 14px;
+  line-height: 1.55;
+  scroll-padding-block: 16px;
+}
+* { box-sizing: border-box; }
+body, h1, h2, h3, p, dl, dd { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button, summary { cursor: pointer; }
+button:disabled, button[aria-disabled="true"] { cursor: not-allowed; }
+button { touch-action: manipulation; }
+a { color: inherit; text-underline-offset: 3px; }
+svg { width: 18px; height: 18px; flex: none; }
+h2 { font-size: 18px; line-height: 1.4; }
+h3 { font-size: 15px; }
+:focus-visible, .file-picker:focus-within { outline: 3px solid #277bca; outline-offset: 2px; }
+
+.site-header { color: white; background: #202327; }
+.header-inner {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+.brand, .local-badge, .storage-link, .header-inner button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.brand { font-size: 17px; font-weight: 650; letter-spacing: -.45px; }
+.brand svg { width: 27px; height: 27px; }
+.site-header h1 {
+  padding-left: 18px;
+  border-left: 1px solid #54575c;
+  margin-left: 8px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.site-header small { color: #bec2c7; font-size: 12px; }
+.header-actions { display: flex; align-items: center; gap: inherit; margin-left: auto; }
+.local-badge { margin-right: 10px; color: #d3d6da; font-size: 12px; gap: 5px; }
+.local-badge svg { width: 16px; }
+.storage-link, .header-inner button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #62666a;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  background: transparent;
+}
+.storage-link:hover, .header-inner button:enabled:hover { background: #383c41; }
+.header-inner button:disabled { opacity: .55; }
+.header-inner :focus-visible, .image-viewer :focus-visible { outline-color: #ffac83; }
+.storage-link.blocked { color: #ffdeb0; border-color: #eeb573; }
+
+.image-navigation { display: flex; align-items: center; flex: none; font-variant-numeric: tabular-nums; }
+.image-navigation span { text-align: center; min-width: 4.4em; font-size: 13px; font-weight: 600; }
+.image-navigation button {
+  display: grid;
+  place-items: center;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: 5px;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+}
+.image-navigation button:not([aria-disabled=true]):hover { background: #8882; }
+.image-navigation button[aria-disabled=true] { opacity: .38; }
+@media (max-width: 1100px) {
+  :root { --gutter: 20px; }
+}
+@media (max-width: 760px) {
+  :root { --gutter: 12px; }
+  .header-inner { min-height: 50px; gap: 7px; }
+  .brand { font-size: 15px; }
+  .brand svg { width: 24px; height: 24px; }
+  .local-badge { display: none; }
+  .site-header h1 { margin-left: 2px; padding-left: 10px; font-size: 13px; }
+  .storage-link, .header-inner button { min-height: 38px; padding-inline: 9px; gap: 5px; }
+  .image-navigation button { width: 42px; height: 42px; }
+}
+@media (max-width: 540px) {
+  .header-inner:has(small) .brand span { display: none; }
+  .site-header:has(small) h1 { margin-left: 0; padding: 0; border: none; }
+}
+@media (max-width: 380px) {
+  :root { --gutter: 9px; }
+  .header-inner { gap: 5px; }
+  .brand span { display: none; }
+  .site-header h1 { border: none; margin-left: 0; padding: 0; font-size: 14px; }
+  .site-header small { font-size: 11px; }
+  .storage-link, .header-inner button { padding-inline: 7px; }
+  .image-navigation span { min-width: 3.7em; }
+}

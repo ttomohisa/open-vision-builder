@@ -1,30 +1,3 @@
-:root {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
-  font-synthesis: weight;
-  -webkit-font-smoothing: antialiased;
-  --navy: #242629;
-  --muted: #62676b;
-  --line: #dedfdf;
-  --teal: #087372;
-  --action: #ca3c20;
-  --gutter: clamp(20px, 3vw, 48px);
-  background: #f5f6f6;
-  color: var(--navy);
-  font-size: 14px;
-  line-height: 1.55;
-  scroll-padding-block: 16px;
-}
-
-* { box-sizing: border-box; }
-body, h1, h2, h3, p, dl, dd { margin: 0; }
-button, input { font: inherit; color: inherit; }
-button, summary { cursor: pointer; }
-button:disabled { cursor: not-allowed; }
-a { color: inherit; text-underline-offset: 3px; }
-svg { width: 18px; height: 18px; flex: none; }
-h2 { font-size: 18px; line-height: 1.4; }
-h3 { font-size: 15px; }
-:focus-visible, .file-picker:focus-within { outline: 3px solid #3279b4; outline-offset: 2px; }
 .button {
   display: inline-flex;
   align-items: center;
@@ -33,13 +6,13 @@ h3 { font-size: 15px; }
   min-height: 40px;
   padding: 8px 14px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 6px;
   font-size: 14px;
   font-weight: 650;
   line-height: 1.5;
 }
 .button-primary { min-height: 46px; background: var(--action); color: white; font-size: 15px; }
-.button-primary:hover:enabled { background: #b33117; }
+.button-primary:hover:enabled { background: var(--action-hover); }
 .button-primary:disabled { background: #e7e8e8; color: #6b6f73; }
 .button-secondary { color: #343739; background: white; border-color: #cfd1d2; }
 .button-secondary:enabled:hover { border-color: #969b9e; background: #f9fafa; }
@@ -47,38 +20,25 @@ h3 { font-size: 15px; }
 .text-button { padding: 4px 0; border: 0; background: transparent; color: #41474c; text-decoration: underline; text-underline-offset: 3px; }
 .text-button:hover, .result-title a:hover { color: var(--action); }
 
-/* Header and shared workspace */
-.site-header { color: white; background: #232527; }
-.header-inner, .workbench, .site-footer { max-width: 1520px; margin: 0 auto; padding-inline: var(--gutter); }
-.header-inner { display: flex; align-items: center; gap: 18px; min-height: 56px; }
-.brand, .local-badge, .storage-link { display: inline-flex; align-items: center; gap: 8px; }
-.brand { font-size: 17px; font-weight: 650; letter-spacing: -.35px; }
-.brand-mark { display: grid; place-items: center; width: 23px; height: 23px; position: relative; }
-.brand-mark::before, .brand-mark::after {
-  position: absolute;
-  content: "";
-  inset: 0;
-  border: 2px solid currentColor;
-  border-radius: 5px;
-  clip-path: polygon(0 0, 35% 0, 35% 35%, 0 35%, 0 65%, 35% 65%, 35% 100%, 0 100%);
-}
-.brand-mark::after { transform: rotate(180deg); }
-.brand-mark i { width: 10px; height: 10px; border-radius: 2px; background: #ff6547; }
-.site-header h1 { margin-right: auto; padding-left: 18px; border-left: 1px solid #545659; font-size: 14px; font-weight: 500; color: #e1e1e2; }
-.local-badge { font-size: 12px; color: #d4d6d7; gap: 6px; }
-.storage-link { font-size: 13px; border: 1px solid #626568; padding: 6px 12px; border-radius: 7px; text-decoration: none; }
-.storage-link:hover { background: #393d40; }
-.storage-link.blocked { color: #fff1c5; border-color: #f1ce89; }
+/* Classification workspace */
+.workbench, .site-footer { max-width: 1680px; margin: 0 auto; }
 .workbench {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 332px;
-  gap: 26px;
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 25vw, 384px);
   align-items: start;
-  padding-block: 26px;
 }
-.site-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding-bottom: 22px; font-size: 12px; color: var(--muted); }
+.work-area {
+  background: white;
+  padding: 24px var(--gutter) 32px;
+  border-right: 1px solid var(--line);
+  min-height: calc(100dvh - 110px);
+}
+.sidebar { padding: 28px clamp(20px, 2vw, 32px); }
+.sidebar section + section { padding-top: 22px; border-top: 1px solid #d5d6d7; }
+#storage:focus-visible { outline-offset: 6px; }
+.site-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 16px var(--gutter); border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 .site-footer span:first-child { margin-right: auto; }
-.panel { border: 1px solid var(--line); border-radius: 12px; background: white; padding: 20px; box-shadow: 0 2px 3px #1f242904; }
+.result-panel { border-bottom: 1px solid var(--line); padding-bottom: 24px; }
 .panel, .inline-error, .comparison-note { overflow-wrap: anywhere; }
 .work-area, .sidebar { min-width: 0; }
 .dataset-heading, .dataset-footer { display: flex; align-items: center; gap: 14px; }
@@ -87,7 +47,7 @@ h3 { font-size: 15px; }
 .image-count { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .sample-button { margin-left: auto; }
 .start-hint { color: #505459; margin: -4px 0 16px; }
-.dataset-footer { margin-top: 16px; justify-content: space-between; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+.dataset-footer { padding-top: 18px; border-top: 1px solid var(--line); justify-content: space-between; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
 .dataset-footer span { font-weight: 400; color: var(--muted); font-size: 12px; }
 .inline-error, .comparison-note { padding: 10px 12px; border-radius: 6px; font-size: 13px; }
 .inline-error { color: #932e21; background: #fff1ed; }
@@ -96,7 +56,7 @@ h3 { font-size: 15px; }
 .status-notice, .readiness-note { margin-top: 12px; font-size: 13px; color: #505459; }
 
 /* Training and local storage */
-.sidebar { display: grid; gap: 16px; font-size: 13px; }
+.sidebar { display: grid; gap: 24px; font-size: 13px; }
 .sidebar .inline-error { margin-top: 10px; }
 .dataset-totals { display: grid; grid-template-columns: repeat(3, 1fr); margin: 16px 0; }
 .dataset-totals div { display: grid; gap: 2px; text-align: center; }
@@ -172,9 +132,8 @@ progress { width: 100%; height: 9px; accent-color: var(--action); }
 }
 
 @media (max-width: 1100px) {
-  :root { --gutter: 20px; }
-  .workbench { grid-template-columns: minmax(0, 1fr) 298px; gap: 16px; }
-  .panel { padding: 16px; }
+  .workbench { grid-template-columns: minmax(0, 1fr) 298px; }
+  .sidebar { padding-inline: 16px; }
 }
 
 @media (max-width: 900px) {
@@ -186,7 +145,9 @@ progress { width: 100%; height: 9px; accent-color: var(--action); }
     scroll-padding-block: 12px;
   }
   .app-shell:has(dialog[open]) { overflow: hidden; }
-  .workbench { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-block: 18px; }
+  .workbench { grid-template-columns: minmax(0, 1fr); }
+  .work-area { border: none; border-bottom: 1px solid var(--line); padding-block: 18px; min-height: 0; }
+  .sidebar { padding: 24px max(16px, var(--gutter)); }
   .training-actions {
     position: fixed;
     z-index: 3;
@@ -206,7 +167,7 @@ progress { width: 100%; height: 9px; accent-color: var(--action); }
     padding: 4px 10px;
     border: 1px solid var(--line);
     background: white;
-    border-radius: 8px;
+    border-radius: 6px;
     font-size: 13px;
     font-weight: 600;
   }
@@ -216,23 +177,15 @@ progress { width: 100%; height: 9px; accent-color: var(--action); }
 }
 
 @media (max-width: 650px) {
-  :root { --gutter: 12px; }
-  .header-inner { min-height: 48px; gap: 12px; }
-  .brand { font-size: 15px; gap: 7px; }
-  .brand-mark { width: 20px; height: 20px; }
-  .brand-mark i { width: 8px; height: 8px; }
-  .local-badge { display: none; }
-  .site-header h1 { padding-left: 12px; font-size: 13px; }
-  .storage-link { padding: 6px 8px; font-size: 12px; }
-  .workbench { padding-block: 14px 20px; }
+  .work-area { padding-block: 12px 18px; }
   .dataset-heading { margin-bottom: 12px; gap: 9px; }
   .dataset-heading h2 { font-size: 18px; }
   .image-count { font-size: 12px; }
   .sample-button { min-height: 36px; padding: 6px 9px; font-size: 13px; gap: 5px; }
   .sample-button svg { width: 16px; }
   .start-hint { font-size: 13px; margin: 0 0 12px; }
-  .dataset-footer { gap: 10px; margin-top: 12px; }
-  .result-panel { padding: 14px 12px; }
+  .dataset-footer { gap: 10px; padding-top: 12px; }
+  .result-panel { padding-bottom: 14px; }
   .training-actions { gap: 6px; }
   .dock-link { padding: 4px 8px; }
   .training-actions:has(.warning) .dock-link svg { display: none; }
@@ -241,11 +194,6 @@ progress { width: 100%; height: 9px; accent-color: var(--action); }
 }
 
 @media (max-width: 360px) {
-  :root { --gutter: 9px; }
-  .header-inner { gap: 6px; }
-  .site-header h1 { padding-left: 6px; font-size: 12px; }
-  .brand { font-size: 13px; gap: 5px; }
-  .storage-link { padding-inline: 5px; }
   .dataset-heading { gap: 7px; }
   .dataset-heading h2 { font-size: 16px; }
   .sample-button svg { display: none; }

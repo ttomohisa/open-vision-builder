@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { readAnnotations, saveAnnotations } from '../../src/annotations/backup';
 import type { Project } from '../../src/annotations/editor';
-import { Icon } from '../../src/annotations/visuals';
+import { Icon } from '../../src/workspace/Icon';
 
 type Backup = Awaited<ReturnType<typeof readAnnotations>>;
 
@@ -32,8 +32,9 @@ export function SaveAnnotations({ project, busy, setBusy }: {
   }
 
   return <>
-    <button type="button" disabled={busy || !(project.images.length || project.classes.length)} onClick={save}>
-      <Icon name="download" />注釈を保存
+    <button type="button" aria-label="注釈を保存" aria-describedby="file-help"
+      disabled={busy || !(project.images.length || project.classes.length)} onClick={save}>
+      <Icon kind="download" /><span><span className="file-prefix">注釈を</span>保存</span>
     </button>
     {notice && <div className="file-notice" role={notice.error ? 'alert' : 'status'}>
       {notice.error || '注釈JSONのダウンロードを開始しました。元画像も保管してください。'}

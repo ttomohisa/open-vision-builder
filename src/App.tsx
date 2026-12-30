@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ImageRows } from './workspace/ImageRows';
+import { WorkspaceHeader } from './workspace/Workspace';
 import { Icon } from './workspace/Icon';
 import { ResultPanel, type Result } from './workspace/ResultPanel';
 import { correctEvaluationLabel } from './results/evaluation-label';
@@ -519,16 +520,11 @@ export default function App() {
     <div className="app-shell" onDragOver={event => {
       if (event.dataTransfer.types.includes('Files')) event.preventDefault();
     }} onDrop={event => event.preventDefault()}>
-      <header className="site-header" id="top">
-        <div className="header-inner">
-          <div className="brand"><span className="brand-mark" aria-hidden="true"><i /></span>Open Vision Builder</div>
-          <h1>画像分類</h1>
-          <span className="local-badge"><Icon kind="shield" />画像はこの端末で処理</span>
-          <a href="#storage" className={storageBlocked ? 'storage-link blocked' : 'storage-link'}>
-            {storageBlocked ? '保存停止' : '保存・復元'}
-          </a>
-        </div>
-      </header>
+      <WorkspaceHeader title="画像分類">
+        <a href="#storage" className={storageBlocked ? 'storage-link blocked' : 'storage-link'}>
+          <Icon kind="folder" />{storageBlocked ? '保存停止' : '保存・復元'}
+        </a>
+      </WorkspaceHeader>
 
       <main className="workbench">
         <div className="work-area">
