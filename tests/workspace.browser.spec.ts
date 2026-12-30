@@ -260,3 +260,25 @@ test('the narrow dock leads to the persistent conflict reason and the recovery c
   await page.reload();
   await expect(page.getByLabel('クラス1の名前')).toHaveValue('先に保存');
 });
+
+test.describe('touch controls on a narrow screen', () => {
+  test.use({ hasTouch: true, isMobile: true, deviceScaleFactor: 2, viewport: { width: 320, height: 780 } });
+
+  test('marks the last viewed image and reaches the project backup from the header', async ({ page }) => {
+    await page.goto('./');
+    await page.getByRole('button', { name: 'サンプルで試す' }).tap();
+    const photos = page.locator('#dataset .thumbnail');
+    await photos.first().tap();
+    const viewer = page.getByRole('dialog', { name: '画像を拡大表示' });
+    await viewer.getByRole('button', { name: '次の画像' }).tap();
+    await expect(viewer.getByAltText('warm-2.png')).toBeVisible();
+    await viewer.getByRole('button', { name: '拡大表示を閉じる' }).tap();
+    await expect(photos.first()).toBeFocused();
+    await expect(photos.nth(1)).toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('.thumbnail[aria-current="true"]')).toHaveCount(1);
+    await page.getByRole('link', { name: '保存・復元' }).tap();
+    await expect(page.locator('#storage')).toBeFocused();
+    expect(await fullyVisible(page.getByRole('button', { name: 'プロジェクトをバックアップ' }))).toBe(1);
+    await checkWidth(page);
+  });
+});

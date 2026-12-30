@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import type { Sample, Split } from '../protocol';
 import { MAX_IMAGES } from '../project-images';
 import { Icon } from './Icon';
+import { ImageNavigation, navigateImages } from './Workspace';
 import './images.css';
 
 type Photo = Pick<Sample, 'id' | 'name' | 'label' | 'split'> & { preview: string };
@@ -20,51 +21,29 @@ interface Props {
 const title = { train: '学習用', test: '評価用' };
 
 function Viewer({ images, labels, initial, close }: {
-  images: Photo[]; labels: string[]; initial: number; close: () => void;
+  images: Photo[]; labels: string[]; initial: number; close: (id: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(initial);
   const photo = images[index];
-  const step = (n: number) => setIndex(i => Math.max(0, Math.min(i + n, images.length - 1)));
+  const navigation = { index, count: images.length, onMove: setIndex };
   useLayoutEffect(() => {
     const element = dialog.current!;
     element.showModal();
     return () => element.close();
   }, []);
 
-  function navigationButton(direction: -1 | 1) {
-    const previous = direction === -1;
-    const atEnd = previous ? index === 0 : index === images.length - 1;
-    // Native disabled would blur the active button and lose arrow keys at the first or last image.
-    return <button type="button" aria-label={previous ? '前の画像' : '次の画像'}
-      aria-disabled={atEnd} tabIndex={atEnd ? -1 : 0} onClick={atEnd ? undefined : event => {
-        event.currentTarget.focus({ preventScroll: true });
-        step(direction);
-      }}>
-      <Icon kind={previous ? 'previous' : 'next'} />
-    </button>;
-  }
-
-  return <dialog ref={dialog} className="image-viewer" aria-label="画像を拡大表示" onCancel={close}
-    onKeyDown={event => {
-      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-        event.preventDefault();
-        step(event.key === 'ArrowRight' ? 1 : -1);
-      }
-    }}>
+  return <dialog ref={dialog} className="image-viewer" aria-label="画像を拡大表示"
+    onCancel={() => close(photo.id)} onKeyDown={event => navigateImages(event, navigation)}>
     <div className="viewer-heading">
       <strong>{labels[photo.label] || `クラス${photo.label + 1}`}</strong>
       <span>{title[photo.split]}</span>
-      <button type="button" aria-label="拡大表示を閉じる" onClick={close}><Icon kind="close" /></button>
+      <button type="button" aria-label="拡大表示を閉じる" onClick={() => close(photo.id)}><Icon kind="close" /></button>
     </div>
     <img src={photo.preview} alt={photo.name} />
     <div className="viewer-caption">
-      {navigationButton(-1)}
-      <div aria-live="polite" aria-atomic="true">
-        <bdi>{photo.name}</bdi>
-        <span>{index + 1} / {images.length} 枚</span>
-      </div>
-      {navigationButton(1)}
+      <bdi aria-live="polite" title={photo.name}>{photo.name}</bdi>
+      <ImageNavigation {...navigation} />
     </div>
   </dialog>;
 }
@@ -75,10 +54,11 @@ interface GroupProps extends Pick<Props, 'disabled' | 'add' | 'remove'> {
   index: number;
   split: Split;
   full: boolean;
+  lastViewed?: string;
   view: (image: Photo) => void;
 }
 
-function ImageGroup({ group, label, index, split, full, disabled, add, remove, view }: GroupProps) {
+function ImageGroup({ group, label, index, split, full, disabled, add, remove, lastViewed, view }: GroupProps) {
   const [dragging, setDragging] = useState(false);
   const empty = group.length === 0;
   const name = `クラス${index + 1}の${title[split]}画像を追加`;
@@ -117,12 +97,14 @@ function ImageGroup({ group, label, index, split, full, disabled, add, remove, v
     {empty ? picker : <ul className="thumbnail-list" aria-label={`${label}の${title[split]}画像`}>
       {group.map((photo, i) => <li key={photo.id}>
         <button type="button" className="thumbnail" title={photo.name} disabled={disabled}
+          aria-current={lastViewed === photo.id}
           aria-label={`${title[split]}${i + 1}枚目の${photo.name}を拡大`} onClick={event => {
             // Safari does not always focus a clicked button. The dialog restores this focus on close.
             event.currentTarget.focus({ preventScroll: true });
             view(photo);
           }}>
           <img src={photo.preview} alt={photo.name} draggable={false} />
+          {lastViewed === photo.id && <span className="last-viewed" title="最後に拡大した画像"><Icon kind="zoom" /></span>}
         </button>
         <div className="thumbnail-caption">
           <bdi title={photo.name}>{photo.name}</bdi>
@@ -135,6 +117,7 @@ function ImageGroup({ group, label, index, split, full, disabled, add, remove, v
 }
 
 export function ImageRows({ labels, trimmedLabels, samples, disabled, rename, removeClass, add, remove }: Props) {
+  const [lastViewed, setLastViewed] = useState<string>();
   const [viewing, setViewing] = useState<Photo | null>(null);
   const rows = labels.map((_, i) => ({
     train: samples.filter(photo => photo.label === i && photo.split === 'train'),
@@ -158,8 +141,11 @@ export function ImageRows({ labels, trimmedLabels, samples, disabled, rename, re
       </div>
       {(['train', 'test'] as const).map(split => <ImageGroup key={split} index={i} split={split}
         label={label || `クラス${i + 1}`} group={rows[i][split]} full={samples.length >= MAX_IMAGES}
-        disabled={disabled} add={add} remove={remove} view={setViewing} />)}
+        disabled={disabled} add={add} remove={remove} lastViewed={lastViewed} view={setViewing} />)}
     </article>)}
-    {viewing && <Viewer images={images} labels={labels} initial={images.indexOf(viewing)} close={() => setViewing(null)} />}
+    {viewing && <Viewer images={images} labels={labels} initial={images.indexOf(viewing)} close={id => {
+      setLastViewed(id);
+      setViewing(null);
+    }} />}
   </div>;
 }
