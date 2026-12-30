@@ -54,7 +54,7 @@ export function reviewImage(image: ImageWork, classes: readonly Category[], revi
 }
 
 export function saveCategory(project: Project, input: string, renameId?: string): Project {
-  const name = input.trim().replace(/\s+/g, ' ');
+  const name = input.trim().normalize('NFC');
   if (!name || name.length > 80) throw new Error('クラス名を1〜80文字で入力してください。');
   if (project.classes.some(item => item.id !== renameId && item.name === name)) {
     throw new Error('同じ名前のクラスがあります。');

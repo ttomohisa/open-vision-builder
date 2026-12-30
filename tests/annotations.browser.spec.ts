@@ -316,6 +316,7 @@ test('explicit negatives and confirmation before adding a box or changing target
   await addClass(page, ' 果物 ');
   await expect(page.getByRole('alert')).toContainText('同じ名前');
   await decide(page, false, /確認済み2枚（対象なし1枚/, () => addClass(page, '葉'));
+  await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(button(page, '葉を削除')).toHaveCount(0);
   await expect(thumb(page, 1)).toHaveAccessibleName(/対象あり確認済み/);
   await expect(thumb(page, 3)).toHaveAccessibleName(/対象なし確認済み/);

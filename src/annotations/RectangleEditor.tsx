@@ -216,7 +216,7 @@ export function RectangleEditor({ project, onChange, exampleImages }: Props) {
           <h2>クラス <small>{classes.length}</small></h2>
           <p>{renaming ? 'すべての画像で表示名だけを変更します。' : '囲む対象の名前を登録して選びます。'}</p>
           <form onSubmit={save}>
-            <input ref={field} disabled={busy} value={name} onChange={event => setName(event.target.value)}
+            <input ref={field} disabled={busy} value={name} onChange={event => { setName(event.target.value); setError(''); }}
               aria-label={renaming ? '新しい表示名' : 'クラス名'} maxLength={80} placeholder="例：りんご" />
             <button className={s.primary} type="submit">{renaming ? '保存' : '追加'}</button>
             {renaming && <button type="button" onClick={() => { setRenaming(undefined); setName(''); setError(''); }}>中止</button>}
@@ -226,7 +226,7 @@ export function RectangleEditor({ project, onChange, exampleImages }: Props) {
               <button type="button" aria-pressed={drawing?.id === item.id} onClick={() => drawWith(item)}>
                 <i /><span title={item.name}>{item.name}</span>{item.id === drawing?.id && <Icon name="check" />}</button>
               <button type="button" aria-label={`${item.name}を改名`} title="改名"
-                onClick={() => { setRenaming(item.id); setName(item.name); field.current?.focus(); }}><Icon name="edit" /></button>
+                onClick={() => { setRenaming(item.id); setName(item.name); setError(''); field.current?.focus(); }}><Icon name="edit" /></button>
               <button type="button" className={s.danger} aria-label={`${item.name}を削除`} title="クラスを削除"
                 onClick={() => removeClass(item)}><Icon name="delete" /></button>
             </div>)}

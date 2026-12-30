@@ -59,6 +59,14 @@ describe('per-image decisions and history', () => {
 describe('changes to the target classes', () => {
   const project: Project = { classes, images: [confirm(drawn()), negative()] };
 
+  it('recognizes canonically equivalent Japanese names without changing prior decisions', () => {
+    const renamed = saveCategory(project, ' カ\u3099ラス ', 'a');
+    expect(renamed.classes[0].name).toBe('ガラス');
+    expect(() => saveCategory(renamed, 'ガラス')).toThrow(/同じ名前/);
+    expect(() => saveCategory(renamed, 'カ\u3099ラス', 'b')).toThrow(/同じ名前/);
+    expect(renamed.images).toBe(project.images);
+  });
+
   it('preserves the ID, review and output order on a rename but reopens positives and negatives on addition', () => {
     const renamed = saveCategory(project, '  青りんご ', 'a');
     expect(renamed.classes[0]).toEqual({ id: 'a', name: '青りんご' });
