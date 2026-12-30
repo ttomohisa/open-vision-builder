@@ -1,0 +1,412 @@
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
+import { startEditor } from './annotations-preview';
+
+let server: Awaited<ReturnType<typeof startEditor>>;
+const test = base.extend({
+  page: async ({ context, page }, use) => {
+    const root = server.resolvedUrls!.local[0];
+    const problems: string[] = [];
+    let loaded = false;
+    await context.route('**/*', async route => {
+      const request = route.request();
+      const url = new URL(request.url());
+      if (!loaded && url.origin === new URL(root).origin && !url.search && request.method() === 'GET'
+        && !request.postData() && (url.pathname === '/' || /^\/assets\/index-[\w-]+\.(js|css)$/.test(url.pathname))) {
+        return route.continue();
+      }
+      problems.push('Unexpected request: ' + request.method());
+      await route.abort();
+    });
+    await context.routeWebSocket('**/*', socket => { problems.push('WebSocket'); return socket.close(); });
+    page.on('pageerror', error => problems.push(error.message));
+    await page.goto(root);
+    loaded = true;
+    await use(page);
+    expect(problems).toEqual([]);
+    expect(await page.evaluate(async () => [localStorage.length, sessionStorage.length, (await indexedDB.databases()).length]))
+      .toEqual([0, 0, 0]);
+  },
+});
+
+test.use({ viewport: { width: 1366, height: 900 }, serviceWorkers: 'block', trace: 'off' });
+test.beforeAll(async () => { server = await startEditor(); });
+test.afterAll(async () => { await server?.close(); });
+
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const thumb = (page: Page, index: number) => page.getByRole('button', { name: new RegExp('^画像' + index + ' ') });
+const stage = (page: Page) => page.getByRole('group', { name: '画像上の枠' });
+const image = (page: Page) => stage(page).getByRole('img');
+const boxes = (page: Page) => stage(page).locator('[data-box]');
+const output = (page: Page) => page.getByLabel('元画像の左上と右下');
+
+async function addClass(page: Page, name: string) {
+  await page.getByLabel('クラス名', { exact: true }).fill(name);
+  await button(page, '追加').click();
+}
+
+async function sample(page: Page) {
+  await button(page, '生成サンプルを試す').click();
+  await expect(image(page)).toBeVisible();
+  await addClass(page, '果物');
+}
+
+async function generated(page: Page, rotate = false) {
+  const mimeType = rotate ? 'image/jpeg' : 'image/png';
+  const data = await page.evaluate(type => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 400;
+    canvas.height = 240;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, 400, 240);
+    ctx.fillStyle = 'red';
+    ctx.fillRect(50, 30, 250, 150);
+    return canvas.toDataURL(type, 1).split(',')[1];
+  }, mimeType);
+  let buffer = Buffer.from(data, 'base64');
+  if (rotate) {
+    // APP1 EXIF orientation 6. Clockwise rotation maps (x,y) to (240-y,x).
+    const orientation = Buffer.from('ffe100224578696600004d4d002a00000008000101120003000000010006000000000000', 'hex');
+    buffer = Buffer.concat([buffer.subarray(0, 2), orientation, buffer.subarray(2)]);
+  }
+  return { name: rotate ? 'portrait.jpg' : 'landscape.png', mimeType, buffer };
+}
+
+type Point = { x: number; y: number };
+type Edges = [number, number, number, number];
+async function frame(locator: Locator) {
+  await expect(locator).toBeVisible();
+  const rect = (await locator.boundingBox())!;
+  return (x: number, y: number): Point => ({ x: rect.x + x * rect.width, y: rect.y + y * rect.height });
+}
+
+async function drag(page: Page, start: Point, end: Point) {
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 4 });
+  await page.mouse.up();
+}
+
+async function touchDrag(page: Page, start: Point, end: Point, cancel = false) {
+  const session = await page.context().newCDPSession(page);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] });
+  await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [end] });
+  await session.send('Input.dispatchTouchEvent', { type: cancel ? 'touchCancel' : 'touchEnd', touchPoints: [] });
+  await session.detach();
+}
+
+// Measure both the visible overlay (independently of the editor's conversion)
+// and its coordinate readout, in oriented source pixels. Limit each edge to 2 px.
+async function checkBox(page: Page, expected: Edges) {
+  await expect(output(page)).toBeVisible();
+  const drawn = await stage(page).evaluate(view => {
+    const img = view.querySelector('img')!;
+    const area = img.getBoundingClientRect();
+    const box = view.querySelector('[data-active=true]')!.getBoundingClientRect();
+    const x = (n: number) => (n - area.x) * img.naturalWidth / area.width;
+    const y = (n: number) => (n - area.y) * img.naturalHeight / area.height;
+    return [x(box.left), y(box.top), x(box.right), y(box.bottom)];
+  });
+  const values = (await output(page).innerText()).replace(' px', '').split(', ').map(Number);
+  expect(values).toHaveLength(4);
+  const error = Math.max(...[drawn, values].flatMap(edges => edges.map((n, i) => Math.abs(n - expected[i]))));
+  expect(error).toBeLessThanOrEqual(2);
+  return error;
+}
+
+for (const touch of [false, true]) {
+  test.describe(touch ? 'touch' : 'mouse', () => {
+    if (touch) test.use({ hasTouch: true, isMobile: true, deviceScaleFactor: 2, viewport: { width: 390, height: 844 } });
+
+    test('matches known edges after reverse drag and two-point EXIF drawing', async ({ page }) => {
+      await page.getByLabel('追加する画像').setInputFiles([await generated(page), await generated(page, true)]);
+      await expect(image(page)).toBeVisible();
+      await addClass(page, '赤い板');
+      await stage(page).scrollIntoViewIfNeeded();
+      const at = await frame(image(page));
+      const start = at(300 / 400, 180 / 240), end = at(50 / 400, 30 / 240);
+      if (touch) {
+        await touchDrag(page, start, end, true);
+        await expect(boxes(page)).toHaveCount(0);
+        await touchDrag(page, start, end);
+      } else {
+        await drag(page, at(-0.01, 0.5), start);
+        await drag(page, at(0.1, 0.5), at(0.7, 0.5));
+        await expect(page.getByText(/幅と高さ/)).toBeVisible();
+        await expect(boxes(page)).toHaveCount(0);
+        await drag(page, start, end);
+      }
+      const landscape = await checkBox(page, [50, 30, 300, 180]);
+      await thumb(page, 2).click();
+      await expect(image(page)).toHaveAttribute('alt', 'portrait.jpg');
+      await stage(page).scrollIntoViewIfNeeded();
+      const portrait = await frame(image(page));
+      expect(await image(page).evaluate((img: HTMLImageElement) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d')!;
+        ctx.drawImage(img, 0, 0);
+        return [canvas.width, canvas.height, ctx.getImageData(200, 70, 1, 1).data[1] < 20,
+          ctx.getImageData(40, 70, 1, 1).data[1] > 240];
+      })).toEqual([240, 400, true, true]);
+      const tap = ({ x, y }: Point) => touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
+      await tap(portrait(60 / 240, 50 / 400));
+      await expect(button(page, '描画を中止')).toBeVisible();
+      await tap(portrait(210 / 240, 300 / 400));
+      const rotated = await checkBox(page, [60, 50, 210, 300]);
+      console.log('Max edge error (source px), landscape / EXIF 6:', landscape.toFixed(3), rotated.toFixed(3));
+      await button(page, '選択・移動').click();
+      await stage(page).scrollIntoViewIfNeeded();
+      const handle = (await frame(page.locator('[data-corner=se]')))(0.5, 0.5);
+      const outside = (await frame(image(page)))(1.05, 1.04);
+      await (touch ? touchDrag : drag)(page, handle, outside);
+      await checkBox(page, [60, 50, 240, 400]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+
+    test('a 14 × 12 CSS px box still has four separate handles and a draggable center', async ({ page }) => {
+      await sample(page);
+      await stage(page).scrollIntoViewIfNeeded();
+      const from = (await frame(image(page)))(0.4, 0.5);
+      const move = touch ? touchDrag : drag;
+      await move(page, from, { x: from.x + 14, y: from.y + 12 });
+      await button(page, '選択・移動').click();
+      await stage(page).scrollIntoViewIfNeeded();
+      const box = boxes(page);
+      await expect(box).toHaveCount(1);
+      expect(await box.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        return [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0.5]].map(([x, y]) => {
+          const hit = document.elementFromPoint(r.left + x * r.width, r.top + y * r.height);
+          return hit === el ? 'body' : hit?.getAttribute('data-corner');
+        });
+      })).toEqual(['nw', 'ne', 'sw', 'se', 'body']);
+      const start = (await frame(box))(0.5, 0.5);
+      await move(page, start, { x: start.x + 30, y: start.y + 20 });
+      const after = (await box.boundingBox())!;
+      expect(after.width).toBeCloseTo(14, 0);
+      expect(after.height).toBeCloseTo(12, 0);
+      expect(after.x + after.width / 2 - start.x).toBeCloseTo(30, 0);
+      expect(after.y + after.height / 2 - start.y).toBeCloseTo(20, 0);
+    });
+  });
+}
+
+test('zoom and pan preserve the frame; moving and resizing all four corners use source coordinates', async ({ page }) => {
+  await sample(page);
+  const before = await frame(image(page));
+  const pin = before(0.3, 0.2);
+  await page.mouse.click(pin.x, pin.y);
+  await expect(button(page, '描画を中止')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(button(page, '描画を中止')).toHaveCount(0);
+  await expect(button(page, '元に戻す')).toBeDisabled();
+  await button(page, '拡大').click();
+  await button(page, '拡大').click();
+  await button(page, '表示移動').click();
+  const center = (await frame(stage(page)))(0.5, 0.5);
+  const zoomed = await frame(image(page));
+  expect(zoomed(1, 0).x - zoomed(0, 0).x).toBeCloseTo((before(1, 0).x - before(0, 0).x) * 1.5, 1);
+  await drag(page, center, { x: center.x + 32, y: center.y + 20 });
+  const at = await frame(image(page));
+  expect(at(0, 0).x - zoomed(0, 0).x).toBeCloseTo(32, 0);
+  await button(page, '囲む').click();
+  await drag(page, at(0.3, 0.3), at(0.7, 0.7));
+  await checkBox(page, [240, 144, 560, 336]);
+  await button(page, '選択・移動').click();
+  await button(page, '対象ありで確認').click();
+  const corners: [string, number, number, Edges][] = [
+    ['nw', 0.25, 0.25, [200, 120, 560, 336]],
+    ['ne', 0.75, 0.2, [200, 96, 600, 336]],
+    ['sw', 0.2, 0.75, [160, 96, 600, 360]],
+    ['se', 0.8, 0.8, [160, 96, 640, 384]],
+  ];
+  for (const [corner, x, y, expected] of corners) {
+    const grip = await frame(page.locator('[data-corner=' + corner + ']'));
+    await drag(page, grip(0.5, 0.5), at(x, y));
+    await checkBox(page, expected);
+    await expect(thumb(page, 1)).toHaveAccessibleName(/未確認 枠1個/);
+  }
+  await button(page, '全体を表示').click();
+  await checkBox(page, [160, 96, 640, 384]);
+  const fitted = await frame(image(page));
+  await drag(page, fitted(0.5, 0.5), fitted(-0.07, -0.1));
+  await checkBox(page, [0, 0, 480, 288]);
+  await page.keyboard.press('Control+z');
+  await button(page, '1 果物').click();
+  await checkBox(page, [160, 96, 640, 384]);
+  await page.keyboard.press('Control+Shift+z');
+  await button(page, '1 果物').click();
+  await checkBox(page, [0, 0, 480, 288]);
+});
+
+test('scrolling mid-drag keeps drawing, moving and resizing aligned with the image', async ({ page }) => {
+  await sample(page);
+  for (let i = 0; i < 4; i++) await button(page, '拡大').click();
+
+  async function dragWhileScrolling(start: Point, scroll: Point, end: Point) {
+    const before = await frame(image(page));
+    const target = before(end.x, end.y);
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(target.x - scroll.x, target.y - scroll.y);
+    // Release without a further pointermove. The image moved under the pointer.
+    await stage(page).evaluate((view, delta) => view.scrollBy(delta.x, delta.y), scroll);
+    const after = await frame(image(page));
+    expect(before(0, 0).x - after(0, 0).x).toBeCloseTo(scroll.x, 0);
+    expect(before(0, 0).y - after(0, 0).y).toBeCloseTo(scroll.y, 0);
+    await page.mouse.up();
+  }
+
+  const from = (await frame(image(page)))(0.4, 0.4);
+  await dragWhileScrolling(from, { x: 80, y: 95 }, { x: 0.6, y: 0.6 });
+  await checkBox(page, [320, 192, 480, 288]);
+  await button(page, '選択・移動').click();
+  const center = (await frame(image(page)))(0.5, 0.5);
+  await dragWhileScrolling(center, { x: -80, y: -95 }, { x: 0.55, y: 0.55 });
+  await checkBox(page, [360, 216, 520, 312]);
+  const corners: [string, number, Point, Edges][] = [
+    ['nw', 1, { x: 0.4, y: 0.4 }, [320, 192, 520, 312]],
+    ['ne', -1, { x: 0.7, y: 0.35 }, [320, 168, 560, 312]],
+    ['sw', 1, { x: 0.35, y: 0.7 }, [280, 168, 560, 336]],
+    ['se', -1, { x: 0.75, y: 0.75 }, [280, 168, 600, 360]],
+  ];
+  for (const [corner, direction, end, expected] of corners) {
+    const grip = (await frame(page.locator('[data-corner=' + corner + ']')))(0.5, 0.5);
+    await dragWhileScrolling(grip, { x: 80 * direction, y: 95 * direction }, end);
+    await checkBox(page, expected);
+  }
+});
+
+test('overlap list, stable IDs, label corrections, rename, delete and image-local undo', async ({ page }) => {
+  await sample(page);
+  await addClass(page, '葉');
+  await page.getByLabel('囲むクラス').selectOption({ label: '果物' });
+  const at = await frame(image(page));
+  await drag(page, at(0.1, 0.2), at(0.6, 0.7));
+  await drag(page, at(0.1, 0.2), at(0.6, 0.7));
+  await expect(boxes(page)).toHaveCount(2);
+  const ids = await boxes(page).evaluateAll(nodes => nodes.map(node => node.getAttribute('data-box')));
+  expect(new Set(ids).size).toBe(2);
+  await button(page, '対象ありで確認').click();
+  await button(page, '1 果物').click();
+  await expect(boxes(page).first()).toHaveAttribute('data-active', 'true');
+  await page.getByLabel('枠 1 のクラス').selectOption({ label: '葉' });
+  await expect(thumb(page, 1)).toHaveAccessibleName(/未確認 枠2個/);
+  await button(page, '対象ありで確認').click();
+  await button(page, '葉を改名').click();
+  await page.getByLabel('新しい表示名').fill('青葉');
+  await button(page, '保存').click();
+  await expect(button(page, '1 青葉')).toHaveAttribute('aria-pressed', 'true');
+  await expect(thumb(page, 1)).toHaveAccessibleName(/対象あり確認済み/);
+  await button(page, '枠を削除').click();
+  await expect(boxes(page)).toHaveAttribute('data-box', ids[1]!);
+  await expect(thumb(page, 1)).toHaveAccessibleName(/未確認 枠1個/);
+  await thumb(page, 2).click();
+  await expect(boxes(page)).toHaveCount(0);
+  await expect(button(page, '元に戻す')).toBeDisabled();
+  const portrait = await frame(image(page));
+  await drag(page, portrait(0.2, 0.1), portrait(0.8, 0.4));
+  await button(page, '枠を削除').click();
+  await expect(thumb(page, 2)).toHaveAccessibleName(/未確認 枠0個/);
+  await thumb(page, 1).click();
+  await button(page, '元に戻す').click();
+  await expect(boxes(page).first()).toHaveAttribute('data-box', ids[0]!);
+  await expect(button(page, '1 青葉')).toBeVisible();
+  await thumb(page, 2).click();
+  await expect(button(page, 'やり直す')).toBeDisabled();
+  await button(page, '元に戻す').click();
+  await expect(boxes(page)).toHaveCount(1);
+  await thumb(page, 1).click();
+  await button(page, 'やり直す').click();
+  await expect(boxes(page)).toHaveAttribute('data-box', ids[1]!);
+});
+
+async function decide(page: Page, accept: boolean, scope: RegExp, operation: () => Promise<void>) {
+  const [message] = await Promise.all([
+    page.waitForEvent('dialog').then(async dialog => {
+      await (accept ? dialog.accept() : dialog.dismiss());
+      return dialog.message();
+    }),
+    operation(),
+  ]);
+  expect(message).toMatch(scope);
+}
+
+test('explicit negatives and confirmation before adding a box or changing target classes', async ({ page }) => {
+  await sample(page);
+  const at = await frame(image(page));
+  await drag(page, at(0.1, 0.1), at(0.4, 0.7));
+  await button(page, '対象ありで確認').click();
+  await thumb(page, 3).click();
+  await button(page, '対象なしで確認').click();
+  await expect(thumb(page, 3)).toHaveAccessibleName(/対象なし確認済み/);
+  const background = await frame(image(page));
+  const draw = () => drag(page, background(0.3, 0.3), background(0.8, 0.8));
+  await decide(page, false, /この画像だけ未確認/, draw);
+  await expect(thumb(page, 3)).toHaveAccessibleName(/対象なし確認済み 枠0個/);
+  await decide(page, true, /この画像だけ未確認/, draw);
+  await expect(thumb(page, 3)).toHaveAccessibleName(/未確認 枠1個/);
+  await button(page, '元に戻す').click();
+  await expect(thumb(page, 3)).toHaveAccessibleName(/未確認 枠0個/);
+  await button(page, '対象なしで確認').click();
+  await addClass(page, ' 果物 ');
+  await expect(page.getByRole('alert')).toContainText('同じ名前');
+  await decide(page, false, /確認済み2枚（対象なし1枚/, () => addClass(page, '葉'));
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(button(page, '葉を削除')).toHaveCount(0);
+  await expect(thumb(page, 1)).toHaveAccessibleName(/対象あり確認済み/);
+  await expect(thumb(page, 3)).toHaveAccessibleName(/対象なし確認済み/);
+  await decide(page, true, /確認済み2枚（対象なし1枚/, () => addClass(page, '葉'));
+  await expect(thumb(page, 1)).toHaveAccessibleName(/未確認 枠1個/);
+  await expect(thumb(page, 3)).toHaveAccessibleName(/未確認 枠0個/);
+  await thumb(page, 1).click();
+  await button(page, '対象ありで確認').click();
+  const remove = () => button(page, '果物を削除').click();
+  await decide(page, false, /1枚から1個.*1枚を未確認/, remove);
+  await expect(thumb(page, 1)).toHaveAccessibleName(/対象あり確認済み 枠1個/);
+  await expect(button(page, '元に戻す')).toBeEnabled();
+  await decide(page, true, /2枚の枠の操作履歴/, remove);
+  await expect(thumb(page, 1)).toHaveAccessibleName(/未確認 枠0個/);
+  await expect(button(page, '元に戻す')).toBeDisabled();
+  await thumb(page, 3).click();
+  await expect(button(page, 'やり直す')).toBeDisabled();
+});
+
+test('an invalid batch or canceled same-name replacement never erases current work', async ({ page }) => {
+  const original = { ...await generated(page), name: 'same' };
+  const replacement = { ...await generated(page, true), name: 'same' };
+  const corrupt = { ...original, name: 'broken.png', buffer: Buffer.from([1, 2, 3]) };
+  const add = page.getByLabel('追加する画像');
+  const replace = page.getByLabel('置き換える画像');
+  await add.setInputFiles([original, replacement]);
+  await expect(image(page)).toBeVisible();
+  await addClass(page, '赤い板');
+  const at = await frame(image(page));
+  await drag(page, at(0.1, 0.1), at(0.8, 0.7));
+  await button(page, '対象ありで確認').click();
+  const id = await boxes(page).getAttribute('data-box');
+  await add.setInputFiles([original, corrupt]);
+  await expect(page.getByRole('alert')).toContainText('broken.png');
+  await expect(thumb(page, 3)).toHaveCount(0);
+  await button(page, '閉じる').click();
+  await replace.setInputFiles(corrupt);
+  await expect(page.getByRole('alert')).toContainText('broken.png');
+  await decide(page, false, /この1枚の枠1個.*操作履歴/, () => replace.setInputFiles(replacement));
+  await expect(thumb(page, 1)).toHaveAccessibleName(/対象あり確認済み 枠1個/);
+  await expect(boxes(page)).toHaveAttribute('data-box', id!);
+  await expect(button(page, '元に戻す')).toBeEnabled();
+  await thumb(page, 2).click();
+  await expect(boxes(page)).toHaveCount(0);
+  await expect(button(page, '元に戻す')).toBeDisabled();
+  const portrait = await frame(image(page));
+  await drag(page, portrait(0.2, 0.2), portrait(0.7, 0.8));
+  await thumb(page, 1).click();
+  await expect(boxes(page)).toHaveAttribute('data-box', id!);
+  await decide(page, true, /同名でも枠は引き継ぎません/, () => replace.setInputFiles(replacement));
+  await expect(page.getByText('240 × 400')).toBeVisible();
+  await expect(thumb(page, 1)).toHaveAccessibleName(/未確認 枠0個/);
+  await expect(button(page, '元に戻す')).toBeDisabled();
+  await expect(thumb(page, 2)).toHaveAccessibleName(/未確認 枠1個/);
+});
