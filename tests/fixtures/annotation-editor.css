@@ -1,0 +1,18 @@
+body { margin: 0; background: #f3f6f8; font-family: system-ui, sans-serif; color: #193347; }
+main { max-width: 1680px; margin: auto; padding: 0 20px 20px; }
+header { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; min-height: 80px; }
+header span, header p { display: flex; align-items: center; gap: 8px; }
+header span { font-size: 18px; font-weight: 740; letter-spacing: -.025em; }
+header span svg { width: 22px; padding: 6px; color: white; background: #006e6b; border-radius: 9px; }
+header h1 { margin: 0 0 0 8px; padding-inline-start: 18px; border-left: 1px solid #cddae1; font-size: 17px; }
+header small { font-size: 11px; font-weight: 600; background: #dce7ed; padding: 3px 8px; border-radius: 6px; }
+header p { margin: 0 0 0 auto; color: #566b79; font-size: 12px; }
+header p svg { width: 15px; }
+@media (max-width: 820px) {
+  main { padding: 0 9px 10px; }
+  header { padding: 12px 3px; min-height: 0; gap: 7px; }
+  header p { width: 100%; font-size: 11px; }
+  header h1 { font-size: 15px; margin-left: 0; padding-left: 8px; }
+  header span { font-size: 14px; }
+  header span svg { width: 16px; }
+}
