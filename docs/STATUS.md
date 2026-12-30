@@ -179,6 +179,12 @@ Linux の Playwright Chromium 156.0.8078.4 で、生成した 400 × 240 の PNG
 | Cloudflare | 静的 dist と base 指定手順を用意。Cloudflare への実デプロイは未実施 |
 | 利用条件 | 分類 Small と検証用 D-FINE Nano COCO の正確な重み・変換元・Apache 表示を固定し、成果物に同梱。Objects365 重みは使わない。アプリ本体のライセンスは未選定 |
 
+### 独自クラスの学習と完全 ONNX の設計（2026-12-30 UTC）
+
+[ADR 0007](decisions/0007-custom-detector-onnx.md) では、D-FINE Nano の既存80クラスによる候補選択を固定し、新しい分類層と学習済みの最終位置 MLP を更新する案を選んだ。まず1種類の複数物体と明示した空画像を扱い、その後に2種類を検討する。
+
+[モデル不要の試験](../tests/custom-detector-contract.test.ts) 5件で、模擬出力から割当・損失用の教師を作る処理と、クラス順・確認状態・枠数・出力形状の拒否条件を確認した。[次回の計画](verification/2026-12-30-custom-detector-plan.md) は未実施。独自クラスの実学習、別画像での検出、完全 ONNX の持ち出しは未確認。検出 G1 と #6 の実画像 G6 は不合格のまま。
+
 ### 分類の再学習で固定特徴を再利用する試験（2026-12-29 UTC）
 
 [PR #15](https://github.com/ttomohisa/open-vision-builder/pull/15) で main `ef23147` の計測用ビルドを比較した。[12・32・64枚の結果と手順](verification/2026-12-29-classification-feature-reuse.md) と [集計](verification/evidence/2026-12-29-classification-feature-reuse.json) を参照。64枚は4組中3組で再実行が短縮したが、組ごとの短縮率の中央値13.6%は目標の20%に届かず、再利用時の中央値も13.26秒だった。32枚・64枚で初回の時間比も条件を外れた。
