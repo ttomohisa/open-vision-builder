@@ -4,8 +4,8 @@ import { buildDFineLossTargets } from '../src/ml/detection/loss';
 import type { DetectionTargets } from '../src/ml/detection/matching';
 
 const queries = 300;
-const one = ['z'];
-const two = ['z', 'a']; // Stable IDs in project order, independent of display names.
+const one = ['z'] as const;
+const two = ['z', 'a'] as const; // Stable IDs in project order, independent of display names.
 const left = [0.125, 0.25, 0.25, 0.5];
 const right = [0.875, 0.75, 0.25, 0.5];
 const empty: DetectionTargets = { labels: new Int32Array(), boxes: new Float32Array() };
@@ -40,7 +40,7 @@ function receive(
     || encodedIds.length !== classes || modelIds.some((id, i) => !id.trim() || id !== encodedIds[i])) {
     throw new Error('Unexpected class ID or order');
   }
-  if (review === 'unreviewed' || (review === 'empty') !== (targets.labels.length === 0)) {
+  if ((review !== 'complete' && review !== 'empty') || (review === 'empty') !== (targets.labels.length === 0)) {
     throw new Error('Inconsistent review');
   }
   if (targets.labels.length > queries) throw new Error('Too many targets');
@@ -63,7 +63,9 @@ describe('custom detector handoff without a model', () => {
     expect(receive(one, one, 'complete', single, outputs(1, 1)).matches.predictionIndices).toEqual(Int32Array.of(0));
     const loss = receive(one, one, 'complete', pair, outputs(1, 1, 1));
     expect(loss.matches.predictionIndices).toEqual(Int32Array.of(0, 299));
+    expect(loss.targetScores).toHaveLength(300);
     expect(loss.normalizer).toBe(2);
+    expect(receive(one, one, 'empty', empty, outputs(1)).matches.targetIndices).toHaveLength(0);
   });
 
   it('addresses K=2 scores by class ID order even when annotations are reversed', () => {
@@ -86,12 +88,14 @@ describe('custom detector handoff without a model', () => {
     }
     const single = { labels: Int32Array.of(0), boxes: Float32Array.from(left) };
     expect(() => receive(two, two, 'empty', single, raw)).toThrow('review');
+    expect(() => receive(two, two, 'unreviewed', single, raw)).toThrow('review');
   });
 
   it('rejects an unknown or reordered ID, an invalid label and overflow before rectangular matching', () => {
-    const raw = outputs(2);
+    const raw = outputs(2, 1);
+    const single = { labels: Int32Array.of(0), boxes: Float32Array.from(left) };
     for (const ids of [['z', '?'], ['a', 'z'], one]) {
-      expect(() => receive(two, ids, 'empty', empty, raw)).toThrow('class ID');
+      expect(() => receive(two, ids, 'complete', single, raw)).toThrow('class ID');
     }
     const duplicate = ['z', 'z'];
     expect(() => receive(duplicate, duplicate, 'empty', empty, raw)).toThrow('class ID');
@@ -104,6 +108,8 @@ describe('custom detector handoff without a model', () => {
   it('checks output names, type and axes before flattening, including accidental COCO logits', () => {
     const raw = outputs(2);
     const check = (change: Record<string, Tensor>) => () => receive(two, two, 'empty', empty, { ...raw, ...change });
+    expect(() => receive(one, one, 'empty', empty, raw)).toThrow('logits');
+    expect(() => receive(two, two, 'empty', empty, { scores: raw.logits, boxes: raw.boxes })).toThrow('logits');
     expect(check({ logits: new Tensor('float32', new Float32Array(24_000), [1, 300, 80]) })).toThrow('logits');
     expect(check({ logits: new Tensor('float32', raw.logits.data, [1, 2, 300]) })).toThrow('logits');
     expect(check({ boxes: new Tensor('float32', raw.boxes.data, [1, 4, 300]) })).toThrow('boxes');
