@@ -7,12 +7,12 @@
 **先に [開いている PR](https://github.com/ttomohisa/open-vision-builder/pulls) を確認してください。** Draft も含めて進行中の 1 件を優先します。[引き継ぎ手順](../AGENTS.md#1-件を選んで再開する) に沿い、対象 PR がないときだけ main のこの欄から着手します。
 
 <!-- 同じ PR で、マージ後に選ぶ 1 件または判断待ちの理由に置き換える。未完了なら同じ ID のまま残件を絞る。 -->
-### [DET-06　同じ場面で対象を入れ替えた検証計画の判断](ROADMAP.md#det-06)
+### [DET-06　同じ場面で対象を入れ替える単回検証](ROADMAP.md#det-06)
 
-**判断待ち。** 次の 1 件は、[独自 1 種類の検証計画案](verification/2026-12-31-det06-plan.md) を採用するかどうかの判断です。[ADR 0009](decisions/0009-bounded-k1-detection.md) に検討理由を記録しました。実装・事前登録・実験は未着手です。
+**作業中。** [#36](https://github.com/ttomohisa/open-vision-builder/pull/36) の[計画](verification/2026-12-31-det06-plan.md)は承認済みで、所有者から実施指示を受けました。専用 Draft の本文とリモート HEAD を優先してください。登録と実行予約を照合せずに実行しないでください。
 
-- **確認点**　D-FINE Nano の学習範囲を維持し、[学習画像での複数検出と負例の除外](verification/2026-12-31-det06-plan.md#検出の合格条件) を先に判定する案です。[停止と次の判断](verification/2026-12-31-det06-plan.md#停止と次の判断) まで確認してください。
-- **再開条件**　文書のマージだけでは実行しません。計画の取り込みと所有者の明示的な実施指示がそろった場合に限り、最新 main と進行中の PR を再確認し、別の 1 件で[事前登録と予算管理](verification/2026-12-31-det06-plan.md#実行予算と事前登録)に進みます。K=2・モデル変更・製品接続は対象外です。
+- #36 の取り込み `bc65095` と [Pages 配信](https://github.com/ttomohisa/open-vision-builder/actions/runs/52885187811) を確認しました。分類のサンプル学習・評価・完全 ONNX・同梱 Python での照合とプロジェクト復元は成功。配信中の分類基盤は [#7 の実測版と異なる既知の `28857aef…`](verification/2026-12-29-classifier-model-provenance.md) です。出典・manifest・変換記録と整合し、実測版との照合は `different`（終了 1）。#7 の実画像での精度をこの版に適用しません。
+- 実作業の起点は 2026-12-31 02:26:25 UTC。準備から整理まで計 90 分、最後の 10 分は記録用、実行計 20 分以内。各経路は最大 1 試行、再試行 0 回。交代しても通算します。
 - **DET-05 は終了済み**　[総合未達の記録](verification/2026-12-31-det05.md) を保持します。各経路 1/1、再試行 0 回。交代後も再実行せず、`python3 -m unittest discover -s tests -p 'det05_record_test.py'` で保存された集計を照合します。
 
 ## 使える機能と関連 PR
