@@ -7,9 +7,9 @@
 **先に [開いている PR](https://github.com/ttomohisa/open-vision-builder/pulls) を確認してください。** Draft も含めて進行中の 1 件を優先します。[引き継ぎ手順](../AGENTS.md#1-件を選んで再開する) に沿い、対象 PR がないときだけ main のこの欄から着手します。
 
 <!-- 同じ PR で、マージ後に選ぶ 1 件または判断待ちの理由に置き換える。未完了なら同じ ID のまま残件を絞る。 -->
-### [DET-07　学習画像で誤検出の条件が未達、試行終了](ROADMAP.md#det-07)
+### [DET-08　別方式 1 件の資料比較](ROADMAP.md#det-08)
 
-**所有者の判断待ち**　[実施 PR #39](https://github.com/ttomohisa/open-vision-builder/pull/39) の結果を確認し、D-FINE Nano への追加投資を終了して、製品要件を維持できる別方式 **1 件の資料比較** を次の作業とするか。[ADR 0011](decisions/0011-det07-exit.md) はこの方針を推奨します。比較対象の調査・実装・実験は未着手です。承認前に進めません。
+**D-FINE Nano への追加投資は終了しました。** 所有者が [ADR 0011 の推奨](decisions/0011-det07-exit.md) を承認し、[#39](https://github.com/ttomohisa/open-vision-builder/pull/39) の取り込みと配信を確認しました。[ADR 0012](decisions/0012-det08-detector-comparison.md) に従い、YOLOX-Nano の公式 COCO 重み 1 件を資料だけで比較します。候補の実装・実験・採用・配信は未承認です。
 
 [DET-07 の結果](verification/2026-12-31-det07.md)は **総合 FAIL** です。学習画像の正解 32 個を維持し、FP は [DET-06](verification/2026-12-31-det06.md) の 80 件から 56 件に減りました。上限 8 件を超え、対象なし・片側が正解の場面でも類似図形を除外できませんでした。第 2 段階で終了し、未使用画像での性能は不明です。
 
@@ -40,6 +40,13 @@
 保存の旧案 [#8](https://github.com/ttomohisa/open-vision-builder/pull/8) はマージせず終了しました。分類の保存処理は [IndexedDB](../src/local-draft.ts) と [プロジェクト ZIP v1](../src/project-backup.ts) です。OPFS は使っていません。
 
 公開範囲は [配信手順](DEPLOYMENT.md) に沿って `build-info.json` の `commit` と実際の動作で確認します。以下の調査記録にある SHA、担当名、作業順は当時のものです。
+
+## PR 39 の配信確認
+
+- 所有者の承認を受け、[#39](https://github.com/ttomohisa/open-vision-builder/pull/39) を 2026-12-31 06:58:30 UTC に squash merge した。保存済み HEAD `199bd48c5637adbcf571a50930fca5ac40025628` と [main `293c3b4`](https://github.com/ttomohisa/open-vision-builder/commit/293c3b427157b1bb886fa2f216d95502c2bbd2c9) の Git tree は同一。DET-05〜07 の保存記録テストは 23 件成功した。
+- [Pages 実行 52919773686](https://github.com/ttomohisa/open-vision-builder/actions/runs/52919773686) で build・deploy と通常の試験（単体 234 件、Python 188 件、ブラウザ 89 件）が成功した。07:05:27 UTC に配信が完了し、[実サイトの配信情報](https://ttomohisa.github.io/open-vision-builder/build-info.json) で `293c3b427157b1bb886fa2f216d95502c2bbd2c9`、同じ run、`pullRequest=null`、`/open-vision-builder/` を照合した。公開は分類のみ。
+- Chromium 156 / WASM の新しい環境で内蔵サンプル 12 枚を使用。学習 8 枚、評価 4/4 正解。出力した単一 ONNX はブラウザで参照入力と評価画像の計 5/5 が一致した。キットの参照入力 1 件を Python ORT 1.20.1 CPU で照合し、2 出力とも許容内。プロジェクト ZIP を別の環境に復元し、12 枚と設定の一致を確認した。観測範囲では同一配信元への GET のみで、検出モデルの要求はなかった。
+- `node scripts/check_classifier_provenance.ts --target pages` は `different`（終了 1）。配信中の分類基盤は `28857aef…` で、[#7 実測時の `eb823aa2…`](verification/2026-12-29-classifier-model-provenance.md) との相違は継続。内蔵サンプルの動作確認で #7 の判定や検出 G1・G6 を変えない。
 
 ## DET-07　計画の取り込みと単回検証の終了（2026-12-31 UTC）
 

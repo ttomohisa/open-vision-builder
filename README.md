@@ -10,7 +10,7 @@ A browser-based vision model builder for image classification and object detecti
 
 ## 現在できること
 
-**P1a の分類画面を実装済み。P1b は D-FINE の限定した学習・完全 ONNX の基礎検証を追加しています。製品の初期版と P1 全体は未完成です。**
+**P1a の分類画面を公開しています。P1b の検出は製品未採用です。** [D-FINE Nano への追加投資を終了](docs/decisions/0012-det08-detector-comparison.md)しました。製品の初期版と P1 全体は未完成です。
 
 - 2〜8クラスの画像を取り込み、学習用と評価用に分ける。
 - 事前学習済み **MobileNetV4 Conv Small** の特徴抽出部分を固定し、新しい分類ヘッドをブラウザで学習する。

@@ -1,13 +1,13 @@
 # モデル候補と採用基準
 
-レビュー日: **2026-10-24 JST**
+初回レビュー 2026-10-24 JST。検出の投資判断を 2026-12-31 UTC に更新。
 
 本書は ONNX を初期要件とする画像分類・物体検出のモデル選定方針を定める。
 MobileNetV4 Conv Small は P1a の分類技術検証に限定して固定・変換・ブラウザ学習・ONNX 一致を確認した。D-FINE Nano COCO は P1b の最終ヘッド学習・完全 ONNX の調査用に固定したが、中間特徴量の一致は FAIL のため製品未採用。製品全体の品質・資源・検出学習の採用ゲートは未完了。
 
 関連文書: [製品要件](PRODUCT.md) / [構成](ARCHITECTURE.md) / [検証計画](VERIFICATION.md) / [進捗](STATUS.md)
 
-PR #4 後の追加入力には最終出力不一致の観測記録もあります。生レポートと未 push コードが失われたため、[復元メモ](verification/2026-10-24-dfine-prefix-investigation.md)を参考に再現が必要です。重み・ライセンス・採用状態は変更せず、D-FINE の製品採用は保留します。
+PR #4 後の追加入力で観測された最終出力不一致は、生レポートと未 push コードが失われ、[未解決](verification/2026-10-24-dfine-prefix-investigation.md)です。[DET-07 終了後の決定](decisions/0012-det08-detector-comparison.md) により、D-FINE Nano への追加投資は終了しました。以下の初期候補と試験記録は残します。
 
 ## 1. 初期候補
 
@@ -16,7 +16,7 @@ PR #4 後の追加入力には最終出力不一致の観測記録もありま�
 | 分類 / 標準 | [`timm/mobilenetv4_conv_medium.e500_r256_in1k`](https://huggingface.co/timm/mobilenetv4_conv_medium.e500_r256_in1k) | 分類精度を優先する初期候補 |
 | 分類 / 軽量 | [`timm/mobilenetv4_conv_small.e2400_r224_in1k`](https://huggingface.co/timm/mobilenetv4_conv_small.e2400_r224_in1k) | メモリー・待ち時間を抑える候補 |
 | 検出 / 標準 | [`ustc-community/dfine-small-coco`](https://huggingface.co/ustc-community/dfine-small-coco) | 学習済み検出器の精度を優先する候補 |
-| 検出 / 軽量・最初の技術検証 | [`ustc-community/dfine-nano-coco`](https://huggingface.co/ustc-community/dfine-nano-coco) | 完全な検出器を小さい構成で検証する候補 |
+| 検出 / 軽量・最初の技術検証 | [`ustc-community/dfine-nano-coco`](https://huggingface.co/ustc-community/dfine-nano-coco) | 技術検証を終了。製品未採用 |
 
 分類候補は Google の MobileNetV4 アーキテクチャに対し、Ross Wightman が timm で学習した ImageNet-1k 重みである。
 Google 配布の重みと同一であるとは扱わない。モデル ID の `conv` を含む構成まで固定する。
@@ -168,7 +168,7 @@ Hugging Face の重みを選んだ後に、便宜上別の `.pth` を使う変�
 
 ### DET-07 の負例重みと採用判断
 
-実験 ID `det07-k1-hard-negatives-v1`。[事前登録](verification/2026-12-31-det07-registration.json)で DET-06 と同じ checkpoint、`dfine-nano-custom-k1-v1` の完全グラフ・前段、初期 8 本、別名、固定状態を照合した。学習時の未割当候補の分類損失だけを変更した。[PyTorch の 128 更新後](verification/2026-12-31-det07.md)も、学習 32 枚で TP 32、FP 56、FN 0。第 2 段階で終了し、学習済み ONNX の生成・キット検証・配布は未実施。[Nano への追加投資終了を推奨](decisions/0011-det07-exit.md)する。製品採用、権利確認や再配布の条件は変わらない。
+実験 ID `det07-k1-hard-negatives-v1`。[事前登録](verification/2026-12-31-det07-registration.json)で DET-06 と同じ checkpoint、`dfine-nano-custom-k1-v1` の完全グラフ・前段、初期 8 本、別名、固定状態を照合した。学習時の未割当候補の分類損失だけを変更した。[PyTorch の 128 更新後](verification/2026-12-31-det07.md)も、学習 32 枚で TP 32、FP 56、FN 0。第 2 段階で終了し、学習済み ONNX の生成・キット検証・配布は未実施。[追加投資の終了](decisions/0012-det08-detector-comparison.md)を決定した。製品採用、権利確認や再配布の条件は変わらない。
 
 ## 6. 候補の変更
 
