@@ -93,7 +93,7 @@ def check_kit(cpu, comparisons):
     write(KIT / "labels.json", [{"id": PLAN["classIds"][0], "name": "Red cross tile"}])
     write(KIT / "manifest.json", {
         "id": PLAN["id"], "model": d.sha256_file(MODEL), "checkpoint": PLAN["checkpoint"],
-        "classIds": PLAN["classIds"], "releaseReady": False,
+        "classIds": PLAN["classIds"], "releaseReady": False, "detectorQualification": "FAIL",
         "rawAndPostprocessingPassed": all(row["passed"] for row in comparisons.values())})
     (KIT / "NOTICE.txt").write_text(
         f"Research only. {d.MODEL_ID} at {d.SOURCE_REVISION}, COCO-only, Apache-2.0.\n"
