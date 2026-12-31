@@ -43,6 +43,7 @@ function Screen() {
   const [project, setProject] = useState<Project>({ classes: [], images: [] });
   const [busy, setBusy] = useState(false);
   const [restoring, setRestoring] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [session, setSession] = useState(0);
 
   return <>
@@ -52,10 +53,14 @@ function Screen() {
         <Icon kind="restore" /><span><span className="file-prefix">注釈を</span>復元</span>
       </button>
     </WorkspaceHeader>
-    <p className="file-help" id="file-help">
-      <span>クラス・枠・確認状態・画像の照合情報をJSONに手動保存。</span>
-      <span>画像は含みません。復元には元画像も必要です。</span>
-    </p>
+    <div className="file-help">
+      <p id="file-help">
+        クラス・枠<span className="file-prefix">・確認状態・画像の照合情報</span>をJSONに手動保存。
+        <span className="file-prefix">画像は含みません。</span>復元には元画像も必要です。
+      </p>
+      <button type="button" disabled={busy} aria-haspopup="dialog" onClick={() => setChecking(true)}>学習入力を確認</button>
+    </div>
+    {checking && <AnnotationTargets project={project} onClose={() => setChecking(false)} />}
     {restoring && <RestoreAnnotations examples={examples} onClose={() => setRestoring(false)} onRestore={next => {
       setProject(next);
       // Reset selection, pending gestures and rename inputs even when reloading the same IDs.
@@ -63,7 +68,6 @@ function Screen() {
     }} />}
     <main>
       <RectangleEditor key={session} {...{ project, busy, setBusy }} onChange={setProject} exampleImages={examples} />
-      <AnnotationTargets project={project} busy={busy} />
     </main>
   </>;
 }

@@ -39,16 +39,17 @@ async function withEditor(page: Page, use: (page: Page) => Promise<void>, classi
   await page.goto(root.href);
   loaded = true;
   await use(page);
-  expect(problems).toEqual([]);
   expect(await page.evaluate(async () => [localStorage.length, sessionStorage.length, (await indexedDB.databases()).length]))
     .toEqual([0, 0, classificationURL ? 1 : 0]);
   if (classificationURL) {
     expect(await storedDraft(page)).toEqual(before);
+    await page.goto('about:blank');
     await context.unrouteAll();
     await page.goto(classificationURL);
     await expect(page.getByText('12 / 64 枚')).toBeVisible();
     expect(await storedDraft(page)).toEqual(before);
   }
+  expect(problems).toEqual([]);
 }
 
 test.use({ viewport: { width: 1366, height: 900 }, serviceWorkers: 'block', trace: 'off' });
@@ -457,10 +458,11 @@ async function downloadAnnotations(page: Page) {
   return { name: download.suggestedFilename(), mimeType: 'application/json', buffer: await readFile(await download.path()) };
 }
 
-const received = (page: Page) => page.getByRole('list', { name: '学習用の正解' }).getByRole('listitem');
+const targetDialog = (page: Page) => page.getByRole('dialog', { name: '学習入力の確認' });
+const received = (page: Page) => targetDialog(page).getByRole('list', { name: '学習用の正解' }).getByRole('listitem');
 
 async function checkTargets(page: Page, expected: {
-  id: string; name: string; boxes: [string, number, number, number, number][];
+  id: string; name: string; boxes: [label: string, cx: number, cy: number, width: number, height: number][];
 }[]) {
   await expect(button(page, '学習入力を確認')).toBeEnabled();
   await button(page, '学習入力を確認').click();
@@ -475,12 +477,43 @@ async function checkTargets(page: Page, expected: {
     const coords = await row.locator('dd').allTextContents();
     expect(coords).toHaveLength(boxes.length);
     coords.forEach((text, j) => {
+      const [, ...expectedBox] = boxes[j];
       const values = text.split(', ').map(Number);
       expect(values).toHaveLength(4);
-      values.forEach((value, k) => expect(value).toBeCloseTo(Number(boxes[j][k + 1]), 2));
+      values.forEach((value, k) => expect(value).toBeCloseTo(expectedBox[k], 2));
     });
   }
+  await targetDialog(page).getByRole('button', { name: '閉じる' }).click();
+  await expect(targetDialog(page)).toHaveCount(0);
+  await expect(button(page, '学習入力を確認')).toBeFocused();
 }
+
+test('handoff distinguishes no reviewed images from a negative and preserves larger class lists', async ({ page }) => {
+  async function unavailable(reason: string) {
+    await button(page, '学習入力を確認').click();
+    await expect(targetDialog(page)).toContainText(reason);
+    await expect(received(page)).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(targetDialog(page)).toHaveCount(0);
+  }
+
+  await unavailable('クラスを作成');
+  await addClass(page, '果物');
+  await unavailable('画像を追加');
+  await button(page, '生成サンプルを試す').click();
+  await expect(image(page)).toBeVisible();
+  await unavailable('対象なしで確認');
+  await thumb(page, 3).click();
+  await button(page, '対象なしで確認').click();
+  const saved = JSON.parse((await downloadAnnotations(page)).buffer.toString());
+  await checkTargets(page, [{ id: saved.images[2].id, name: '背景.png', boxes: [] }]);
+  await decide(page, true, /確認済み1枚/, () => addClass(page, '葉'));
+  await addClass(page, '枝');
+  await button(page, '対象なしで確認').click();
+  const before = await downloadAnnotations(page);
+  await unavailable('1〜2クラス');
+  expect((await downloadAnnotations(page)).buffer.equals(before.buffer)).toBe(true);
+});
 
 test('annotation JSON restores reversed originals in a fresh context and hands off only reviewed targets', async ({ page, browser, baseURL }) => {
   expect(baseURL).toBeTruthy();
@@ -540,7 +573,6 @@ test('annotation JSON restores reversed originals in a fresh context and hands o
       ]);
       await button(other, '枠を削除').click();
       await expect(thumb(other, 1)).toHaveAccessibleName(/未確認 枠1個/);
-      await expect(received(other)).toHaveCount(0);
       await checkTargets(other, [negative]);
       await button(other, '対象ありで確認').click();
       const next = JSON.parse((await downloadAnnotations(other)).buffer.toString());
@@ -725,6 +757,7 @@ for (const [width, height] of [[1440, 900], [390, 844], [320, 780]]) {
       await page.getByLabel('囲むクラス').selectOption({ label: '果物' });
       await page.evaluate(() => scrollTo(0, 0));
       await visibleInEditor(button(page, '注釈を保存'));
+      await visibleInEditor(button(page, '学習入力を確認'));
       await expect(button(page, '注釈を保存')).toHaveAccessibleDescription(/手動保存.*復元には元画像も必要/);
       await visibleInEditor(page.getByLabel('囲むクラス'));
       await visibleInEditor(stage(page));
@@ -770,6 +803,11 @@ for (const [width, height] of [[1440, 900], [390, 844], [320, 780]]) {
       const data = JSON.parse((await downloadAnnotations(page)).buffer.toString());
       expect(data.images[0]).toMatchObject({ review: 'complete', boxes: ids.map(id => ({ id, classId: data.classes[0].id })) });
       expect(data.images[1].review).toBe('unreviewed');
+      await press(button(page, '学習入力を確認'));
+      await visibleInEditor(received(page));
+      await expect(received(page).locator('dt')).toHaveText(['果物', '果物']);
+      await press(targetDialog(page).getByRole('button', { name: '閉じる' }));
+      await expect(targetDialog(page)).toHaveCount(0);
     });
   });
 }

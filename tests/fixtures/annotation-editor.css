@@ -1,7 +1,9 @@
 .file-help {
   display: flex;
-  flex-wrap: wrap;
-  padding: 7px var(--gutter);
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-inline: var(--gutter);
   font-size: 12px;
   line-height: 1.5;
   background: var(--surface);
@@ -9,31 +11,33 @@
   border-bottom: 1px solid var(--line);
 }
 .file-help, main { max-width: 1680px; margin: auto; }
-.annotation-targets {
-  padding: 16px var(--gutter);
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-.annotation-targets button {
-  min-height: 40px;
-  padding: 6px 12px;
-  border: 1px solid #c8cbce;
-  border-radius: 6px;
-  background: white;
+.file-help button {
+  flex: none;
+  min-height: 32px;
+  border: none;
+  background: transparent;
+  padding: 0 4px;
+  color: var(--teal);
   font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.annotation-targets button:disabled { color: var(--muted); }
-.annotation-targets button:enabled:hover { border-color: var(--teal); color: var(--teal); }
-.annotation-targets p { margin-top: 6px; color: var(--muted); }
-.annotation-targets ol { padding-left: 20px; }
-.annotation-targets li { padding-block: 6px; }
-.annotation-targets dl { display: grid; grid-template-columns: minmax(0, 10em) minmax(0, 1fr); gap: 2px 10px; }
+.file-help button:disabled { color: var(--muted); }
+.annotation-targets header { display: flex; align-items: center; justify-content: space-between; }
+.annotation-targets ol { padding-left: 22px; margin-bottom: 0; overflow-wrap: anywhere; }
+.annotation-targets li { padding-block: 9px; border-top: 1px solid var(--line); }
+.annotation-targets dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  margin-top: 4px;
+  font-size: 13px;
+}
 .annotation-targets dd { font-variant-numeric: tabular-nums; }
 .header-inner:has(.file-notice) { flex-wrap: wrap; padding-block: 8px; }
 .header-actions:has(.file-notice) { display: contents; }
 .header-inner:has(.file-notice) .local-badge { margin-left: auto; }
-.file-notice, .restore-line, .restore-annotations footer {
+.file-notice, .restore-line, .annotation-dialog footer {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -50,7 +54,7 @@
 }
 .file-notice[role=alert] { color: #ffe1da; border-color: #ff704a; }
 .file-notice button { flex: none; }
-.restore-annotations {
+.annotation-dialog {
   width: min(464px, 100% - 24px);
   border: 0;
   border-radius: 10px;
@@ -58,15 +62,15 @@
   color: var(--navy);
   box-shadow: 0 14px 48px #141d2a38;
 }
-.restore-annotations::backdrop { background: #15181db3; }
-.restore-annotations p { margin: 7px 0 14px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
-.restore-line, .restore-annotations footer { flex-wrap: wrap; }
+.annotation-dialog::backdrop { background: #15181db3; }
+.annotation-dialog p { margin: 7px 0 14px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.restore-line, .annotation-dialog footer { flex-wrap: wrap; }
 .restore-line { border-top: 1px solid var(--line); padding-top: 14px; }
-.restore-annotations footer { margin-top: 22px; }
+.annotation-dialog footer { margin-top: 22px; }
 .restore-summary { background: #e2f5f1; color: #005c56; margin-top: 14px; padding: 12px; border-radius: 6px; }
 .restore-summary p { margin: 3px 0 0; }
-.restore-annotations [role=alert] { color: #a4272d; background: #fff0ee; border-radius: 6px; padding: 10px; }
-.restore-annotations button {
+.annotation-dialog [role=alert] { color: #a4272d; background: #fff0ee; border-radius: 6px; padding: 10px; }
+.annotation-dialog button {
   border: 1px solid #c8cbce;
   border-radius: 6px;
   padding: 7px 12px;
@@ -75,14 +79,19 @@
   font-weight: 600;
   font-size: 13px;
 }
-.restore-annotations button:enabled:hover { background: var(--surface); border-color: #888c92; }
-.restore-annotations button:disabled { opacity: .55; }
-.restore-annotations .apply-restore { color: white; background: var(--action); border-color: var(--action); }
-.restore-annotations .apply-restore:enabled:hover { background: var(--action-hover); }
+.annotation-dialog button:enabled:hover { background: var(--surface); border-color: #888c92; }
+.annotation-dialog button:disabled { opacity: .55; }
+.annotation-dialog .apply-restore { color: white; background: var(--action); border-color: var(--action); }
+.annotation-dialog .apply-restore:enabled:hover { background: var(--action-hover); }
 @media (max-width: 760px) {
   .header-inner:has(.file-notice) .local-badge + button { margin-left: auto; }
-  .file-help { display: block; padding-block: 5px; }
+  .file-help { min-height: 46px; }
+  .file-help button { min-height: 40px; }
   .file-prefix { display: none; }
-  .restore-annotations { padding: 16px; }
-  .restore-annotations button { padding-inline: 9px; }
+  .annotation-dialog { padding: 16px; }
+  .annotation-dialog button { padding-inline: 9px; }
+}
+@media (max-width: 380px) {
+  .annotation-targets dl { display: block; }
+  .annotation-targets dd { margin-bottom: 4px; }
 }
