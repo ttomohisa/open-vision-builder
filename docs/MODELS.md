@@ -175,3 +175,7 @@ Hugging Face の重みを選んだ後に、便宜上別の `.pth` を使う変�
 モデルや重みを「最新版」に自動追従させず、変更時はライセンス・変換・品質・実行条件を再確認する。
 比較候補を追加する場合も、同じレジストリー項目と採用ゲートを適用する。
 初期候補の制約を解消するための変更は、[製品要件](PRODUCT.md) と [構成](ARCHITECTURE.md) に反映する。
+
+### DET-08　YOLOX-Nano（資料比較のみ・未採用）
+
+[比較記録](verification/2026-12-31-det08.md#重みと権利) で [公式リリース 0.1.1rc0](https://github.com/Megvii-BaseDetection/YOLOX/releases/tag/0.1.1rc0) の `yolox_nano.pth`（asset `42724999`）と参照コードの版を区別した。コードは Apache-2.0。重み・変換物・追加学習後の ONNX の商用利用と再配布条件は未確認。重み本体は未取得で SHA-256・変換物・実測はない。[ADR 0012](decisions/0012-det08-detector-comparison.md) のとおり、照会の判断を待つ。

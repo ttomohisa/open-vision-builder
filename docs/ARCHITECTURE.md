@@ -106,6 +106,10 @@ const targets = encoder.toDetectionTargets(image);
 
 [実行管理](../scripts/run_det07.py) は登録表と Draft の予約・消費記録を照合し、[段階判定](../scripts/det07_trial.py)と専用ディレクトリで再開を防ぐ。[実際の検証](verification/2026-12-31-det07.md) は PyTorch の学習画像で終了した。ブラウザの本試行、未使用画像の推論、持ち出し・キット照合は未実施。製品画面や配信用の経路には接続していない。
 
+### 既存の検出経路と DET-08 の境界
+
+[D-FINE Nano への追加投資は終了](decisions/0012-det08-detector-comparison.md)した。[YOLOX-Nano の資料比較](verification/2026-12-31-det08.md#ブラウザでの学習)では、枠の編集・確認状態・クラス ID 順は共用候補とした。300 候補を前提にした受信・割当・損失・書き出しはそのまま使えない。別方式は設計の検討にとどまり、上記の実装、保存形式、製品の通信や配信に変更はない。
+
 ## 3. ローカル保存・バックアップ・再開
 
 ### 注釈 JSON の手動保存と復元

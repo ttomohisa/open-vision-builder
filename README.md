@@ -143,7 +143,9 @@ npm run test:browser -- tests/run-comparison.browser.spec.ts tests/classificatio
 
 [DET-07](docs/verification/2026-12-31-det07.md) では、正解と重なりの少ない高得点の未割当候補を学習時に重くしました。学習画像で正解 32 個をすべて拾い、誤検出は 56 件に減りましたが、上限 8 件を超えました。似た図形だけの 6 枚すべてで誤検出が残り、ブラウザ学習や未使用画像の評価に進まず終了しました。
 
-3 件とも終了しています。別環境では Python 3.12 の標準ライブラリだけで、事前登録・集計・判定の対応を確認できます。推論や学習は実行しません。
+[DET-08 の資料比較](docs/verification/2026-12-31-det08.md)では YOLOX-Nano 1 件を調べました。公式重みと追加学習後のモデルの商用再配布条件は未確認です。採用は保留し、実装や実験は行っていません。
+
+DET-05〜07 の実験はすべて終了しています。別環境では Python 3.12 の標準ライブラリだけで、事前登録・集計・判定の対応を確認できます。推論や学習は実行しません。
 
 ```bash
 python3 -m unittest discover -s tests -p 'det05_record_test.py'
