@@ -135,6 +135,16 @@ npm run test:browser -- tests/run-comparison.browser.spec.ts tests/classificatio
 
 `npm run probe:detector` は修正済み GridSample の値・両勾配を検証し、現在は成功します。[元実装の失敗](docs/verification/2026-10-24-dfine-probe.md)と[修正の独立検証](docs/verification/2026-10-24-grid-sample-correction.md)を分けて記録しています。この演算の成功だけで検出器全体のゲートは合格にしません。
 
+### 独自の対象 1 種類の検証記録
+
+[DET-05 の単回実験](docs/verification/2026-12-31-det05.md) では、生成画像を使ってブラウザで位置・分類を更新し、完全な ONNX を書き出しました。未使用画像の対象 4 個をすべて見逃し、Python CPU との数値一致も未達です。検出は公開版に接続していません。
+
+実験は終了しています。別環境では Python 3.12 の標準ライブラリだけで、事前登録・集計・判定の対応を確認できます。推論や学習は実行しません。
+
+```bash
+python3 -m unittest discover -s tests -p 'det05_record_test.py'
+```
+
 ### 開発用の矩形編集と受け渡し試験
 
 Node.js 24 で `npm ci --ignore-scripts` と `npm run prepare:deps` を済ませた後、次を実行します。モデルの準備は不要です。
@@ -144,7 +154,7 @@ npm test -- tests/annotations.test.ts tests/annotation-editor.test.ts tests/cust
 node tests/annotations-preview.ts
 ```
 
-最初のコマンドは [DET-01 の受け渡し](tests/detection-handoff.test.ts) を含む単体試験です。生成した 4×2 画素の画像と模擬出力を使い、確認済みの枠が学習用の正解になること、「対象なし」と「未確認」が区別されること、編集や中断の前の応答が破棄されることを確かめます。独自の対象を実際に学習・検出する機能は未実装です。
+最初のコマンドは [DET-01 の受け渡し](tests/detection-handoff.test.ts) を含む単体試験です。生成した 4×2 画素の画像と模擬出力を使い、確認済みの枠が学習用の正解になること、「対象なし」と「未確認」が区別されること、編集や中断の前の応答が破棄されることを確かめます。この開発画面から実モデルの学習・検出はできません。
 
 次のコマンドで表示されたローカル URL を開きます。**この開発画面に自動保存はありません。** タブを閉じたり再読み込みしたりする前に、注釈 JSON と元画像を手元に残してください。
 

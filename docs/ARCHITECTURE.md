@@ -88,6 +88,12 @@ const targets = encoder.toDetectionTargets(image);
 
 結果は閉じると破棄する。未確認に戻った画像は次の照合から外れる。正解作成は[自動微分を使う損失計算](../src/ml/detection/loss.ts) から分離しており、この操作で重みを読み込んだり更新したりしない。開発画面を製品ビルドや分類の保存先には接続しない。
 
+### 1 種類の検出器を照合した経路（DET-05）
+
+[単回実験](verification/2026-12-31-det05.md) は生成入力専用で、枠編集画面・製品ビルド・保存先から独立している。[準備処理](../scripts/det05_assets.py) は同じ COCO 重みから、最終分類だけを 1 列にした完全モデルと更新対象を含まない固定前段を作った。レシピ `dfine-nano-custom-k1-v1` は既存 80 列用と区別する。
+
+[ブラウザ側](../tests/fixtures/det05-browser.ts) では ORT Web が前段を計算し、既存の割当・損失・jax-js の勾配を使って分類と位置に別々の学習率を適用した。[書き出し](../src/ml/detection/export.ts) は 8 本の名前・形状と別名、クラス ID 順を検査し、全重みを 1 ファイルに収める。[照合処理](../scripts/det05_compare.py) はブラウザを終了してから別 Chromium と Python CPU で同じモデルを読む。いずれも開発用で、製品に Python 呼び出しや学習用の API は追加しない。
+
 ## 3. ローカル保存・バックアップ・再開
 
 ### 注釈 JSON の手動保存と復元
