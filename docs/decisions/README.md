@@ -13,7 +13,8 @@
 | [0007](0007-custom-detector-onnx.md) | [K=1 は実施済み・総合未達](../verification/2026-12-31-det05.md)。K=2 は未実施 | 既存の候補選択を固定し、独自クラスの分類層と学習済み位置ヘッドを更新して完全 ONNX にする。後続は [0009](0009-bounded-k1-detection.md) |
 | [0008](0008-serial-development.md) | 開発の進め方に採用 | 1 件ずつ進め、アカウントを替えても同じ PR とリポジトリから再開する |
 | [0009](0009-bounded-k1-detection.md) | [計画](../verification/2026-12-31-det06-plan.md)を承認・実施。[学習画像の誤検出で終了](../verification/2026-12-31-det06.md) | 同じ場面で独自の対象と負例を入れ替え、学習画像での検出を先に判定する。後続案は [0010](0010-hard-negative-weighting.md) |
-| [0010](0010-hard-negative-weighting.md) | [DET-07 の計画案](../verification/2026-12-31-det07-plan.md)。実施は未承認 | 正解に割り当てられず、正解との重なりが小さい高得点候補に限って分類の負例を重くする |
+| [0010](0010-hard-negative-weighting.md) | [DET-07 の計画](../verification/2026-12-31-det07-plan.md)を承認・実施。[第 2 段階で終了](../verification/2026-12-31-det07.md) | 正解に割り当てられず、正解との重なりが小さい高得点候補に限って分類の負例を重くする。停止後の判断は [0011](0011-det07-exit.md) |
+| [0011](0011-det07-exit.md) | 停止条件を適用。今後は所有者の判断待ち | 学習 FP 56（上限 8）。Nano への追加投資を終了し、別方式 1 件の資料比較を次の候補とする |
 
 ## 記録する内容
 

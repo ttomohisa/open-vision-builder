@@ -30,10 +30,10 @@ PR #4 後の[追加調査メモ](verification/2026-10-24-dfine-prefix-investigat
 | G0 | ソース・重み・商用利用条件・変換履歴の固定 | PARTIAL: 分類 Small と検証用 Nano COCO の正確な safetensors・コード・Apache 表示・変換記録を固定。検出は製品未採用 |
 | G1 | 元実装とブラウザーの forward 一致 | PARTIAL / detector FAIL: 分類の花写真50枚で元特徴・logitsの比較が条件内。検出の旧中間特徴の失敗と、own-path tuning 2画像の学習前後 logits/boxes 条件外は維持 |
 | G2 | 学習パラメーターへの勾配と実更新 | PARTIAL: 分類ヘッド、修正 GridSample の値/両勾配、同一特徴での最終 pretrained bbox/class ヘッドの全勾配・SGD を確認。完全 detector backprop は未実施 |
-| G3 | 少量データへの過適合と事前学習済み位置推定の更新 | PARTIAL: 分類の固定 backbone と head 学習は browser/native とも train30/30、CE約82.9474%改善。検出の位置重み更新は確認したが、実画像12 stepの両実装の損失改善は約0.004%で1%基準未達、DET-06 では学習画像で FP 80（上限 8）。検出の少量過適合は未認定 |
-| G4 | 独自タスクの未使用データ評価と公平な PyTorch 比較 | PARTIAL evidence / NOT QUALIFIED: 花5クラスの同条件比較は両実装とも評価15/20、macro F1 0.7504761905で限定条件内。元 controller ERROR を別記。検出は実画像で学習改善未達、DET-05 の独自 1 種類の生成画像で TP 0/4。DET-06 は未使用評価の前に停止。一般化品質・G4全体は未認定 |
+| G3 | 少量データへの過適合と事前学習済み位置推定の更新 | PARTIAL: 分類の固定 backbone と head 学習は browser/native とも train30/30、CE約82.9474%改善。検出の位置重み更新は確認したが、実画像12 stepの両実装の損失改善は約0.004%で1%基準未達、学習画像で DET-06 は FP 80、DET-07 は FP 56（上限 8）。検出の少量過適合は未認定 |
+| G4 | 独自タスクの未使用データ評価と公平な PyTorch 比較 | PARTIAL evidence / NOT QUALIFIED: 花5クラスの同条件比較は両実装とも評価15/20、macro F1 0.7504761905で限定条件内。元 controller ERROR を別記。検出は実画像で学習改善未達、DET-05 の独自 1 種類の生成画像で TP 0/4。DET-06・07 は未使用評価の前に停止。一般化品質・G4全体は未認定 |
 | G5 | クラス数・空画像・画像形状の境界条件 | PARTIAL: 分類の入力/shape/class/取消。検出の空/単一/複数 target・矩形割当・disjoint GIoU 勾配・不正入力・取消を検証。独自 1 種類の単一・複数・空の生成入力を確認。2 種類の実学習は未実施 |
-| G6 | 学習後の完全 FP32 ONNX と独立した推論一致 | PARTIAL / real-image detector FAIL: 分類の完全 ONNX は花写真50枚の fresh browser / Python CPU 比較が各50/50条件内。検出は実画像で fresh browser 10/10 一致、Python CPU 2/10 不一致。DET-05 の独自 1 種類で別 Chromium 8/8 一致、CPU 7/8 不一致。DET-06 は持ち出し未実施。edge は未検証 |
+| G6 | 学習後の完全 FP32 ONNX と独立した推論一致 | PARTIAL / real-image detector FAIL: 分類の完全 ONNX は花写真50枚の fresh browser / Python CPU 比較が各50/50条件内。検出は実画像で fresh browser 10/10 一致、Python CPU 2/10 不一致。DET-05 の独自 1 種類で別 Chromium 8/8 一致、CPU 7/8 不一致。DET-06・07 は持ち出し未実施。edge は未検証 |
 | G7 | キャッシュ・非公開状態・隠れた通信への非依存 | PARTIAL: 分類と検出出力を別 CPU runtime で推論。kit はモデル追加取得・変換なし。全対応環境の認定は未完了 |
 | G8 | 実機での時間・メモリー・中断・保存・再開 | PARTIAL: [分類 Small の時間・メモリ・応答・中断と入力復元](verification/2026-12-29-classification-browser.md)を Cloud Linux / Chromium WASM で測定。一般 PC は未検証、checkpoint 継続は未対応 |
 | G9 | データ非送信と再現可能な証拠の確認 | PARTIAL: [分類の実測](verification/2026-12-29-classification-browser.md)でブラウザと静的配信の両側から通信を観測。花写真試験の元 controller は同一 origin の任意 build-info GET 一件で ERROR。科学的比較 PASS で通信検査の元失敗を消さず、製品全体の確認は未完了 |
@@ -42,7 +42,7 @@ PR #4 後の[追加調査メモ](verification/2026-10-24-dfine-prefix-investigat
 
 [DET-06](verification/2026-12-31-det06.md) は[事前登録](verification/2026-12-31-det06-registration.json)後の PyTorch 1 試行で終了した。学習画像の初期位置・実更新・損失改善は条件内。128 更新後の TP 32、FP 80、FN 0 は[学習画像の検出条件](verification/2026-12-31-det06-plan.md#検出の合格条件)のうち、誤検出の総数、対象なし、片側が正例の場面での負例除外の 3 条件を満たさなかった。同一特徴対照、ブラウザ学習、独立経路の比較、未使用画像・AP50、完全 ONNX・キットは未実施。[保存記録のテスト](../tests/det06_record_test.py)で未実施を区別する。G0〜G9 の認定を変えない。
 
-[DET-07 は文書案のみ](verification/2026-12-31-det07-plan.md)。[ADR 0010](decisions/0010-hard-negative-weighting.md) は K=1 の未割当候補の分類重みだけを変更する提案。DET-06 の保存値と比較し、旧実験は再実行しない。各経路で同じ規則を学習前後に適用し、位置・分類の実更新と平均損失 1% 以上の改善を求める。学習 32 枚・未使用 16 枚で FP 上限は各 8 件・4 件。両方の正例を拾う条件、対象なしと指定負例への FP 0 を含む[全検出条件](verification/2026-12-31-det07-plan.md#検出の合格条件)、同一特徴 6 対照、独立 128 更新、AP50、[完全 ONNX の 3 組の照合と隔離キット](verification/2026-12-31-det07-plan.md#数値一致と完全-onnx)を維持する。実施は未承認。既存の許容差とゲートは変わらない。
+[DET-07](verification/2026-12-31-det07.md) は [ADR 0010](decisions/0010-hard-negative-weighting.md) と[事前登録](verification/2026-12-31-det07-registration.json)に沿って PyTorch 1 試行で終了した。初期対応 32/32、位置・分類の実更新、損失 69.54% 改善、60 更新で未割当 241 件への追加重みを確認した。128 更新後の学習画像で TP 32、FP 56、FN 0。PP の全 8 枚で両方検出し、PN・NP の各群でも正解を検出したが、[条件](verification/2026-12-31-det07-plan.md#検出の合格条件)のうち FP 総数、NN の誤検出、PN・NP の B・T 除外が未達。第 2 段階で FAIL。Chromium の本試行、同一特徴 6 対照、独立経路の比較、未使用 16 枚・AP50・持ち出し・キットは未実施（`null`）。[保存記録のテスト](../tests/det07_record_test.py)は再測定しない。[停止後の判断](decisions/0011-det07-exit.md)に従い、既存の許容差とゲートを維持する。
 
 全ゲートの証拠を揃えるまで、製品全体を「ブラウザーで学習可能」「ONNX 対応済み」「リリース可能」としない。部分実装について述べる場合は、分類 Small の固定特徴 + ヘッド、検出 Nano の既存80クラス最終ヘッド、WASM、公開 fixture、検証環境など実際の範囲を付記する。CI の部品検証成功は G1 FAIL を解消しない。厳格な検出準備コマンドの非0終了と、全比較の失敗レポートを保存する。
 

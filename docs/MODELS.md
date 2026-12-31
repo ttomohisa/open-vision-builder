@@ -166,6 +166,10 @@ Hugging Face の重みを選んだ後に、便宜上別の `.pth` を使う変�
 
 [事前登録](verification/2026-12-31-det06-registration.json)で DET-05 と同じ Nano の元重み、変換直後の完全グラフ、固定前段、初期 8 テンソル、射影、位置品質補正、固定状態のハッシュを確認した。実験 ID は `det06-k1-paired-v1`、モデルのレシピは引き続き `dfine-nano-custom-k1-v1`。学習用の生成画像を 32 枚に増やし、PyTorch で 128 回更新した。[学習画像の誤検出で停止](verification/2026-12-31-det06.md)したため、学習済み完全 ONNX は出力していない。重みの配布・採用条件に変更はない。
 
+### DET-07 の負例重みと採用判断
+
+実験 ID `det07-k1-hard-negatives-v1`。[事前登録](verification/2026-12-31-det07-registration.json)で DET-06 と同じ checkpoint、`dfine-nano-custom-k1-v1` の完全グラフ・前段、初期 8 本、別名、固定状態を照合した。学習時の未割当候補の分類損失だけを変更した。[PyTorch の 128 更新後](verification/2026-12-31-det07.md)も、学習 32 枚で TP 32、FP 56、FN 0。第 2 段階で終了し、学習済み ONNX の生成・キット検証・配布は未実施。[Nano への追加投資終了を推奨](decisions/0011-det07-exit.md)する。製品採用、権利確認や再配布の条件は変わらない。
+
 ## 6. 候補の変更
 
 モデルや重みを「最新版」に自動追従させず、変更時はライセンス・変換・品質・実行条件を再確認する。
