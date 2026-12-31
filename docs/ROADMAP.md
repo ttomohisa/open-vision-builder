@@ -22,7 +22,7 @@ DET-01〜04 は開発用です。検出モデルの取得・学習・公開は�
 
 **確認済みの枠を学習側で受け取る。** [ADR 0007](decisions/0007-custom-detector-onnx.md) の最初の実装です。
 
-- [編集状態](../src/annotations/editor.ts) を [`createTargetEncoder`](../src/annotations/rectangles.ts) で変換し、[学習側](../src/ml/detection/custom-targets.ts) で [#29 の入出力仕様](../tests/custom-detector-contract.test.ts) を検査します。[画像ごとの受け渡し](../src/annotations/detection-job.ts) は画面に依存せず、[損失用の正解を作る処理](../src/ml/detection/loss.ts) まで通します。
+- [編集状態](../src/annotations/editor.ts) を [`createTargetEncoder`](../src/annotations/rectangles.ts) で変換し、[学習側](../src/ml/detection/custom-targets.ts) で [#29 の入出力仕様](../tests/custom-detector-contract.test.ts) を検査します。[画像ごとの受け渡し](../src/annotations/detection-job.ts) は画面に依存せず、[損失用の正解を作る処理](../src/ml/detection/loss-targets.ts) まで通します。
 - 画像・枠・確認状態・順序付きクラス ID を同じ版で固定します。1 枠、同種 2 枠、確認済みの対象なし（`empty`）を通し、未確認（`unreviewed`）は除外して受信側でも拒否します。改名で順序を変えず、編集・画像置換・中断前の応答は採用しません。
 - 300 枠と 301 枠の境界、未知・重複・順序違いの ID、非有限値や誤った出力の型・軸・列数を試験します。2 種類の模擬出力と既存 80 クラスの回帰を保ちます。[最初に実行する試験](../README.md#開発用の矩形編集と受け渡し試験) に新しい検査を加えます。
 

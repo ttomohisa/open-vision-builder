@@ -1,17 +1,19 @@
 # 現在の状態
 
-更新日 2026-12-30 UTC。製品要件と検証方針は [#1](https://github.com/ttomohisa/open-vision-builder/pull/1)・[#2](https://github.com/ttomohisa/open-vision-builder/pull/2)、各段階の完了条件は [ROADMAP](ROADMAP.md) と [VERIFICATION](VERIFICATION.md) を参照してください。
+更新日 2026-12-31 UTC。製品要件と検証方針は [#1](https://github.com/ttomohisa/open-vision-builder/pull/1)・[#2](https://github.com/ttomohisa/open-vision-builder/pull/2)、各段階の完了条件は [ROADMAP](ROADMAP.md) と [VERIFICATION](VERIFICATION.md) を参照してください。
 
 ## 次の作業
 
 **先に [開いている PR](https://github.com/ttomohisa/open-vision-builder/pulls) を確認してください。** Draft も含めて進行中の 1 件を優先します。[引き継ぎ手順](../AGENTS.md#1-件を選んで再開する) に沿い、対象 PR がないときだけ main のこの欄から着手します。
 
 <!-- 同じ PR で、マージ後に選ぶ 1 件または判断待ちの理由に置き換える。未完了なら同じ ID のまま残件を絞る。 -->
-### [DET-04　編集から復元、学習入力までを通す](ROADMAP.md#det-04)
+### [DET-05　独自の対象 1 種類の学習と完全 ONNX の検証](ROADMAP.md#det-05)
 
-- **出発点**　[開発用画面の起動手順](../README.md#開発用の矩形編集と受け渡し試験) と [注釈復元のブラウザ試験](../tests/annotations.browser.spec.ts)、[DET-01 の受け渡し試験](../tests/detection-handoff.test.ts) を照合し、既存の確認を再利用します。
-- **最初の変更**　開発用画面で生成画像 3 枚を編集して手動保存し、別のブラウザ環境で元画像と照合して復元します。復元した編集状態を [学習側への受け渡し](../src/annotations/detection-job.ts) につなぎます。
-- **合格条件**　同種 2 枠を確認した画像と「対象なし」の画像だけが届き、正解は順に 2 枠と 0 枠。未確認の画像と訂正直後の画像は除外し、再確認後は訂正した枠だけを使います。通信と分類データへの影響も確認します。実モデルの検証は [DET-05](ROADMAP.md#det-05) の開始判断まで保留です。
+**判断待ち。** 生成画像でこの実験を 1 回行うか、リポジトリ所有者が判断します。DET-04 で確認したのは手描きの枠を学習用の正解に変換するところまでです。DET-05 は未着手です。
+
+- **開始条件**　[ADR 0005](decisions/0005-bound-numerical-investigation.md)・[ADR 0007](decisions/0007-custom-detector-onnx.md)・[検証計画](verification/2026-12-30-custom-detector-plan.md) を照合します。明示的な実施判断を得て、条件を固定するまで実験を始めません。
+- **進め方**　独立した PyTorch 参照を先に判定します。条件を満たした場合に限り、ブラウザ内での重みの更新と、完全な ONNX の別環境での照合へ進みます。
+- **上限**　準備・実装・測定・整理を含む実作業 90 分、実行計 20 分、各経路 1 試行、再試行なし。アカウントを替えても通算し、上限・未達・判定不能で停止します。
 
 ## 使える機能と関連 PR
 
@@ -27,7 +29,7 @@
 | 分類の品質と再現性 | 花写真 5 クラスの限定比較は終了。実測時と異なる基盤 ONNX が生成される場合があり、精度への影響は未確認 | [#7](https://github.com/ttomohisa/open-vision-builder/pull/7)・[#12](https://github.com/ttomohisa/open-vision-builder/pull/12)・[#19](https://github.com/ttomohisa/open-vision-builder/pull/19) |
 | 資源と速度 | Cloud Chromium で 12・32・64 枚を測定。固定特徴の再利用は 2 方式とも採用を見送り、毎回全件を計算 | [#13](https://github.com/ttomohisa/open-vision-builder/pull/13)・[#15](https://github.com/ttomohisa/open-vision-builder/pull/15)・[#18](https://github.com/ttomohisa/open-vision-builder/pull/18) |
 | 物体検出の検証 | 既存 80 クラスの最終ヘッド更新と ONNX 生成を部分検証。中間特徴の一致（G1）、実画像での改善、実画像の Python 出力一致（G6）が未達 | [#4](https://github.com/ttomohisa/open-vision-builder/pull/4)・[#5](https://github.com/ttomohisa/open-vision-builder/pull/5)・[#6](https://github.com/ttomohisa/open-vision-builder/pull/6)・[#16](https://github.com/ttomohisa/open-vision-builder/pull/16)・[#21](https://github.com/ttomohisa/open-vision-builder/pull/21) |
-| 独自の対象を囲む | [開発画面](../tests/fixtures/annotation-editor.tsx)で重なる枠の訂正、次の未確認画像への移動、注釈 JSON と元画像からの再開ができる。自動保存なし。[学習用の正解を作る処理](../src/ml/detection/custom-targets.ts)を模擬出力で確認済み。実学習・別画像の検出・完全 ONNX は未確認。公開画面には未接続 | [#28](https://github.com/ttomohisa/open-vision-builder/pull/28)・[#29](https://github.com/ttomohisa/open-vision-builder/pull/29)・[#31](https://github.com/ttomohisa/open-vision-builder/pull/31)・[#32](https://github.com/ttomohisa/open-vision-builder/pull/32)・[#33](https://github.com/ttomohisa/open-vision-builder/pull/33) |
+| 独自の対象を囲む | [開発画面](../tests/fixtures/annotation-editor.tsx) で枠を描き、注釈 JSON と元画像から再開できる。訂正・再確認した枠が [学習用の正解](../tests/fixtures/annotation-targets.tsx) に反映されることを模擬出力で確認済み。自動保存なし。独自対象の学習・別画像の検出・完全 ONNX は未検証。公開画面には未接続 | [#28](https://github.com/ttomohisa/open-vision-builder/pull/28)・[#29](https://github.com/ttomohisa/open-vision-builder/pull/29)・[#31](https://github.com/ttomohisa/open-vision-builder/pull/31)・[#32](https://github.com/ttomohisa/open-vision-builder/pull/32)・[#33](https://github.com/ttomohisa/open-vision-builder/pull/33)・[#34](https://github.com/ttomohisa/open-vision-builder/pull/34) |
 | 静的配信 | GitHub Pages で分類を配信。Python のキャッシュを除外。Cloudflare への実配信は未実施 | [#22](https://github.com/ttomohisa/open-vision-builder/pull/22) |
 
 検出の中間特徴量の不一致（G1）は既知の未達です。[CI](DEPLOYMENT.md#ci-と配布物) は失敗内容を検査して他のテストを続けるため、CI に成功しても検出の合格を意味しません。
@@ -35,6 +37,24 @@
 保存の旧案 [#8](https://github.com/ttomohisa/open-vision-builder/pull/8) はマージせず終了しました。分類の保存処理は [IndexedDB](../src/local-draft.ts) と [プロジェクト ZIP v1](../src/project-backup.ts) です。OPFS は使っていません。
 
 公開範囲は [配信手順](DEPLOYMENT.md) に沿って `build-info.json` の `commit` と実際の動作で確認します。以下の調査記録にある SHA、担当名、作業順は当時のものです。
+
+## DET-04　編集・復元から学習入力まで（2026-12-31 UTC）
+
+[#34](https://github.com/ttomohisa/open-vision-builder/pull/34) の比較元は #33 反映後の `9f2e63e`。[開発画面の手順](../README.md#開発用の矩形編集と受け渡し試験) で「学習入力を確認」を開くと、[受け渡し処理](../src/annotations/detection-job.ts) を通った画像と、[損失計算用の正解](../src/ml/detection/loss-targets.ts) のクラス・座標を確認できる。対応は 1〜2 クラス。3 クラス以上でも注釈の編集・保存は可能。
+
+[結合試験](../tests/annotations.browser.spec.ts) では同名の生成画像 3 枚に枠と確認状態を設定し、注釈 JSON を手動保存した。別のブラウザ環境で改名した元画像を逆順に選び、復元した。再保存した JSON は同一。画像 ID とファイル名、向き補正後の画像を基準にした正規化座標とクラスを照合した。
+
+| 操作 | 1 枚目（EXIF 6） | 2 枚目 | 3 枚目 |
+| --- | --- | --- | --- |
+| 復元直後 | 同種 2 枠 | 対象なし、0 枠 | 1 枠あるが未確認のため除外 |
+| 1 枠を削除 | 未確認のため除外 | 0 枠 | 除外 |
+| 再確認 | 残した 1 枠 | 0 枠 | 除外 |
+| 残った枠のクラスと位置を変更 | 未確認のため除外 | 0 枠 | 除外 |
+| 再確認 | 変更後のクラス・位置の 1 枠 | 0 枠 | 除外 |
+
+- 開発画面の初期 HTML・JS・CSS 取得後は通信なし。同じオリジンで先に保存した分類サンプル 12 枚は、操作後も IndexedDB の版、クラス名、設定、画像の SHA-256 が一致し、分類画面で再読込できた。
+- Playwright Chromium 156 で枠編集 21 件と分類画面 9 件、Firefox 157 で同じ 2 ファイルのマウスとキー操作を中心に 22 件が成功した。Firefox は DET-03 と同じ除外条件。Chromium で幅 1440・390・320 px のいずれも、復元した生成サンプルの 2 枠と 0 枠が確認画面に収まった。スマートフォン実機は未確認。
+- 模擬出力を使った確認に限る。独自対象の検出精度や重み更新、完全 ONNX の成功を示すものではない。検出 G1 と実画像 G6 の未達は変わらない。
 
 ## DET-03　分類と枠編集の画像操作（2026-12-30 UTC）
 
