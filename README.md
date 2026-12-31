@@ -139,10 +139,13 @@ npm run test:browser -- tests/run-comparison.browser.spec.ts tests/classificatio
 
 [DET-05 の単回実験](docs/verification/2026-12-31-det05.md) では、生成画像を使ってブラウザで位置・分類を更新し、完全な ONNX を書き出しました。未使用画像の対象 4 個をすべて見逃し、Python CPU との数値一致も未達です。検出は公開版に接続していません。
 
-実験は終了しています。別環境では Python 3.12 の標準ライブラリだけで、事前登録・集計・判定の対応を確認できます。推論や学習は実行しません。
+[DET-06](docs/verification/2026-12-31-det06.md) では、同じ場面に正例と負例を入れ替えて配置しました。PyTorch で学習画像の正解 32 個をすべて拾いましたが、誤検出は 80 件（上限 8 件）でした。ここで停止し、ブラウザ学習、未使用画像の評価、学習済み ONNX の書き出しには進んでいません。
+
+両実験は終了しています。別環境では Python 3.12 の標準ライブラリだけで、事前登録・集計・判定の対応を確認できます。推論や学習は実行しません。
 
 ```bash
 python3 -m unittest discover -s tests -p 'det05_record_test.py'
+python3 -m unittest discover -s tests -p 'det06_record_test.py'
 ```
 
 ### 開発用の矩形編集と受け渡し試験

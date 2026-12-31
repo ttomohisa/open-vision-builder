@@ -94,6 +94,12 @@ const targets = encoder.toDetectionTargets(image);
 
 [ブラウザ側](../tests/fixtures/det05-browser.ts) では ORT Web が前段を計算し、既存の割当・損失・jax-js の勾配を使って分類と位置に別々の学習率を適用した。[書き出し](../src/ml/detection/export.ts) は 8 本の名前・形状と別名、クラス ID 順を検査し、全重みを 1 ファイルに収める。[照合処理](../scripts/det05_compare.py) はブラウザを終了してから別 Chromium と Python CPU で同じモデルを読む。いずれも開発用で、製品に Python 呼び出しや学習用の API は追加しない。
 
+### 学習画像から順に判定する経路（DET-06）
+
+[実行管理](../scripts/run_det06.py)は生成画像の学習用 32 枚と未使用評価用 16 枚を分け、[段階ごとの判定](../scripts/det06_trial.py)で次に使えるデータと処理を制限する。正解枠と誤検出集計専用の負例領域を別に管理する。[ブラウザ用の静的配信](../scripts/det06_browser.mjs)は開発環境の loopback に限定し、両経路の学習条件を満たすまで評価画像を配信しない。
+
+[実際の検証](verification/2026-12-31-det06.md)は PyTorch の学習画像で停止した。ブラウザは事前のモジュール読み込み・教師の形式検査まで。未使用画像の推論、ブラウザでの学習・書き出しは行っていない。製品画面・配信用ビルドからは呼び出さない。
+
 ## 3. ローカル保存・バックアップ・再開
 
 ### 注釈 JSON の手動保存と復元

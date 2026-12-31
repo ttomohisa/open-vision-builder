@@ -7,12 +7,13 @@
 **先に [開いている PR](https://github.com/ttomohisa/open-vision-builder/pulls) を確認してください。** Draft も含めて進行中の 1 件を優先します。[引き継ぎ手順](../AGENTS.md#1-件を選んで再開する) に沿い、対象 PR がないときだけ main のこの欄から着手します。
 
 <!-- 同じ PR で、マージ後に選ぶ 1 件または判断待ちの理由に置き換える。未完了なら同じ ID のまま残件を絞る。 -->
-### [DET-06　同じ場面で対象を入れ替えた検証計画の判断](ROADMAP.md#det-06)
+### [DET-06　学習画像での誤検出を受けた次の判断](ROADMAP.md#det-06)
 
-**判断待ち。** 次の 1 件は、[独自 1 種類の検証計画案](verification/2026-12-31-det06-plan.md) を採用するかどうかの判断です。[ADR 0009](decisions/0009-bounded-k1-detection.md) に検討理由を記録しました。実装・事前登録・実験は未着手です。
+**実験終了・総合未達。** [#37 の結果](verification/2026-12-31-det06.md)では、PyTorch の学習 32 枚で正解 32 個をすべて拾い、誤検出は 80 件でした（上限 8 件）。ブラウザ学習・未使用画像での評価・持ち出しは未実施です。
 
-- **確認点**　D-FINE Nano の学習範囲を維持し、[学習画像での複数検出と負例の除外](verification/2026-12-31-det06-plan.md#検出の合格条件) を先に判定する案です。[停止と次の判断](verification/2026-12-31-det06-plan.md#停止と次の判断) まで確認してください。
-- **再開条件**　文書のマージだけでは実行しません。計画の取り込みと所有者の明示的な実施指示がそろった場合に限り、最新 main と進行中の PR を再確認し、別の 1 件で[事前登録と予算管理](verification/2026-12-31-det06-plan.md#実行予算と事前登録)に進みます。K=2・モデル変更・製品接続は対象外です。
+**判断待ちの 1 件**　[高得点の未割当候補を分類損失でさらに重く扱う方法](verification/2026-12-31-det06.md#次の判断)だけを、別の文書計画で検討するか。正例がすべて上位に並んでも、青い十字と赤い T 字の 24 か所すべてに反応しました。追加の実装・実験は開始しません。
+
+- DET-06 は PyTorch 1/1、Chromium 0/1、再試行 0 回で終了しました。アカウント交代後も未実施の経路を起動せず、`python3 -m unittest discover -s tests -p 'det06_record_test.py'` で保存記録だけを確認します。
 - **DET-05 は終了済み**　[総合未達の記録](verification/2026-12-31-det05.md) を保持します。各経路 1/1、再試行 0 回。交代後も再実行せず、`python3 -m unittest discover -s tests -p 'det05_record_test.py'` で保存された集計を照合します。
 
 ## 使える機能と関連 PR
@@ -38,6 +39,12 @@
 保存の旧案 [#8](https://github.com/ttomohisa/open-vision-builder/pull/8) はマージせず終了しました。分類の保存処理は [IndexedDB](../src/local-draft.ts) と [プロジェクト ZIP v1](../src/project-backup.ts) です。OPFS は使っていません。
 
 公開範囲は [配信手順](DEPLOYMENT.md) に沿って `build-info.json` の `commit` と実際の動作で確認します。以下の調査記録にある SHA、担当名、作業順は当時のものです。
+
+## DET-06　学習画像での誤検出と計画の配信確認（2026-12-31 UTC）
+
+[#36](https://github.com/ttomohisa/open-vision-builder/pull/36) を [`bc65095`](https://github.com/ttomohisa/open-vision-builder/commit/bc65095023d13b874be41db071dd979d7a142ac9) で取り込み、[Pages の build・deploy](https://github.com/ttomohisa/open-vision-builder/actions/runs/52885187811) と配信中の `build-info.json` を照合した。Chromium 156 で分類サンプルの学習・評価・完全 ONNX 出力、同梱 Python での照合、プロジェクト復元が成功。分類の基盤は [#7 の実測版と異なる既知の `28857aef…`](verification/2026-12-29-classifier-model-provenance.md) で、出典・manifest・変換記録は整合した。`node scripts/check_classifier_provenance.ts --target pages` は `different`（終了 1）。#7 の精度をこの版に適用しない。
+
+[実施 PR #37](https://github.com/ttomohisa/open-vision-builder/pull/37) では、02:26:25 UTC に着手し、[承認済みの計画](verification/2026-12-31-det06-plan.md)に沿って[事前登録](verification/2026-12-31-det06-registration.json)を済ませた。測定は 37.217 秒。[128 更新](verification/evidence/2026-12-31-det06-steps.csv)で位置と分類が変化し、学習損失は 72.81% 改善。正解が 2 個の全 8 枚で両方に対応したが、対象なし 8 枚のうち 6 枚にも反応した。[集計](verification/evidence/2026-12-31-det06.json)の `nativeTrain=false` で終了し、既存の G1・実画像 G6 は未達のまま。検出の製品画面、配信、モデル採用に変更はない。
 
 ## DET-05　独自 1 種類の総合未達と配信確認（2026-12-31 UTC）
 
