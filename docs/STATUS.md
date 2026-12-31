@@ -7,13 +7,13 @@
 **先に [開いている PR](https://github.com/ttomohisa/open-vision-builder/pulls) を確認してください。** Draft も含めて進行中の 1 件を優先します。[引き継ぎ手順](../AGENTS.md#1-件を選んで再開する) に沿い、対象 PR がないときだけ main のこの欄から着手します。
 
 <!-- 同じ PR で、マージ後に選ぶ 1 件または判断待ちの理由に置き換える。未完了なら同じ ID のまま残件を絞る。 -->
-### [DET-07　複数検出を保ちながら誤検出を減らせるか](ROADMAP.md#det-07)
+### [DET-07　学習画像で誤検出の条件が未達、試行終了](ROADMAP.md#det-07)
 
-**判断待ちの 1 件**　[DET-07 の計画](verification/2026-12-31-det07-plan.md)に沿う限定検証を実施するか。**計画の取り込みだけでは開始しません。** 未実装・未実行です。取り込みと Pages の反映を確認し、所有者から実施の明示的な承認を得た場合だけ、最新 main から別 PR で始めます。
+**所有者の判断待ち**　[実施 PR #39](https://github.com/ttomohisa/open-vision-builder/pull/39) の結果を確認し、D-FINE Nano への追加投資を終了して、製品要件を維持できる別方式 **1 件の資料比較** を次の作業とするか。[ADR 0011](decisions/0011-det07-exit.md) はこの方針を推奨します。比較対象の調査・実装・実験は未着手です。承認前に進めません。
 
-[DET-06 の結果](verification/2026-12-31-det06.md)では、PyTorch の学習画像で正解 32 個をすべて拾い、誤検出は 80 件でした（上限 8 件）。ブラウザ学習・未使用評価・持ち出しは未実施です。[ADR 0010](decisions/0010-hard-negative-weighting.md) は同じ D-FINE Nano で、正解との重なりが小さい高得点の未割当候補だけを分類損失でさらに重くする提案です。データ・学習範囲・しきい値・数値条件は維持します。
+[DET-07 の結果](verification/2026-12-31-det07.md)は **総合 FAIL** です。学習画像の正解 32 個を維持し、FP は [DET-06](verification/2026-12-31-det06.md) の 80 件から 56 件に減りました。上限 8 件を超え、対象なし・片側が正解の場面でも類似図形を除外できませんでした。第 2 段階で終了し、未使用画像での性能は不明です。
 
-- DET-07 は[実行予算と事前登録](verification/2026-12-31-det07-plan.md#実行予算と事前登録)に従い、承認後も最大 1 実験、各経路 1 試行まで、再試行 0 回、実作業 90 分・実行 20 分以内です。K=2・製品接続は対象外です。
+- DET-07 は PyTorch 1/1、Chromium 0/1、再試行 0 回。**未実施の経路も再開禁止**。交代後は `python3 -m unittest discover -s tests -p 'det07_record_test.py'` で保存記録だけを確認します。
 - DET-06 は PyTorch 1/1、Chromium 0/1、再試行 0 回で終了しました。アカウント交代後も未実施の経路を起動せず、`python3 -m unittest discover -s tests -p 'det06_record_test.py'` で保存記録だけを確認します。
 - **DET-05 は終了済み**　[総合未達の記録](verification/2026-12-31-det05.md) を保持します。各経路 1/1、再試行 0 回。交代後も再実行せず、`python3 -m unittest discover -s tests -p 'det05_record_test.py'` で保存された集計を照合します。
 
@@ -32,7 +32,7 @@
 | 資源と速度 | Cloud Chromium で 12・32・64 枚を測定。固定特徴の再利用は 2 方式とも採用を見送り、毎回全件を計算 | [#13](https://github.com/ttomohisa/open-vision-builder/pull/13)・[#15](https://github.com/ttomohisa/open-vision-builder/pull/15)・[#18](https://github.com/ttomohisa/open-vision-builder/pull/18) |
 | 物体検出の検証 | 既存 80 クラスの最終ヘッド更新と ONNX 生成を部分検証。中間特徴の一致（G1）、実画像での改善、実画像の Python 出力一致（G6）が未達 | [#4](https://github.com/ttomohisa/open-vision-builder/pull/4)・[#5](https://github.com/ttomohisa/open-vision-builder/pull/5)・[#6](https://github.com/ttomohisa/open-vision-builder/pull/6)・[#16](https://github.com/ttomohisa/open-vision-builder/pull/16)・[#21](https://github.com/ttomohisa/open-vision-builder/pull/21) |
 | 独自の対象を囲む | [開発画面](../tests/fixtures/annotation-editor.tsx) で枠を描き、注釈 JSON と元画像から再開できる。訂正・再確認した枠が [学習用の正解](../tests/fixtures/annotation-targets.tsx) に反映されることを模擬出力で確認済み。自動保存なし。実モデルの学習・公開画面には未接続 | [#28](https://github.com/ttomohisa/open-vision-builder/pull/28)・[#29](https://github.com/ttomohisa/open-vision-builder/pull/29)・[#31](https://github.com/ttomohisa/open-vision-builder/pull/31)・[#32](https://github.com/ttomohisa/open-vision-builder/pull/32)・[#33](https://github.com/ttomohisa/open-vision-builder/pull/33)・[#34](https://github.com/ttomohisa/open-vision-builder/pull/34) |
-| 独自の対象を学習する実験 | [DET-05](verification/2026-12-31-det05.md) で位置と分類の更新・単一 ONNX の生成を確認。検出条件と数値一致は未達。[DET-06](verification/2026-12-31-det06.md) は学習画像で TP 32、FP 80、FN 0 で終了。既存 80 クラスの判定は維持 | [#35](https://github.com/ttomohisa/open-vision-builder/pull/35)・[#37](https://github.com/ttomohisa/open-vision-builder/pull/37) |
+| 独自の対象を学習する実験 | [DET-05](verification/2026-12-31-det05.md) で位置と分類の更新・単一 ONNX の生成を確認。検出条件と数値一致は未達。[DET-06](verification/2026-12-31-det06.md) は学習画像で TP 32、FP 80、FN 0 で終了。[DET-07](verification/2026-12-31-det07.md) は同じ正解 32 個に対し FP 56 で終了。既存 80 クラスの判定は維持 | [#35](https://github.com/ttomohisa/open-vision-builder/pull/35)・[#37](https://github.com/ttomohisa/open-vision-builder/pull/37)・[#38](https://github.com/ttomohisa/open-vision-builder/pull/38)・[#39](https://github.com/ttomohisa/open-vision-builder/pull/39) |
 | 静的配信 | GitHub Pages で分類を配信。Python のキャッシュを除外。Cloudflare への実配信は未実施 | [#22](https://github.com/ttomohisa/open-vision-builder/pull/22) |
 
 検出の中間特徴量の不一致（G1）は既知の未達です。[CI](DEPLOYMENT.md#ci-と配布物) は失敗内容を検査して他のテストを続けるため、CI に成功しても検出の合格を意味しません。
@@ -40,6 +40,12 @@
 保存の旧案 [#8](https://github.com/ttomohisa/open-vision-builder/pull/8) はマージせず終了しました。分類の保存処理は [IndexedDB](../src/local-draft.ts) と [プロジェクト ZIP v1](../src/project-backup.ts) です。OPFS は使っていません。
 
 公開範囲は [配信手順](DEPLOYMENT.md) に沿って `build-info.json` の `commit` と実際の動作で確認します。以下の調査記録にある SHA、担当名、作業順は当時のものです。
+
+## DET-07　計画の取り込みと単回検証の終了（2026-12-31 UTC）
+
+[#38](https://github.com/ttomohisa/open-vision-builder/pull/38) は main [`30cfcd53`](https://github.com/ttomohisa/open-vision-builder/commit/30cfcd53700a5dcda4110fdcaf331770b98ab8d3) に取り込まれ、保存済み HEAD `5017d75c` と全ファイルが一致した。[Pages の build・deploy](https://github.com/ttomohisa/open-vision-builder/actions/runs/52898904434) と実サイトの SHA・run・公開パスを照合した。分類の出典検査 `node scripts/check_classifier_provenance.ts --target pages` は `different`（終了 1）。出典・manifest・変換記録は整合し、配信中の基盤 ONNX は #37 と同じ `28857aef…`。[#7 の実測版 `eb823aa2…`](verification/2026-12-29-classifier-model-provenance.md) との差は未解決。#7 は再実行していない。
+
+[#39](https://github.com/ttomohisa/open-vision-builder/pull/39) では、[計画](verification/2026-12-31-det07-plan.md)と [ADR 0010](decisions/0010-hard-negative-weighting.md) の作成後に所有者が実施を明示承認した。[事前登録](verification/2026-12-31-det07-registration.json)後、PyTorch で 128 更新し、学習 32 枚の判定で停止した。実行 21.588 秒。ブラウザ学習・6 対照・未使用評価・AP50・学習済み完全 ONNX とキットは未実施。[集計](verification/evidence/2026-12-31-det07.json)と[更新表](verification/evidence/2026-12-31-det07-steps.csv)を保存した。検出の製品接続・配信は行っていない。G1 FAIL、実画像 G6 未達、DET-05 CPU 1/8、DET-06 の未使用性能不明、`detectorQualification=FAIL`、`releaseReady=false` を維持する。
 
 ## DET-06　実験記録の取り込みと配信確認（2026-12-31 UTC）
 

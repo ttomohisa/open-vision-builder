@@ -141,11 +141,14 @@ npm run test:browser -- tests/run-comparison.browser.spec.ts tests/classificatio
 
 [DET-06](docs/verification/2026-12-31-det06.md) では、同じ場面に正例と負例を入れ替えて配置しました。PyTorch で学習画像の正解 32 個をすべて拾いましたが、誤検出は 80 件（上限 8 件）でした。ここで停止し、ブラウザ学習、未使用画像の評価、学習済み ONNX の書き出しには進んでいません。
 
-両実験は終了しています。別環境では Python 3.12 の標準ライブラリだけで、事前登録・集計・判定の対応を確認できます。推論や学習は実行しません。
+[DET-07](docs/verification/2026-12-31-det07.md) では、正解と重なりの少ない高得点の未割当候補を学習時に重くしました。学習画像で正解 32 個をすべて拾い、誤検出は 56 件に減りましたが、上限 8 件を超えました。似た図形だけの 6 枚すべてで誤検出が残り、ブラウザ学習や未使用画像の評価に進まず終了しました。
+
+3 件とも終了しています。別環境では Python 3.12 の標準ライブラリだけで、事前登録・集計・判定の対応を確認できます。推論や学習は実行しません。
 
 ```bash
 python3 -m unittest discover -s tests -p 'det05_record_test.py'
 python3 -m unittest discover -s tests -p 'det06_record_test.py'
+python3 -m unittest discover -s tests -p 'det07_record_test.py'
 ```
 
 ### 開発用の矩形編集と受け渡し試験
