@@ -1,6 +1,8 @@
 import { init, jit, lax, nn, numpy as np, tree, valueAndGrad } from '@jax-js/jax';
 import { buildDFineLossTargets, dFineLoss, makeDFineLossArrays, type DFineLossArrays } from './loss';
 import { validateDetectionTargets, type DetectionTargets, type MatchedIndices } from './matching';
+import type { Review } from '../../annotations/rectangles';
+import { det07Weights } from './det07';
 
 const PREFIX = 'model.decoder.';
 export const DFINE_TRAINABLE_NAMES = [
@@ -40,6 +42,7 @@ export interface DFineGradientResult {
   losses: DFineLossValues;
   gradients: DFineWeights;
   matches: MatchedIndices;
+  det07?: ReturnType<typeof det07Weights>;
 }
 export interface DFineTrainingMetrics {
   localizationGradientL2: number;
@@ -219,8 +222,10 @@ export async function predictDFineHead(
 /** Returns actual autodiff parameter gradients with assignment and detached targets evaluated outside autodiff. */
 export async function computeDFineHeadGradients(
   features: DFineHeadFeatures, targets: DetectionTargets, weights: DFineWeights, config: DFineHeadConfig,
-  options: { backend?: 'wasm' } = {},
+  options: { backend?: 'wasm'; det07?: { review: Review } } = {},
 ): Promise<DFineGradientResult> {
+  const experiment = options.det07 && { review: options.det07.review };
+  if (experiment && (config.queries !== 300 || config.classes !== 1)) throw Error('DET-07 requires K=1 and 300 queries');
   const data = snapshot(features, weights, config);
   validateDetectionTargets(targets, config.classes);
   const copiedTargets = { labels: new Int32Array(targets.labels), boxes: new Float32Array(targets.boxes) };
@@ -236,7 +241,9 @@ export async function computeDFineHeadGradients(
   try {
     const prediction = await readPrediction(forward(tree.ref(arrays.params), tree.ref(arrays.fixed), tree.ref(arrays.features), data.config));
     const lossTargets = buildDFineLossTargets(prediction, copiedTargets, data.config);
-    lossArrays = makeDFineLossArrays(lossTargets, data.config, 'wasm');
+    const det07 = experiment && det07Weights(prediction, copiedTargets, experiment.review, lossTargets);
+    const labels = det07 ? { ...lossTargets, vflWeights: det07.applied } : lossTargets;
+    lossArrays = makeDFineLossArrays(labels, data.config, 'wasm');
     [[value, components], gradients] = differentiate(tree.ref(arrays.params), tree.ref(arrays.fixed), tree.ref(arrays.features), tree.ref(lossArrays));
     const [total, terms, gradientValues] = await Promise.all([
       read(value), read(components), Promise.all(DFINE_TRAINABLE_NAMES.map((name) => read(gradients![name]))),
@@ -246,6 +253,7 @@ export async function computeDFineHeadGradients(
       losses: { total: total[0], vfl: terms[0], l1: terms[1], giou: terms[2] },
       gradients: Object.fromEntries(DFINE_TRAINABLE_NAMES.map((name, i) => [name, { shape: [...data.weights[name].shape], data: gradientValues[i] }])),
       matches: lossTargets.matches,
+      ...(det07 && { det07 }),
     };
   } finally {
     value?.dispose(); components?.dispose(); tree.dispose(gradients);
