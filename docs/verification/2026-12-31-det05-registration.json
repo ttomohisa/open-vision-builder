@@ -1,0 +1,282 @@
+{
+  "registeredAt": "2026-12-31T00:55:49.981+00:00",
+  "id": "dfine-nano-custom-k1-v1",
+  "attempt": 1,
+  "retries": 0,
+  "detectorQualification": "FAIL",
+  "releaseReady": false,
+  "workStartedAt": "2026-12-31T00:40:00Z",
+  "budget": {
+    "workMinutes": 90,
+    "reservedMinutes": 10,
+    "totalRuntimeSeconds": 1200,
+    "attemptsPerPath": 1,
+    "retries": 0
+  },
+  "fingerprint": {
+    "implementation": "7953b75986e100affb54e0dfad224e7b41030e37",
+    "base": "e7435d3168d8e9a862ee830b3dc72ab3020bf696",
+    "plan": "e2a1b145da7211d7e94e99d2e4cc8455ccb08f1424e2283d7b1a91dbe9efdb12",
+    "recipe": "19e8efb0ea744450cc7a7de169bbd199935e58fe9e3c6280c34df5eab4e584a5",
+    "checkpoint": "19e06bdc873da819920a8d373b879721a5b9759d822f8213220bb09abbdab58b",
+    "sourceAndTools": {
+      "public/kit/detect.py": "a1bb158c117c80300f1b8ac1a92a87e3a1cca8ad8ca18c8f10442c913543ae4f",
+      "scripts/det05_assets.py": "051af98447b003b107b81e0ede0e068a8dd3d000d92963eee4a44c7b3682ee13",
+      "scripts/generate_detector_training_reference.py": "441eccc3ad99531f39a7c3a36fbeaf9aa215cbcd79930167c30d2acde47f5c5f",
+      "scripts/prepare_detector.py": "6fd7d9c2b5a60973967363932f019d0c25a812545000bec5607f0f73a7a315a7"
+    },
+    "assets": {
+      "0.f32": "06e1a8210b870dc7a43606b033f5a123dbae7db4277850821885e7c98ac58ada",
+      "0.json": "1a818ef3a0bf14ab073f6f1a977cf245d204a25b377917ee3cf6488af2470f1a",
+      "0.png": "cd8d8689916e1b653d1fa814c689edbbd4177e9acf0d784b66a58b2b05b27818",
+      "1.f32": "f0654917196e8bf014eb3cb0ddfe67b60d18f0010717dbccca39ae3e9495cae1",
+      "1.json": "4c528e58ce16d1cba69bf712fb3d502681dce1e3cbf8e51d97828b620dfe2b80",
+      "1.png": "a8c3333dd9ddfcad64ac24fe2cf9af8d9fedc14a932d762668b4585e80fdaad1",
+      "2.f32": "165464b67e166b6a77071ab68c4fe96a603918eb09a612d2da1ea03d11bce93b",
+      "2.json": "c59b9809b45592b37e46f8cdd4090023262f3cd6d7ff9cbc3366f45198e30083",
+      "2.png": "fe2cef72c253a148f273b60f16cd2f1f0bc5b1d2288be1dfe904aa902d3ad994",
+      "3.f32": "920a2c45d65e709695694c25b562324ef6b62909136176c68e3246680bc441c0",
+      "3.json": "35e19dce5541662b1e97b144070bee72a64ec40fca0daa7b0ac46920c39e61a0",
+      "3.png": "bb925c98a42aa15be16cafa5cadeb5933eff42937e3a929b1af8d06032ecbafa",
+      "4.f32": "0de69b79c647ceb4653f1df2dd4978fcf8ba98e6fdbb7af56816bce825c6ef65",
+      "4.json": "8cad7b4f705eafdd28e07e58b5d222688bba8bdcc56e5c6980234fd5f4251e84",
+      "4.png": "dcfbcb10e2566b3843eb4d0138bf9ffb417f6adc1d8d774d8d1b1980f08c843c",
+      "5.f32": "289530c87cbe8ce39adcbd762244a4250d45b488858d395a350a80481a2faf33",
+      "5.json": "b28887e2d43cf385c921387c2c000c9435ff2fe2c89e6a9e45cf3cca8d3cd931",
+      "5.png": "11399f8c76a4c2c3e29b8a1001133e6a54800f8c0a1a26867bb4223b3aa52ec9",
+      "6.f32": "fc2fec4ec0d2638b01b1c5799d89a84850fccc89ac741a2cc8dde4526050efa9",
+      "6.json": "e4d323245e87cf5c3a4e55138a05077f2012eb1e4d2278f30e1f07a45529b69b",
+      "6.png": "f812a3f22c984b93055c7d99ec7945b5eae2cd023358c98bb56888ef03b32595",
+      "7.f32": "c7086df2333f3e5497875e3ac15de875cb5d622649766b7309cec350bf18596e",
+      "7.json": "35e19dce5541662b1e97b144070bee72a64ec40fca0daa7b0ac46920c39e61a0",
+      "7.png": "50cf19f6531f29b4e2a49c5ad487590f4e897837ff8dbd5c5c17c0b672f076db",
+      "complete.onnx": "d52c1025e3f31e41529458befecd20e46a6f1cd0dea263046bc350587eb0dc60",
+      "head.json": "65f41d74571890e6e091dcd33e2ac0a37fbcae239b6ebe59c7c95172c7c759af",
+      "prefix.onnx": "71f3591bcd5f33b6e23d152816e7eea7f81296771625bc932bcf0ccd6a7bdcf3"
+    },
+    "parameters": [
+      {
+        "aliases": [
+          "bbox_embed.2.layers.0.weight"
+        ],
+        "dtype": "float32",
+        "initializers": [
+          "base.model.decoder.bbox_embed.2.layers.0.weight"
+        ],
+        "origin": "checkpoint",
+        "parameter": "model.decoder.bbox_embed.2.layers.0.weight",
+        "sha256": "ca42503de8e705f77c90b39680ac6d69176e62a83d3f5bbcd102fad552d624d4",
+        "shape": [
+          128,
+          128
+        ]
+      },
+      {
+        "aliases": [
+          "bbox_embed.2.layers.0.bias"
+        ],
+        "dtype": "float32",
+        "initializers": [
+          "base.model.decoder.bbox_embed.2.layers.0.bias"
+        ],
+        "origin": "checkpoint",
+        "parameter": "model.decoder.bbox_embed.2.layers.0.bias",
+        "sha256": "e9a1cd8ee453493fb3ece6c0f6eceaf7c6eba70ad1e74ab7f45469df2488375b",
+        "shape": [
+          128
+        ]
+      },
+      {
+        "aliases": [
+          "bbox_embed.2.layers.1.weight"
+        ],
+        "dtype": "float32",
+        "initializers": [
+          "base.model.decoder.bbox_embed.2.layers.1.weight"
+        ],
+        "origin": "checkpoint",
+        "parameter": "model.decoder.bbox_embed.2.layers.1.weight",
+        "sha256": "aeaa34f1cf04c9aa2588614eedac2d4b152662e696bc6c94d539a5a83fdcdf34",
+        "shape": [
+          128,
+          128
+        ]
+      },
+      {
+        "aliases": [
+          "bbox_embed.2.layers.1.bias"
+        ],
+        "dtype": "float32",
+        "initializers": [
+          "base.model.decoder.bbox_embed.2.layers.1.bias"
+        ],
+        "origin": "checkpoint",
+        "parameter": "model.decoder.bbox_embed.2.layers.1.bias",
+        "sha256": "e3d342e177a9d6053e91f7834aef30810ec3d02a7550e2f76e5f4b23b9d021eb",
+        "shape": [
+          128
+        ]
+      },
+      {
+        "aliases": [
+          "bbox_embed.2.layers.2.weight"
+        ],
+        "dtype": "float32",
+        "initializers": [
+          "base.model.decoder.bbox_embed.2.layers.2.weight"
+        ],
+        "origin": "checkpoint",
+        "parameter": "model.decoder.bbox_embed.2.layers.2.weight",
+        "sha256": "dd960a436dfea3b67ea0aa27e265c142301d0fec44be877664dd789950495c37",
+        "shape": [
+          132,
+          128
+        ]
+      },
+      {
+        "aliases": [
+          "bbox_embed.2.layers.2.bias"
+        ],
+        "dtype": "float32",
+        "initializers": [
+          "base.model.decoder.bbox_embed.2.layers.2.bias"
+        ],
+        "origin": "checkpoint",
+        "parameter": "model.decoder.bbox_embed.2.layers.2.bias",
+        "sha256": "e5c93421e70856a7c6a964df5f834b31b05895ebeaf19d9d8f636935c8c3e3a6",
+        "shape": [
+          132
+        ]
+      },
+      {
+        "aliases": [
+          "class_embed.2.weight"
+        ],
+        "dtype": "float32",
+        "initializers": [
+          "base.model.decoder.class_embed.2.weight"
+        ],
+        "origin": "new",
+        "parameter": "model.decoder.class_embed.2.weight",
+        "sha256": "503e4169e59a2cc9a3a262ac39f84bc88464844040e102abd737f7e161c9bca7",
+        "shape": [
+          1,
+          128
+        ]
+      },
+      {
+        "aliases": [
+          "class_embed.2.bias"
+        ],
+        "dtype": "float32",
+        "initializers": [
+          "base.model.decoder.class_embed.2.bias"
+        ],
+        "origin": "new",
+        "parameter": "model.decoder.class_embed.2.bias",
+        "sha256": "befaec85b0df0866cfca1585cfdbb4c0c2195b7a098440f6379eeb9be42dcbb1",
+        "shape": [
+          1
+        ]
+      }
+    ],
+    "frozenState": "d782a6797af5a50a0e9b36a1cb9bc24b15214755fab148742f621295fb9e64b0",
+    "projection": "425e5b6fdd5815ecf6b487b06ffd95e0c7d0a02751515f793d38bd174c9f496c",
+    "lqe": {
+      "model.decoder.lqe_layers.2.reg_conf.layers.0.bias": "1b2bbd6b8931c1c3001172cd76ab451aed5d675a2a38a09f893b16f2c10aea28",
+      "model.decoder.lqe_layers.2.reg_conf.layers.0.weight": "455bed0e3cd960324f9fb490f986064fa2c89e252ac58c3665908e167c2e5509",
+      "model.decoder.lqe_layers.2.reg_conf.layers.1.bias": "6e6d02d7bdf0cf3d9c5900e0ff4deab037c23b6c83e4cd3de423bccd0e44fcf9",
+      "model.decoder.lqe_layers.2.reg_conf.layers.1.weight": "d97c6959e17807ae06155d631626f251495a0b7e924ec261f5d67811179639a8"
+    },
+    "toleranceSources": {
+      "docs/decisions/0005-bound-numerical-investigation.md": "7f8147476551f5fb2fa46eb0cc149b919322561a231bd7005c32ebb58784952a",
+      "docs/decisions/0007-custom-detector-onnx.md": "4986c8315076990223f651adfae1bb6e36d682c751c6399606f86c0a6b07c3f8",
+      "docs/verification/2026-12-30-custom-detector-plan.md": "4f47af25c0efaa8b3469b2914ddba1316be7d30e457a32804df8828a99f3cb6a",
+      "tests/fixtures/detector-training-tolerances.json": "f2dad71eb0d26ef02a1164632d169783ff7f392089c6a036f5c2b4001df1ee5c",
+      "tests/fixtures/detector-impact-plan.json": "1b8ef180b93e5b6a224fb396a1a4b54f24a8e0b74cd109b13f15c567b85888d3"
+    },
+    "split": "fc9bce287a2adc5abe19d276a65ed1ca674417cf6cbc42d4e72627db38b56f9e",
+    "order": "4aeb4198742fe4fa89d17a15b454ca738f678cffc36317ea5c5627f537d01dd7",
+    "outputTolerance": "221bbd026820c531b9bc021207d146ce2f41068d4c61aca9c3885064a1bae4a5",
+    "environment": {
+      "os": "Debian GNU/Linux 13 (trixie)",
+      "kernel": "6.18.64",
+      "arch": "x86_64",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cpuLimit": "400000 100000",
+      "memoryBytesLimit": "17179869184",
+      "python": "3.12.14",
+      "detectorPython": {
+        "certifi": "2026.10.23",
+        "charset-normalizer": "3.5.2",
+        "coloredlogs": "15.0.1",
+        "filelock": "4.2.4",
+        "flatbuffers": "25.12.19",
+        "fsspec": "2026.9.0",
+        "hf-xet": "1.7.0",
+        "huggingface-hub": "0.34.4",
+        "humanfriendly": "10.0",
+        "idna": "3.20",
+        "jinja2": "3.1.6",
+        "markupsafe": "3.0.4",
+        "mpmath": "1.3.0",
+        "networkx": "3.7",
+        "numpy": "2.2.3",
+        "onnx": "1.17.0",
+        "onnxruntime": "1.20.1",
+        "packaging": "26.3",
+        "pillow": "11.1.0",
+        "protobuf": "7.36.2",
+        "pyyaml": "6.0.3",
+        "regex": "2025.9.1",
+        "requests": "2.34.2",
+        "safetensors": "0.5.3",
+        "scipy": "1.15.2",
+        "setuptools": "84.2.1",
+        "sympy": "1.13.1",
+        "tokenizers": "0.22.0",
+        "torch": "2.6.0+cpu",
+        "torchvision": "0.21.0+cpu",
+        "tqdm": "4.70.1",
+        "transformers": "4.56.0",
+        "typing-extensions": "4.16.0",
+        "urllib3": "2.8.0"
+      },
+      "node": "v24.22.3",
+      "packages": {
+        "@jax-js/jax": "0.1.27",
+        "@playwright/test": "1.64.1",
+        "onnxruntime-web": "1.30.0",
+        "onnx-buf": "1.20.0-1",
+        "vite": "8.3.5",
+        "@bufbuild/protobuf": "2.16.0"
+      },
+      "cpuThreads": {
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1"
+      },
+      "pytorchIntraInter": [
+        1,
+        1
+      ],
+      "ortCpuIntraInter": [
+        1,
+        1
+      ],
+      "wasmThreads": {
+        "jax": 1,
+        "ort": 1
+      }
+    },
+    "chromium": "156.0.8078.4",
+    "code": {
+      "/runtime/ort-wasm-simd-threaded.mjs": "e13f7f94fc51b4ca72b12faeb1ee95f4ace6dfbc8939bc718aabdc0a27c4299b",
+      "/runtime/ort-wasm-simd-threaded.wasm": "3398c10d07d229bd91b364548e130e0e51a8e5704b88c7c083ebbeb78842dee2",
+      "/det05.js": "2e2b29f8604dd4e346db0a69ae766b98c94b9325e7c4b7a7e8ae0506af89edc0",
+      "/assets/ort-wasm-simd-threaded-DcHrbrbl.wasm": "3398c10d07d229bd91b364548e130e0e51a8e5704b88c7c083ebbeb78842dee2",
+      "/": "4f6e011ad878a09b3586184a176f824f3dbc3f20b95c07f94aee1f82094b543c"
+    }
+  }
+}
