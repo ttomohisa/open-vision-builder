@@ -1,4 +1,4 @@
-import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
+import { create, equals, fromBinary, toBinary } from '@bufbuild/protobuf';
 import { ModelProtoSchema, TensorProtoSchema, type TensorProto, type ValueInfoProto } from 'onnx-buf';
 
 export interface DFineExportRecipe {
@@ -10,6 +10,13 @@ export interface DFineExportRecipe {
 }
 
 interface UpdatedTensor { shape: number[]; data: Float32Array }
+
+/** Separate, developer-only recipe. Never reinterpret the COCO graph as K=1. */
+export interface CustomK1Recipe extends Omit<DFineExportRecipe, 'id'> {
+  id: 'dfine-nano-custom-k1-v1';
+  classes: 1;
+  classIds: string[];
+}
 
 function sameShape(left: readonly number[], right: readonly number[]): boolean {
   return left.length === right.length && left.every((n, i) => n === right[i]);
@@ -42,6 +49,39 @@ export function exportDFineOnnx(
   if (recipe.schemaVersion !== 1 || recipe.id !== 'dfine-nano-coco-final-head-v1' || !recipe.parameters.length) {
     throw new Error('Unsupported detector export recipe');
   }
+  return substitute(source, recipe, updates);
+}
+
+/** The caller authenticates both the recipe and its prepared graph before use. */
+export function exportCustomK1Onnx(
+  source: Uint8Array, recipe: CustomK1Recipe, updates: Record<string, UpdatedTensor>, trainedIds: readonly string[],
+): Uint8Array {
+  if (recipe.schemaVersion !== 1 || recipe.id !== 'dfine-nano-custom-k1-v1' || recipe.classes !== 1
+    || recipe.classIds.length !== 1 || trainedIds.length !== 1 || !trainedIds[0].trim()
+    || recipe.classIds[0] !== trainedIds[0] || recipe.input.name !== 'images'
+    || !sameShape(recipe.input.shape, [1, 3, 640, 640]) || recipe.outputs.length !== 2
+    || recipe.outputs[0].name !== 'logits' || !sameShape(recipe.outputs[0].shape, [1, 300, 1])
+    || recipe.outputs[1].name !== 'boxes' || !sameShape(recipe.outputs[1].shape, [1, 300, 4])) {
+    throw new Error('Unexpected custom detector interface or class order');
+  }
+  const layers = ['bbox_embed.2.layers.0', 'bbox_embed.2.layers.1', 'bbox_embed.2.layers.2', 'class_embed.2'];
+  const shapes = layers.flatMap((layer, i) => {
+    const width = [128, 128, 132, 1][i];
+    return ['weight', 'bias'].map((kind, j) => ({
+      parameter: `model.decoder.${layer}.${kind}`, shape: j ? [width] : [width, 128],
+    }));
+  });
+  if (recipe.parameters.length !== shapes.length || shapes.some(({ parameter, shape }, i) => {
+    const p = recipe.parameters[i];
+    return p.parameter !== parameter || !sameShape(p.shape, shape)
+      || p.initializers.some(name => name !== 'base.' + parameter && name !== 'base.' + parameter.slice('model.decoder.'.length));
+  })) throw new Error('Expected the eight custom final-head tensors in recipe order');
+  return substitute(source, recipe, updates);
+}
+
+function substitute(
+  source: Uint8Array, recipe: DFineExportRecipe | CustomK1Recipe, updates: Record<string, UpdatedTensor>,
+): Uint8Array {
   const expectedKeys = recipe.parameters.map(p => p.parameter);
   if (expectedKeys.some(k => !k) || new Set(expectedKeys).size !== expectedKeys.length ||
       Object.keys(updates).length !== expectedKeys.length || expectedKeys.some(k => !Object.hasOwn(updates, k))) {
@@ -50,6 +90,19 @@ export function exportDFineOnnx(
   const model = fromBinary(ModelProtoSchema, source);
   const graph = model.graph;
   if (!graph || model.functions.length || graph.sparseInitializer.length) throw new Error('Unsupported complete detector graph');
+  if (recipe.id === 'dfine-nano-custom-k1-v1') {
+    if (graph.output.length !== 2 || model.trainingInfo.length || model.metadataProps.length
+      || model.opsetImport.length !== 1 || model.opsetImport[0].domain !== '' || model.opsetImport[0].version !== 17n
+      || graph.node.some(n => n.domain || n.attribute.some(a => a.sparseTensor || a.sparseTensors.length))) {
+      throw new Error('Unexpected custom graph content');
+    }
+    for (const { parameter, initializers } of recipe.parameters) {
+      const names = ['base.' + parameter, 'base.' + parameter.slice('model.decoder.'.length)];
+      const present = graph.initializer.filter(t => names.includes(t.name));
+      if (present.length !== initializers.length || present.some(t => !initializers.includes(t.name)
+        || !graph.node.some(node => node.input.includes(t.name)))) throw new Error('Incomplete custom initializer map');
+    }
+  }
   if (graph.initializer.some(t => t.externalData.length || t.dataLocation === 1) ||
       graph.node.some(n => n.attribute.some(a => a.t?.externalData.length || a.t?.dataLocation === 1 ||
         a.tensors.some(t => t.externalData.length || t.dataLocation === 1)))) {
@@ -96,5 +149,18 @@ export function exportDFineOnnx(
     { $typeName: 'onnx.StringStringEntryProto', key: 'ovb.recipe', value: recipe.id },
     { $typeName: 'onnx.StringStringEntryProto', key: 'ovb.trainedParameters', value: JSON.stringify(expectedKeys) },
   );
+  if (recipe.id === 'dfine-nano-custom-k1-v1') {
+    model.metadataProps.push({ $typeName: 'onnx.StringStringEntryProto', key: 'ovb.classIds', value: JSON.stringify(recipe.classIds) });
+    const bytes = toBinary(ModelProtoSchema, model);
+    const parsed = fromBinary(ModelProtoSchema, bytes);
+    if (!equals(ModelProtoSchema, model, parsed)) throw new Error('Custom ONNX changed on round trip');
+    for (const t of parsed.graph!.initializer) {
+      const expected = replacements.get(t.name);
+      if (expected && (t.rawData.length !== expected.rawData.length || t.rawData.some((v, i) => v !== expected.rawData[i]))) {
+        throw new Error('Trained initializer was not preserved');
+      }
+    }
+    return bytes;
+  }
   return toBinary(ModelProtoSchema, model);
 }
