@@ -15,7 +15,8 @@
 | [0009](0009-bounded-k1-detection.md) | [計画](../verification/2026-12-31-det06-plan.md)を承認・実施。[学習画像の誤検出で終了](../verification/2026-12-31-det06.md) | 同じ場面で独自の対象と負例を入れ替え、学習画像での検出を先に判定する。後続案は [0010](0010-hard-negative-weighting.md) |
 | [0010](0010-hard-negative-weighting.md) | [DET-07 の計画](../verification/2026-12-31-det07-plan.md)を承認・実施。[第 2 段階で終了](../verification/2026-12-31-det07.md) | 正解に割り当てられず、正解との重なりが小さい高得点候補に限って分類の負例を重くする。停止後の判断は [0011](0011-det07-exit.md) |
 | [0011](0011-det07-exit.md) | 所有者が推奨方針を承認。後続は [0012](0012-det08-detector-comparison.md) | 学習 FP 56（上限 8）。D-FINE Nano への追加投資を終了 |
-| [0012](0012-det08-detector-comparison.md) | [DET-08 の資料比較](../verification/2026-12-31-det08.md)を終了。照会の判断待ち | YOLOX-Nano の位置推定の継承と課題を整理。重みと派生物の商用再配布は未確認。採用保留 |
+| [0012](0012-det08-detector-comparison.md) | [DET-08 の資料比較](../verification/2026-12-31-det08.md)を終了。後続は [0013](0013-dfine-final-ffn.md) | YOLOX-Nano の位置推定の継承と課題を整理。重みと派生物の商用再配布は未確認。採用保留 |
+| [0013](0013-dfine-final-ffn.md) | [DET-09](../verification/2026-12-31-det09-plan.md) の計画作成まで承認。実施未承認 | YOLOX-Nano への移行・照会を保留。D-FINE Nano の最終 FFN と LayerNorm を学習対象に加える案 |
 
 ## 記録する内容
 

@@ -41,7 +41,7 @@
 
 次は合意した設計に基づく実装候補です。技術検証の証拠がそろうまで、対応済みの機能とは表記しません。
 
-- 分類は MobileNetV4 Conv、検出は D-FINE の COCO 学習済みモデルを当初の第一候補とした。D-FINE Nano への追加投資は [ADR 0012](decisions/0012-det08-detector-comparison.md) で終了。検出モデルの採用は未決定。
+- 分類は MobileNetV4 Conv、検出は D-FINE の COCO 学習済みモデルを当初の第一候補とした。検出モデルの採用は未決定。[ADR 0013](decisions/0013-dfine-final-ffn.md) で YOLOX-Nano への移行を保留し、D-FINE Nano の学習範囲を広げる案を検討する。
 - 品質評価の基準候補は分類 Medium・検出 Small。軽量設定と最初の検証には分類 Small・検出 Nano を用いた。
 - 検出は位置推定まで事前学習済みの構成を引き継ぐ。分類用バックボーンと新規の位置推定ヘッドだけを組み合わせた構成を標準案にしない。
 - 学習エンジンは未決定。jax-js を最初に検証し、TensorFlow.js によるモデル別実装の経路も評価する。

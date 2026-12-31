@@ -7,11 +7,13 @@
 **先に [開いている PR](https://github.com/ttomohisa/open-vision-builder/pulls) を確認してください。** Draft も含めて進行中の 1 件を優先します。[引き継ぎ手順](../AGENTS.md#1-件を選んで再開する) に沿い、対象 PR がないときだけ main のこの欄から着手します。
 
 <!-- 同じ PR で、マージ後に選ぶ 1 件または判断待ちの理由に置き換える。未完了なら同じ ID のまま残件を絞る。 -->
-### [DET-08　YOLOX-Nano の資料比較を終了](ROADMAP.md#det-08)
+### [DET-09　最終 FFN と LayerNorm を学習対象に加える検証計画](ROADMAP.md#det-09)
 
-**所有者の判断待ち**　[比較結果](verification/2026-12-31-det08.md)（[#40](https://github.com/ttomohisa/open-vision-builder/pull/40)）を踏まえ、公式重み `yolox_nano.pth` と派生物の[商用利用・再配布条件](verification/2026-12-31-det08.md#商用利用と再配布)を権利者に照会するか。位置推定を引き継いで更新できる構造は確認しました。実際の更新や検出性能は未検証です。重みの許諾範囲は未確認で、採用は保留です。照会は未送信です。承認前に実装・実験・別候補の調査や検出の配信には進みません。
+**所有者の判断待ち**　[#40](https://github.com/ttomohisa/open-vision-builder/pull/40) の [計画案](verification/2026-12-31-det09-plan.md)を採用するか。位置と分類の 8 本に最終 decoder の `fc1`、`fc2`、`final_layer_norm` の重みとバイアス 6 本を加え、同じ生成画像で誤検出と見逃しを比較します。**承認済みは計画作成まで**。実装・変換・事前登録・予約・試行は未着手、実施予算の消費はありません。
 
-所有者が [ADR 0011 の推奨](decisions/0011-det07-exit.md) を承認し、[#39 の取り込みと配信](#pr-39-の配信確認)を確認して **D-FINE Nano への追加投資を終了** しました。[ADR 0012](decisions/0012-det08-detector-comparison.md) の範囲で別方式 1 件を資料だけで比較しました。
+**交代時**　[引き継ぎ文](verification/2026-12-31-det09-plan.md#別アカウントへの引き継ぎ)と PR 冒頭の保存済み HEAD を照合します。計画をマージした場合も [Pages の配信確認](DEPLOYMENT.md)と所有者の明示的な実施許可がそろうまで停止します。許可後の実施は最新 main から別の Draft PR 1 件です。
+
+[#39 の取り込みと配信](#pr-39-の配信確認)後、[ADR 0012](decisions/0012-det08-detector-comparison.md) に沿って D-FINE Nano への追加投資を終了し、[DET-08](verification/2026-12-31-det08.md) で YOLOX-Nano を資料だけで比較しました。重みと派生物の[商用再配布条件](verification/2026-12-31-det08.md#商用利用と再配布)は未確認です。その後の所有者の指示で、移行と照会を保留し、[ADR 0013](decisions/0013-dfine-final-ffn.md) の範囲で新しい計画だけを作成しました。
 
 [DET-07 の結果](verification/2026-12-31-det07.md)は **総合 FAIL** です。学習画像の正解 32 個を維持し、FP は [DET-06](verification/2026-12-31-det06.md) の 80 件から 56 件に減りました。上限 8 件を超え、対象なし・片側が正解の場面でも類似図形を除外できませんでした。第 2 段階で終了し、未使用画像での性能は不明です。
 
@@ -36,6 +38,7 @@
 | 独自の対象を囲む | [開発画面](../tests/fixtures/annotation-editor.tsx) で枠を描き、注釈 JSON と元画像から再開できる。訂正・再確認した枠が [学習用の正解](../tests/fixtures/annotation-targets.tsx) に反映されることを模擬出力で確認済み。自動保存なし。実モデルの学習・公開画面には未接続 | [#28](https://github.com/ttomohisa/open-vision-builder/pull/28)・[#29](https://github.com/ttomohisa/open-vision-builder/pull/29)・[#31](https://github.com/ttomohisa/open-vision-builder/pull/31)・[#32](https://github.com/ttomohisa/open-vision-builder/pull/32)・[#33](https://github.com/ttomohisa/open-vision-builder/pull/33)・[#34](https://github.com/ttomohisa/open-vision-builder/pull/34) |
 | 独自の対象を学習する実験 | [DET-05](verification/2026-12-31-det05.md) で位置と分類の更新・単一 ONNX の生成を確認。検出条件と数値一致は未達。[DET-06](verification/2026-12-31-det06.md) は学習画像で TP 32、FP 80、FN 0 で終了。[DET-07](verification/2026-12-31-det07.md) は同じ正解 32 個に対し FP 56 で終了。既存 80 クラスの判定は維持 | [#35](https://github.com/ttomohisa/open-vision-builder/pull/35)・[#37](https://github.com/ttomohisa/open-vision-builder/pull/37)・[#38](https://github.com/ttomohisa/open-vision-builder/pull/38)・[#39](https://github.com/ttomohisa/open-vision-builder/pull/39) |
 | 検出の別方式 | [DET-08](verification/2026-12-31-det08.md) で YOLOX-Nano の公式資料を確認。候補の重み取得、実装、変換、試行、採用はなし | [#40](https://github.com/ttomohisa/open-vision-builder/pull/40) |
+| 検出の学習範囲 | [DET-09](verification/2026-12-31-det09-plan.md) で D-FINE Nano の最終 FFN・LayerNorm を加える案を記録。実験結果はまだありません | [#40](https://github.com/ttomohisa/open-vision-builder/pull/40) |
 | 静的配信 | GitHub Pages で分類を配信。Python のキャッシュを除外。Cloudflare への実配信は未実施 | [#22](https://github.com/ttomohisa/open-vision-builder/pull/22) |
 
 検出の中間特徴量の不一致（G1）は既知の未達です。[CI](DEPLOYMENT.md#ci-と配布物) は失敗内容を検査して他のテストを続けるため、CI に成功しても検出の合格を意味しません。

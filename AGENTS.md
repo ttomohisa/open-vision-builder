@@ -79,7 +79,7 @@ P1a は分類の固定バックボーン + ヘッド更新です。P1b の既存
 
 [DET-07](docs/verification/2026-12-31-det07.md) は PyTorch の学習画像で FP 56（上限 8）のため第 2 段階で終了しました。PyTorch 1/1、Chromium 0/1、再試行 0 回。未実施の経路を含め再開せず、`python3 -m unittest discover -s tests -p 'det07_record_test.py'` で保存記録を確認します。計画・ADR 0010 は事前登録時のままです。
 
-[ADR 0011](docs/decisions/0011-det07-exit.md) の推奨を所有者が承認し、#39 のマージと配信後に **D-FINE Nano への追加投資を終了** しました。[DET-08](docs/decisions/0012-det08-detector-comparison.md) は YOLOX-Nano 1 件の資料比較だけです。対象 PR の引き継ぎと [STATUS](docs/STATUS.md#次の作業) を確認し、所有者の次の判断まで候補の取得・実装・実験、別候補の調査や検出の公開に進みません。
+[DET-08](docs/verification/2026-12-31-det08.md) の資料比較を終え、YOLOX-Nano への移行・権利者への照会を保留しています。所有者の新しい指示は [DET-09](docs/verification/2026-12-31-det09-plan.md) の計画作成までです。[#40](https://github.com/ttomohisa/open-vision-builder/pull/40) 冒頭と [STATUS](docs/STATUS.md#次の作業)、[ADR 0013](docs/decisions/0013-dfine-final-ffn.md) を確認します。計画の採用と実施の許可は別です。実施の明示承認前にモデル準備、実装、登録、試行を始めず、過去の試行も再開しません。
 
 追加の `scripts/reproduce_detector_rectangle.py` は、既知の矩形1画像の CPU 診断です。終了0は測定完了であり、sourceParityPassed / 各出力の不一致と qualifiesDetector=false を保持します。新しい実行結果は [2026-10-25 の記録](docs/verification/2026-10-25-rectangle-reproduction.md)を参照し、失われた追加調査全体が復元済みとは扱いません。
 

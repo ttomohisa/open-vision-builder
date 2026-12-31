@@ -21,7 +21,7 @@ PR #4 後の[追加調査メモ](verification/2026-10-24-dfine-prefix-investigat
 - 初回リリースから、バックボーンと必要な全重みを含む単独の完全な FP32 ONNX を書き出す。
 - 商用利用条件、実際の検出器ファインチューニング、上記のローカル処理条件を失敗時にも維持する。
 
-最初に検証したのは MobileNetV4 Conv と D-FINE の COCO 学習済みモデルである。モデル名自体は必須要件に含めない。D-FINE Nano への追加投資は [ADR 0012](decisions/0012-det08-detector-comparison.md) で終了した。候補が変わっても上記の条件と以下の検証を適用する。
+最初に検証したのは MobileNetV4 Conv と D-FINE の COCO 学習済みモデルである。モデル名自体は必須要件に含めない。[ADR 0013](decisions/0013-dfine-final-ffn.md) で D-FINE Nano の学習範囲の見直しを計画に限って扱う。候補が変わっても上記の条件と以下の検証を適用する。
 
 ## 2. ゲート一覧
 
@@ -45,6 +45,8 @@ PR #4 後の[追加調査メモ](verification/2026-10-24-dfine-prefix-investigat
 [DET-07](verification/2026-12-31-det07.md) は [ADR 0010](decisions/0010-hard-negative-weighting.md) と[事前登録](verification/2026-12-31-det07-registration.json)に沿って PyTorch 1 試行で終了した。初期対応 32/32、位置・分類の実更新、損失 69.54% 改善、60 更新で未割当 241 件への追加重みを確認した。128 更新後の学習画像で TP 32、FP 56、FN 0。PP の全 8 枚で両方検出し、PN・NP の各群でも正解を検出したが、[条件](verification/2026-12-31-det07-plan.md#検出の合格条件)のうち FP 総数、NN の誤検出、PN・NP の B・T 除外が未達。第 2 段階で FAIL。Chromium の本試行、同一特徴 6 対照、独立経路の比較、未使用 16 枚・AP50・持ち出し・キットは未実施（`null`）。[保存記録のテスト](../tests/det07_record_test.py)は再測定しない。[停止後の判断](decisions/0011-det07-exit.md)に従い、既存の許容差とゲートを維持する。
 
 [DET-08](verification/2026-12-31-det08.md#採用に足りない証拠) は YOLOX-Nano 1 件の資料比較に限定した。重みの権利と同一性を含む G0 は未充足。G1〜G9 はすべて未実施。既存の試験結果はこの候補に引き継がない。候補の事前登録、試行の予約・消費はない。
+
+[DET-09](verification/2026-12-31-det09-plan.md) は計画のみ。DET-07 のデータ・損失・順序・[検出条件](verification/2026-12-31-det09-plan.md#検出の合格条件)を維持し、最終 FFN と LayerNorm の実更新、14 本全体の勾配・SGD・書き出しを[追加確認する案](verification/2026-12-31-det09-plan.md#数値一致と完全-onnx)。比較元は過去の保存値に限る。事前登録・予約・実行はなく、上の G0〜G9 の判定を変更しない。
 
 全ゲートの証拠を揃えるまで、製品全体を「ブラウザーで学習可能」「ONNX 対応済み」「リリース可能」としない。部分実装について述べる場合は、分類 Small の固定特徴 + ヘッド、検出 Nano の既存80クラス最終ヘッド、WASM、公開 fixture、検証環境など実際の範囲を付記する。CI の部品検証成功は G1 FAIL を解消しない。厳格な検出準備コマンドの非0終了と、全比較の失敗レポートを保存する。
 

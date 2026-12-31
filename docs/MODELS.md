@@ -7,7 +7,7 @@ MobileNetV4 Conv Small は P1a の分類技術検証に限定して固定・変�
 
 関連文書: [製品要件](PRODUCT.md) / [構成](ARCHITECTURE.md) / [検証計画](VERIFICATION.md) / [進捗](STATUS.md)
 
-PR #4 後の追加入力で観測された最終出力不一致は、生レポートと未 push コードが失われ、[未解決](verification/2026-10-24-dfine-prefix-investigation.md)です。[DET-07 終了後の決定](decisions/0012-det08-detector-comparison.md) により、D-FINE Nano への追加投資は終了しました。以下の初期候補と試験記録は残します。
+PR #4 後の追加入力で観測された最終出力不一致は、生レポートと未 push コードが失われ、[未解決](verification/2026-10-24-dfine-prefix-investigation.md)です。[DET-07 終了後の判断](decisions/0012-det08-detector-comparison.md)を経て、[ADR 0013](decisions/0013-dfine-final-ffn.md) で D-FINE Nano の学習範囲を広げる計画だけを検討しています。以下の初期候補と試験記録は残します。
 
 ## 1. 初期候補
 
@@ -178,4 +178,10 @@ Hugging Face の重みを選んだ後に、便宜上別の `.pth` を使う変�
 
 ### DET-08　YOLOX-Nano（資料比較のみ・未採用）
 
-[比較記録](verification/2026-12-31-det08.md#重みと権利) で [公式リリース 0.1.1rc0](https://github.com/Megvii-BaseDetection/YOLOX/releases/tag/0.1.1rc0) の `yolox_nano.pth`（asset `42724999`）と参照コードの版を区別した。コードは Apache-2.0。重み・変換物・追加学習後の ONNX の商用利用と再配布条件は未確認。重み本体は未取得で SHA-256・変換物・実測はない。[ADR 0012](decisions/0012-det08-detector-comparison.md) のとおり、照会の判断を待つ。
+[比較記録](verification/2026-12-31-det08.md#重みと権利) で [公式リリース 0.1.1rc0](https://github.com/Megvii-BaseDetection/YOLOX/releases/tag/0.1.1rc0) の `yolox_nano.pth`（asset `42724999`）と参照コードの版を区別した。コードは Apache-2.0。重み・変換物・追加学習後の ONNX の商用利用と再配布条件は未確認。重み本体は未取得で SHA-256・変換物・実測はない。[ADR 0013](decisions/0013-dfine-final-ffn.md) により移行と照会を保留する。
+
+### DET-09　D-FINE Nano の最終 FFN と LayerNorm（計画のみ）
+
+同じ COCO-only checkpoint を使い、[既存の位置・分類 8 本に 6 本を追加する案](verification/2026-12-31-det09-plan.md#更新する層)。学習済みの最終 `fc1`、`fc2`、`final_layer_norm` の weight・bias まで計 14 本、182,149 パラメーター。分類以外の 12 本を継承する。候補選択、attention と gate、LQE の重みは引き続き固定する。
+
+専用レシピ案 `dfine-nano-custom-k1-final-ffn-v1` は既存の 8 本用と分離する。新たな取得、変換、登録、実測はない。学習後の ONNX や検証済みの配布物もまだない。

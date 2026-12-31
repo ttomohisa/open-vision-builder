@@ -10,7 +10,7 @@ A browser-based vision model builder for image classification and object detecti
 
 ## 現在できること
 
-**P1a の分類画面を公開しています。P1b の検出は製品未採用です。** [D-FINE Nano への追加投資を終了](docs/decisions/0012-det08-detector-comparison.md)しました。製品の初期版と P1 全体は未完成です。
+**P1a の分類画面を公開しています。P1b の検出は製品未採用です。** [D-FINE Nano の学習範囲を広げる検証計画](docs/verification/2026-12-31-det09-plan.md)を検討中です。製品の初期版と P1 全体は未完成です。
 
 - 2〜8クラスの画像を取り込み、学習用と評価用に分ける。
 - 事前学習済み **MobileNetV4 Conv Small** の特徴抽出部分を固定し、新しい分類ヘッドをブラウザで学習する。
@@ -143,7 +143,9 @@ npm run test:browser -- tests/run-comparison.browser.spec.ts tests/classificatio
 
 [DET-07](docs/verification/2026-12-31-det07.md) では、正解と重なりの少ない高得点の未割当候補を学習時に重くしました。学習画像で正解 32 個をすべて拾い、誤検出は 56 件に減りましたが、上限 8 件を超えました。似た図形だけの 6 枚すべてで誤検出が残り、ブラウザ学習や未使用画像の評価に進まず終了しました。
 
-[DET-08 の資料比較](docs/verification/2026-12-31-det08.md)では YOLOX-Nano 1 件を調べました。公式重みと追加学習後のモデルの商用再配布条件は未確認です。採用は保留し、実装や実験は行っていません。
+[DET-08 の資料比較](docs/verification/2026-12-31-det08.md)では YOLOX-Nano 1 件を調べました。公式重みと追加学習後のモデルの商用再配布条件は未確認です。移行と権利者への照会は保留しています。
+
+[DET-09](docs/verification/2026-12-31-det09-plan.md) は、D-FINE Nano の位置推定と分類に加え、両方が使う特徴を変換する最終 FFN と直後の LayerNorm を学習させる案です。似た図形の誤検出を減らせるかを調べる計画で、実装・実験は行っていません。
 
 DET-05〜07 の実験はすべて終了しています。別環境では Python 3.12 の標準ライブラリだけで、事前登録・集計・判定の対応を確認できます。推論や学習は実行しません。
 
