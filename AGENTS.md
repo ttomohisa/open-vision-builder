@@ -71,7 +71,9 @@
 - `generate_detector_training_reference.py` / `verify_detector_training.mjs`: 同一元特徴に対する全ヘッド勾配・2 SGD step を比較。実行引数は README に記載。
 - `python scripts/verify_detector.py --model artifacts/p1b/browser/model.onnx --report artifacts/p1b/browser/report.json`: 検出の完全 ONNX を独立 Python CPU で比較する。
 
-P1a は分類の固定バックボーン + ヘッド更新です。P1b の部分成功は既存80クラスの最終 pretrained bbox/class ヘッドに限り、前段・LQE は固定です。中間特徴の G1 FAIL、独自クラス、全体 fine-tuning・実用精度・WebGPU・メモリ・保存再開は [STATUS](docs/STATUS.md) の残課題を引き継ぎます。検出の調査用モデルは `public/` / `dist/` に入れず、製品画面へ接続しません。モデルバイナリ・ユーザーデータ・生成 fixture の大きな tensor を git に含めません。
+P1a は分類の固定バックボーン + ヘッド更新です。P1b の既存80クラスの試験では最終 pretrained bbox/class ヘッドを更新し、前段・LQE は固定です。中間特徴の G1 FAIL、全体 fine-tuning・実用精度・WebGPU・メモリ・保存再開は [STATUS](docs/STATUS.md) の残課題を引き継ぎます。検出の調査用モデルは `public/` / `dist/` に入れず、製品画面へ接続しません。モデルバイナリ・ユーザーデータ・生成 fixture の大きな tensor を git に含めません。
+
+[DET-05](docs/verification/2026-12-31-det05.md) は独自 1 種類の生成画像で 1 回実施済みです。更新と ONNX 生成を確認し、検出と CPU 一致は未達でした。アカウント交代時も再実行せず、`python3 -m unittest discover -s tests -p 'det05_record_test.py'` で保存された集計を確認します。
 
 追加の `scripts/reproduce_detector_rectangle.py` は、既知の矩形1画像の CPU 診断です。終了0は測定完了であり、sourceParityPassed / 各出力の不一致と qualifiesDetector=false を保持します。新しい実行結果は [2026-10-25 の記録](docs/verification/2026-10-25-rectangle-reproduction.md)を参照し、失われた追加調査全体が復元済みとは扱いません。
 

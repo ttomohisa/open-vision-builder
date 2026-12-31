@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
 import { ModelProtoSchema, TensorProtoSchema, ValueInfoProtoSchema } from 'onnx-buf';
 import * as ort from 'onnxruntime-web/wasm';
-import { exportDFineOnnx, type DFineExportRecipe } from '../src/ml/detection/export';
+import { exportCustomK1Onnx, exportDFineOnnx, type CustomK1Recipe, type DFineExportRecipe } from '../src/ml/detection/export';
 
 function info(name: string, shape: number[]) {
   return create(ValueInfoProtoSchema, { name, type: { value: { case: 'tensorType', value: { elemType: 1, shape: { dim: shape.map(n => ({ value: { case: 'dimValue' as const, value: BigInt(n) } })) } } } } });
@@ -46,6 +46,69 @@ function fixture() {
   };
   return { model, recipe, updates, bytes: toBinary(ModelProtoSchema, model) };
 }
+
+// A structural fixture only. No K=1 inference or optimizer trial in CI.
+function customFixture() {
+  const parameters = [128, 128, 132, 1].flatMap((width, i) => ['weight', 'bias'].map((kind, j) => {
+    const layer = i === 3 ? 'class_embed.2' : 'bbox_embed.2.layers.' + i;
+    const parameter = 'model.decoder.' + layer + '.' + kind;
+    const initializers = ['base.' + parameter];
+    if (i === 3 && j === 1) initializers.push('base.' + layer + '.' + kind);
+    return { parameter, shape: j ? [width] : [width, 128], initializers };
+  }));
+  const recipe: CustomK1Recipe = {
+    id: 'dfine-nano-custom-k1-v1', schemaVersion: 1, classes: 1, classIds: ['tile'], parameters,
+    input: { name: 'images', shape: [1, 3, 640, 640] },
+    outputs: [{ name: 'logits', shape: [1, 300, 1] }, { name: 'boxes', shape: [1, 300, 4] }],
+  };
+  const updates = Object.fromEntries(parameters.map(({ parameter, shape }) =>
+    [parameter, { shape, data: new Float32Array(shape.reduce((a, b) => a * b, 1)).fill(0.25) }]));
+  const model = create(ModelProtoSchema, {
+    irVersion: 8n, opsetImport: [{ domain: '', version: 17n }],
+    graph: {
+      input: [info('images', recipe.input.shape)], output: recipe.outputs.map(o => info(o.name, o.shape)),
+      initializer: [tensor('fixed', [1], [1]), ...parameters.flatMap(p => p.initializers.map(n =>
+        tensor(n, p.shape, Array(updates[p.parameter].data.length).fill(0))))],
+      node: [{ opType: 'Identity', input: parameters.flatMap(p => p.initializers), output: ['logits'] }],
+    },
+  });
+  return { recipe, updates, model,
+    exportModel: () => exportCustomK1Onnx(toBinary(ModelProtoSchema, model), recipe, updates, ['tile']) };
+}
+
+describe('isolated custom detector export', () => {
+  it('retains fixed tensors, binds both aliases and records the column ID', () => {
+    const { exportModel } = customFixture();
+    const model = fromBinary(ModelProtoSchema, exportModel());
+    expect(model.graph!.initializer[0].floatData).toEqual([1]);
+    for (const item of model.graph!.initializer.slice(1)) expect(new Float32Array(item.rawData.slice().buffer).every(n => n === 0.25)).toBe(true);
+    expect(model.metadataProps.find(p => p.key === 'ovb.classIds')?.value).toBe('["tile"]');
+    expect(model.metadataProps.find(p => p.key === 'ovb.recipe')?.value).toBe('dfine-nano-custom-k1-v1');
+  });
+
+  it('rejects missing aliases, invented bindings and incorrect class order', () => {
+    const { recipe, exportModel } = customFixture();
+    recipe.classIds = ['other'];
+    expect(exportModel).toThrow(/interface/);
+    recipe.classIds = ['tile'];
+    recipe.parameters[7].initializers.pop();
+    expect(exportModel).toThrow(/initializer map/);
+    recipe.parameters[7].initializers.push('fixed');
+    expect(exportModel).toThrow(/eight/);
+  });
+
+  it('rejects extra outputs, wrong opset and external values', () => {
+    const { model, exportModel } = customFixture();
+    model.graph!.output.push(info('prefix', [1, 300, 128]));
+    expect(exportModel).toThrow(/graph/);
+    model.graph!.output.pop();
+    model.opsetImport[0].version = 18n;
+    expect(exportModel).toThrow(/graph/);
+    model.opsetImport[0].version = 17n;
+    model.graph!.initializer[0].dataLocation = 1;
+    expect(exportModel).toThrow(/External/);
+  });
+});
 
 describe('complete detector ONNX export', () => {
   it('runs updated classification and localization with frozen weights in a fresh runtime', async () => {

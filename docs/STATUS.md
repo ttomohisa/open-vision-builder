@@ -7,13 +7,13 @@
 **先に [開いている PR](https://github.com/ttomohisa/open-vision-builder/pulls) を確認してください。** Draft も含めて進行中の 1 件を優先します。[引き継ぎ手順](../AGENTS.md#1-件を選んで再開する) に沿い、対象 PR がないときだけ main のこの欄から着手します。
 
 <!-- 同じ PR で、マージ後に選ぶ 1 件または判断待ちの理由に置き換える。未完了なら同じ ID のまま残件を絞る。 -->
-### [DET-05　独自の対象 1 種類の学習と完全 ONNX の検証](ROADMAP.md#det-05)
+### [DET-05　独自の対象 1 種類の検証後の判断](ROADMAP.md#det-05)
 
-**判断待ち。** 生成画像でこの実験を 1 回行うか、リポジトリ所有者が判断します。DET-04 で確認したのは手描きの枠を学習用の正解に変換するところまでです。DET-05 は未着手です。
+**判断待ち。** [#35 の実験](verification/2026-12-31-det05.md) は総合未達で終了しました。次の 1 件は、1 種類のまま対象と負例を区別できるように、学習範囲とデータ構成を見直す計画を作るかどうかの判断です。K=2・製品への接続・追加の数値調査には進みません。
 
-- **開始条件**　[ADR 0005](decisions/0005-bound-numerical-investigation.md)・[ADR 0007](decisions/0007-custom-detector-onnx.md)・[検証計画](verification/2026-12-30-custom-detector-plan.md) を照合します。明示的な実施判断を得て、条件を固定するまで実験を始めません。
-- **進め方**　独立した PyTorch 参照を先に判定します。条件を満たした場合に限り、ブラウザ内での重みの更新と、完全な ONNX の別環境での照合へ進みます。
-- **上限**　準備・実装・測定・整理を含む実作業 90 分、実行計 20 分、各経路 1 試行、再試行なし。アカウントを替えても通算し、上限・未達・判定不能で停止します。
+- 生成画像でブラウザ学習と完全 ONNX を確認しました。損失は約 43% 改善しましたが、未使用画像の正解 4 個はすべて見逃しました。別 Chromium とは 8/8 枚、Python CPU とは 1/8 枚で生出力が許容差内でした。
+- PyTorch・ブラウザ各 1 試行、計 22.234 秒、再試行 0 回。アカウントが替わっても消化済みです。確認は `python3 -m unittest discover -s tests -p 'det05_record_test.py'` で保存済みの記録を照合します。
+- [事前登録](verification/2026-12-31-det05-registration.json) · [集計](verification/evidence/2026-12-31-det05.json) · [検証計画](verification/2026-12-30-custom-detector-plan.md) · [ADR 0005](decisions/0005-bound-numerical-investigation.md) · [ADR 0007](decisions/0007-custom-detector-onnx.md)
 
 ## 使える機能と関連 PR
 
@@ -29,7 +29,8 @@
 | 分類の品質と再現性 | 花写真 5 クラスの限定比較は終了。実測時と異なる基盤 ONNX が生成される場合があり、精度への影響は未確認 | [#7](https://github.com/ttomohisa/open-vision-builder/pull/7)・[#12](https://github.com/ttomohisa/open-vision-builder/pull/12)・[#19](https://github.com/ttomohisa/open-vision-builder/pull/19) |
 | 資源と速度 | Cloud Chromium で 12・32・64 枚を測定。固定特徴の再利用は 2 方式とも採用を見送り、毎回全件を計算 | [#13](https://github.com/ttomohisa/open-vision-builder/pull/13)・[#15](https://github.com/ttomohisa/open-vision-builder/pull/15)・[#18](https://github.com/ttomohisa/open-vision-builder/pull/18) |
 | 物体検出の検証 | 既存 80 クラスの最終ヘッド更新と ONNX 生成を部分検証。中間特徴の一致（G1）、実画像での改善、実画像の Python 出力一致（G6）が未達 | [#4](https://github.com/ttomohisa/open-vision-builder/pull/4)・[#5](https://github.com/ttomohisa/open-vision-builder/pull/5)・[#6](https://github.com/ttomohisa/open-vision-builder/pull/6)・[#16](https://github.com/ttomohisa/open-vision-builder/pull/16)・[#21](https://github.com/ttomohisa/open-vision-builder/pull/21) |
-| 独自の対象を囲む | [開発画面](../tests/fixtures/annotation-editor.tsx) で枠を描き、注釈 JSON と元画像から再開できる。訂正・再確認した枠が [学習用の正解](../tests/fixtures/annotation-targets.tsx) に反映されることを模擬出力で確認済み。自動保存なし。独自対象の学習・別画像の検出・完全 ONNX は未検証。公開画面には未接続 | [#28](https://github.com/ttomohisa/open-vision-builder/pull/28)・[#29](https://github.com/ttomohisa/open-vision-builder/pull/29)・[#31](https://github.com/ttomohisa/open-vision-builder/pull/31)・[#32](https://github.com/ttomohisa/open-vision-builder/pull/32)・[#33](https://github.com/ttomohisa/open-vision-builder/pull/33)・[#34](https://github.com/ttomohisa/open-vision-builder/pull/34) |
+| 独自の対象を囲む | [開発画面](../tests/fixtures/annotation-editor.tsx) で枠を描き、注釈 JSON と元画像から再開できる。訂正・再確認した枠が [学習用の正解](../tests/fixtures/annotation-targets.tsx) に反映されることを模擬出力で確認済み。自動保存なし。実モデルの学習・公開画面には未接続 | [#28](https://github.com/ttomohisa/open-vision-builder/pull/28)・[#29](https://github.com/ttomohisa/open-vision-builder/pull/29)・[#31](https://github.com/ttomohisa/open-vision-builder/pull/31)・[#32](https://github.com/ttomohisa/open-vision-builder/pull/32)・[#33](https://github.com/ttomohisa/open-vision-builder/pull/33)・[#34](https://github.com/ttomohisa/open-vision-builder/pull/34) |
+| 独自の対象を学習する実験 | [生成画像 1 種類の単回試験](verification/2026-12-31-det05.md) で位置と分類の更新・単一 ONNX の生成を確認。検出条件と数値一致は未達。既存 80 クラスの判定は維持 | [#35](https://github.com/ttomohisa/open-vision-builder/pull/35) |
 | 静的配信 | GitHub Pages で分類を配信。Python のキャッシュを除外。Cloudflare への実配信は未実施 | [#22](https://github.com/ttomohisa/open-vision-builder/pull/22) |
 
 検出の中間特徴量の不一致（G1）は既知の未達です。[CI](DEPLOYMENT.md#ci-と配布物) は失敗内容を検査して他のテストを続けるため、CI に成功しても検出の合格を意味しません。

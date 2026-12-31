@@ -1,0 +1,1202 @@
+{
+  "reservation": "331904b5b7db1fa0f62e90a26c5598b9820dc551",
+  "recipe": "19e8efb0ea744450cc7a7de169bbd199935e58fe9e3c6280c34df5eab4e584a5",
+  "startedAt": "2026-12-31T00:56:21.927+00:00",
+  "finishedAt": "2026-12-31T00:56:44.161+00:00",
+  "elapsedSeconds": 22.23446882999997,
+  "attempts": {
+    "browser": 1,
+    "native": 1
+  },
+  "retries": 0,
+  "stop": "Composite criteria outside limits",
+  "outcome": "FAIL",
+  "releaseReady": false,
+  "detectorQualification": "FAIL",
+  "paired": {
+    "apGap": true,
+    "detection": false,
+    "features": false,
+    "lossGap": true,
+    "portable": false,
+    "post": true,
+    "raw": false,
+    "stepComponents": false
+  },
+  "quality": {
+    "browser": {
+      "final": {
+        "ap50": 0.1620078286898457,
+        "fn": 4,
+        "fp": 0,
+        "perImage": {
+          "4": {
+            "fn": 1,
+            "fp": 0,
+            "tp": 0
+          },
+          "5": {
+            "fn": 2,
+            "fp": 0,
+            "tp": 0
+          },
+          "6": {
+            "fn": 1,
+            "fp": 0,
+            "tp": 0
+          },
+          "7": {
+            "fn": 0,
+            "fp": 0,
+            "tp": 0
+          }
+        },
+        "tp": 0
+      },
+      "initial": {
+        "ap50": 0.0,
+        "fn": 4,
+        "fp": 0,
+        "perImage": {
+          "4": {
+            "fn": 1,
+            "fp": 0,
+            "tp": 0
+          },
+          "5": {
+            "fn": 2,
+            "fp": 0,
+            "tp": 0
+          },
+          "6": {
+            "fn": 1,
+            "fp": 0,
+            "tp": 0
+          },
+          "7": {
+            "fn": 0,
+            "fp": 0,
+            "tp": 0
+          }
+        },
+        "tp": 0
+      },
+      "passed": false
+    },
+    "native": {
+      "final": {
+        "ap50": 0.1620078286898457,
+        "fn": 4,
+        "fp": 0,
+        "perImage": {
+          "4": {
+            "fn": 1,
+            "fp": 0,
+            "tp": 0
+          },
+          "5": {
+            "fn": 2,
+            "fp": 0,
+            "tp": 0
+          },
+          "6": {
+            "fn": 1,
+            "fp": 0,
+            "tp": 0
+          },
+          "7": {
+            "fn": 0,
+            "fp": 0,
+            "tp": 0
+          }
+        },
+        "tp": 0
+      },
+      "initial": {
+        "ap50": 0.0,
+        "fn": 4,
+        "fp": 0,
+        "perImage": {
+          "4": {
+            "fn": 1,
+            "fp": 0,
+            "tp": 0
+          },
+          "5": {
+            "fn": 2,
+            "fp": 0,
+            "tp": 0
+          },
+          "6": {
+            "fn": 1,
+            "fp": 0,
+            "tp": 0
+          },
+          "7": {
+            "fn": 0,
+            "fp": 0,
+            "tp": 0
+          }
+        },
+        "tp": 0
+      },
+      "passed": false
+    }
+  },
+  "export": {
+    "bindings": 8,
+    "bytes": 16120938,
+    "checker": true,
+    "embedded": true,
+    "fixedInitializers": 576,
+    "parameters": {
+      "model.decoder.bbox_embed.2.layers.0.bias": "151d8f902519ab255844ddbc009752ae9e1c0233a8bed32525d01fda54391383",
+      "model.decoder.bbox_embed.2.layers.0.weight": "fb4ed89d465dccf4e5f81a3de05d595d1f1728eb7ce3ea47e4bf6607e6f11e62",
+      "model.decoder.bbox_embed.2.layers.1.bias": "2d575d997a9d6f7516f9b1e666b975a8587ae12be3f0a9f4076cfd9cb2f70e01",
+      "model.decoder.bbox_embed.2.layers.1.weight": "5805075c9c294fddd0968f068d64b910e3589195ad98fda1d02a3db0904a7b1a",
+      "model.decoder.bbox_embed.2.layers.2.bias": "afc7bff3339a506e660ae8f80bcfc654796c30db89d65847b65c24853dc509ff",
+      "model.decoder.bbox_embed.2.layers.2.weight": "8f270bfa0b3c822dc7c31938f41556e9b193741b8503dc1f6f595f39cf4970e1",
+      "model.decoder.class_embed.2.bias": "2f682b59d3dbe5965b6a8942f72671fdbf0d2f2fba379e1d74299de32432f7c7",
+      "model.decoder.class_embed.2.weight": "94030459e431fd96b23b963f4067ac78da3b18e8cc3edc9bd88371005daff87c"
+    },
+    "sha256": "08da013cf6f867acc4bb43466e6f094b2bcaab85b8947136041aa5956e679d88",
+    "unchangedNodes": 3563
+  },
+  "trainNetwork": {
+    "get": 43,
+    "matched": true
+  },
+  "freshNetwork": {
+    "get": 13,
+    "matched": true
+  },
+  "kit": {
+    "images": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "networkCalls": 0,
+    "passed": true
+  },
+  "implementation": "7953b75986e100affb54e0dfad224e7b41030e37",
+  "registrationSha256": "f591f795647434cba887a34207a7222057f49dd9de16b5cc7c19112805d2fdca",
+  "localStatusSha256": "b4c6b966f945cf41df1ee3e35bb0b1c91743710008c70f5614845c7024d93271",
+  "stepsSha256": "fe4558aa37ddc9f95df729eaa793cb4eb063fe34c7094c7378b4a0f93690fbe1",
+  "milestones": [
+    [
+      "native strict load and training inputs",
+      0.0
+    ],
+    [
+      "verified replacement and initial coverage",
+      1.978
+    ],
+    [
+      "native passed",
+      2.174
+    ],
+    [
+      "browser initialization",
+      2.175
+    ],
+    [
+      "browser baseline",
+      7.959
+    ],
+    [
+      "same-feature control 0",
+      8.082
+    ],
+    [
+      "same-feature control 8",
+      9.226
+    ],
+    [
+      "same-feature control 16",
+      10.252
+    ],
+    [
+      "both paths trained",
+      10.534
+    ],
+    [
+      "held-out comparison",
+      13.32
+    ],
+    [
+      "validated standalone ONNX",
+      14.01
+    ],
+    [
+      "fresh Chromium",
+      19.36
+    ],
+    [
+      "CPU and all three pairs",
+      20.746
+    ],
+    [
+      "all planned comparisons",
+      22.231
+    ]
+  ],
+  "identicalCandidatesFeaturesBoxes": true,
+  "native": {
+    "frozen": true,
+    "progress": {
+      "L0": 2.436463546648156,
+      "L16": 1.3888618061318994,
+      "finalDelta": {
+        "model.decoder.bbox_embed.2.layers.0.bias": {
+          "l2": 5.78419014831831e-05,
+          "maxAbsolute": 2.4966895580291748e-05,
+          "nonzero": 73
+        },
+        "model.decoder.bbox_embed.2.layers.0.weight": {
+          "l2": 0.0005230257161196025,
+          "maxAbsolute": 7.139146327972412e-05,
+          "nonzero": 9087
+        },
+        "model.decoder.bbox_embed.2.layers.1.bias": {
+          "l2": 5.828832990958074e-05,
+          "maxAbsolute": 3.600120544433594e-05,
+          "nonzero": 43
+        },
+        "model.decoder.bbox_embed.2.layers.1.weight": {
+          "l2": 0.0006131089720217705,
+          "maxAbsolute": 0.00015059113502502441,
+          "nonzero": 2722
+        },
+        "model.decoder.bbox_embed.2.layers.2.bias": {
+          "l2": 7.351070932072678e-05,
+          "maxAbsolute": 2.2290274500846863e-05,
+          "nonzero": 132
+        },
+        "model.decoder.bbox_embed.2.layers.2.weight": {
+          "l2": 0.0003600482757204831,
+          "maxAbsolute": 7.845461368560791e-05,
+          "nonzero": 5115
+        },
+        "model.decoder.class_embed.2.bias": {
+          "l2": 0.09722566604614258,
+          "maxAbsolute": 0.09722566604614258,
+          "nonzero": 1
+        },
+        "model.decoder.class_embed.2.weight": {
+          "l2": 0.38191134816233696,
+          "maxAbsolute": 0.1701335608959198,
+          "nonzero": 128
+        }
+      },
+      "passed": true,
+      "perImage0": [
+        2.9501380920410156,
+        3.4511585235595703,
+        3.3433587551116943,
+        0.001198815880343318
+      ],
+      "perImage16": [
+        1.626845359802246,
+        2.200772762298584,
+        1.6831190586090088,
+        0.04471004381775856
+      ],
+      "reduction": 0.4299681569040681
+    }
+  },
+  "browser": {
+    "frozen": true,
+    "progress": {
+      "L0": 2.43645150703378,
+      "L16": 1.3888532016426325,
+      "finalDelta": {
+        "model.decoder.bbox_embed.2.layers.0.bias": {
+          "l2": 5.784094599027427e-05,
+          "maxAbsolute": 2.4966895580291748e-05,
+          "nonzero": 73
+        },
+        "model.decoder.bbox_embed.2.layers.0.weight": {
+          "l2": 0.0005230247912488625,
+          "maxAbsolute": 7.139146327972412e-05,
+          "nonzero": 9088
+        },
+        "model.decoder.bbox_embed.2.layers.1.bias": {
+          "l2": 5.828989746395149e-05,
+          "maxAbsolute": 3.600120544433594e-05,
+          "nonzero": 43
+        },
+        "model.decoder.bbox_embed.2.layers.1.weight": {
+          "l2": 0.0006130976135254216,
+          "maxAbsolute": 0.00015059113502502441,
+          "nonzero": 2722
+        },
+        "model.decoder.bbox_embed.2.layers.2.bias": {
+          "l2": 7.351001501134933e-05,
+          "maxAbsolute": 2.2290274500846863e-05,
+          "nonzero": 132
+        },
+        "model.decoder.bbox_embed.2.layers.2.weight": {
+          "l2": 0.0003600578036216114,
+          "maxAbsolute": 7.845088839530945e-05,
+          "nonzero": 5118
+        },
+        "model.decoder.class_embed.2.bias": {
+          "l2": 0.09722566604614258,
+          "maxAbsolute": 0.09722566604614258,
+          "nonzero": 1
+        },
+        "model.decoder.class_embed.2.weight": {
+          "l2": 0.38190791434243515,
+          "maxAbsolute": 0.17012542486190796,
+          "nonzero": 128
+        }
+      },
+      "passed": true,
+      "perImage0": [
+        2.950094699859619,
+        3.4511609077453613,
+        3.3433516025543213,
+        0.0011988179758191109
+      ],
+      "perImage16": [
+        1.6268106698989868,
+        2.2007830142974854,
+        1.6831101179122925,
+        0.04470900446176529
+      ],
+      "reduction": 0.42996887168361086
+    }
+  },
+  "controls": {
+    "0": {
+      "passed": true,
+      "matches": true,
+      "maxAbs": {
+        "prediction": 1.52587890625e-05,
+        "losses": 9.5367431640625e-07,
+        "gradients": 5.960464477539062e-07,
+        "updated": 1.4901161193847656e-08
+      }
+    },
+    "8": {
+      "passed": true,
+      "matches": true,
+      "maxAbs": {
+        "prediction": 7.62939453125e-06,
+        "losses": 4.76837158203125e-07,
+        "gradients": 1.0728836059570312e-06,
+        "updated": 1.4901161193847656e-08
+      }
+    },
+    "16": {
+      "passed": true,
+      "matches": true,
+      "maxAbs": {
+        "prediction": 1.52587890625e-05,
+        "losses": 1.430511474609375e-06,
+        "gradients": 9.5367431640625e-07,
+        "updated": 2.9802322387695312e-08
+      }
+    }
+  },
+  "ownPath": {
+    "prediction": {
+      "outsideByStep": [
+        443,
+        7834,
+        179,
+        397,
+        444,
+        7836,
+        179,
+        397,
+        443,
+        7840,
+        179,
+        397,
+        443,
+        7845,
+        179,
+        397
+      ],
+      "outsideByTensor": {
+        "boxes": 108,
+        "corners": 35228,
+        "logits": 96
+      },
+      "maxAbsolute": 24.712810575962067
+    },
+    "losses": {
+      "outsideByStep": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "outsideByTensor": {
+        "giou": 0,
+        "l1": 0,
+        "total": 0,
+        "vfl": 0
+      },
+      "maxAbsolute": 4.482269287109375e-05
+    },
+    "gradients": {
+      "outsideByStep": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "outsideByTensor": {
+        "model.decoder.bbox_embed.2.layers.0.bias": 0,
+        "model.decoder.bbox_embed.2.layers.0.weight": 0,
+        "model.decoder.bbox_embed.2.layers.1.bias": 0,
+        "model.decoder.bbox_embed.2.layers.1.weight": 0,
+        "model.decoder.bbox_embed.2.layers.2.bias": 0,
+        "model.decoder.bbox_embed.2.layers.2.weight": 0,
+        "model.decoder.class_embed.2.bias": 0,
+        "model.decoder.class_embed.2.weight": 0
+      },
+      "maxAbsolute": 0.0003446340560913086
+    },
+    "updated": {
+      "outsideByStep": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "outsideByTensor": {
+        "model.decoder.bbox_embed.2.layers.0.bias": 0,
+        "model.decoder.bbox_embed.2.layers.0.weight": 0,
+        "model.decoder.bbox_embed.2.layers.1.bias": 0,
+        "model.decoder.bbox_embed.2.layers.1.weight": 0,
+        "model.decoder.bbox_embed.2.layers.2.bias": 0,
+        "model.decoder.bbox_embed.2.layers.2.weight": 0,
+        "model.decoder.class_embed.2.bias": 0,
+        "model.decoder.class_embed.2.weight": 7
+      },
+      "maxAbsolute": 1.5437602996826172e-05
+    },
+    "matched": 16,
+    "maximumRelativeLossGap": {
+      "gap": 2.9265165008972434e-05,
+      "step": 6,
+      "term": "l1"
+    },
+    "firstUpdate": {
+      "boxes": {
+        "firstFlatIndex": null,
+        "maxAbsolute": 2.5212764739990234e-05,
+        "outside": 0
+      },
+      "corners": {
+        "firstFlatIndex": 3035,
+        "maxAbsolute": 0.013820648193359375,
+        "outside": 443
+      },
+      "logits": {
+        "firstFlatIndex": null,
+        "maxAbsolute": 0.00019502639770507812,
+        "outside": 0
+      }
+    }
+  },
+  "samples": {
+    "0": {
+      "encoder": {
+        "maxIoU": [
+          0.8944660425186157
+        ],
+        "pairs": 1
+      },
+      "initial": {
+        "maxIoU": [
+          0.9574553370475769
+        ],
+        "pairs": 1
+      },
+      "browserInitial": {
+        "maxIoU": [
+          0.9574545621871948
+        ],
+        "pairs": 1
+      },
+      "outside": {
+        "features": {
+          "bboxInput": 4542,
+          "classInput": 3517,
+          "references": 59,
+          "residualCorners": 9071
+        },
+        "initial": {
+          "boxes": 73,
+          "logits": 24
+        },
+        "final": {
+          "boxes": 73,
+          "logits": 41
+        }
+      },
+      "maxScore": {
+        "browser": 0.2830589952603007,
+        "fresh": 0.28305915250785896,
+        "cpu": 0.28308350232532525
+      },
+      "postprocessing": true,
+      "pairs": {
+        "browser/cpu": {
+          "boxes": {
+            "firstFlatIndex": 610,
+            "maxAbsolute": 0.001199483871459961,
+            "outside": 15
+          },
+          "logits": {
+            "firstFlatIndex": 54,
+            "maxAbsolute": 0.02630925178527832,
+            "outside": 17
+          }
+        },
+        "browser/fresh": {
+          "boxes": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 5.960464477539063e-08,
+            "outside": 0
+          },
+          "logits": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 9.5367431640625e-07,
+            "outside": 0
+          }
+        },
+        "fresh/cpu": {
+          "boxes": {
+            "firstFlatIndex": 610,
+            "maxAbsolute": 0.001199483871459961,
+            "outside": 15
+          },
+          "logits": {
+            "firstFlatIndex": 54,
+            "maxAbsolute": 0.02630925178527832,
+            "outside": 17
+          }
+        }
+      }
+    },
+    "1": {
+      "encoder": {
+        "maxIoU": [
+          0.9220080375671387,
+          0.8924162983894348
+        ],
+        "pairs": 2
+      },
+      "initial": {
+        "maxIoU": [
+          0.970904529094696,
+          0.9594125747680664
+        ],
+        "pairs": 2
+      },
+      "browserInitial": {
+        "maxIoU": [
+          0.970904529094696,
+          0.9594132304191589
+        ],
+        "pairs": 2
+      },
+      "outside": {
+        "features": {
+          "bboxInput": 81,
+          "classInput": 29,
+          "references": 0,
+          "residualCorners": 638
+        },
+        "initial": {
+          "boxes": 0,
+          "logits": 0
+        },
+        "final": {
+          "boxes": 0,
+          "logits": 0
+        }
+      },
+      "maxScore": {
+        "browser": 0.14382363726321593,
+        "fresh": 0.14382360790473636,
+        "cpu": 0.14382114181025563
+      },
+      "postprocessing": true,
+      "pairs": {
+        "browser/cpu": {
+          "boxes": {
+            "firstFlatIndex": 778,
+            "maxAbsolute": 5.7697296142578125e-05,
+            "outside": 1
+          },
+          "logits": {
+            "firstFlatIndex": 119,
+            "maxAbsolute": 0.002391338348388672,
+            "outside": 5
+          }
+        },
+        "browser/fresh": {
+          "boxes": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 1.1920928955078125e-07,
+            "outside": 0
+          },
+          "logits": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 9.5367431640625e-07,
+            "outside": 0
+          }
+        },
+        "fresh/cpu": {
+          "boxes": {
+            "firstFlatIndex": 778,
+            "maxAbsolute": 5.7697296142578125e-05,
+            "outside": 1
+          },
+          "logits": {
+            "firstFlatIndex": 119,
+            "maxAbsolute": 0.0023910999298095703,
+            "outside": 5
+          }
+        }
+      }
+    },
+    "2": {
+      "encoder": {
+        "maxIoU": [
+          0.9172027111053467
+        ],
+        "pairs": 1
+      },
+      "initial": {
+        "maxIoU": [
+          0.9651910066604614
+        ],
+        "pairs": 1
+      },
+      "browserInitial": {
+        "maxIoU": [
+          0.9651912450790405
+        ],
+        "pairs": 1
+      },
+      "outside": {
+        "features": {
+          "bboxInput": 148,
+          "classInput": 118,
+          "references": 0,
+          "residualCorners": 535
+        },
+        "initial": {
+          "boxes": 1,
+          "logits": 1
+        },
+        "final": {
+          "boxes": 1,
+          "logits": 2
+        }
+      },
+      "maxScore": {
+        "browser": 0.23805415659601833,
+        "fresh": 0.23805430795496887,
+        "cpu": 0.23800935725524297
+      },
+      "postprocessing": true,
+      "pairs": {
+        "browser/cpu": {
+          "boxes": {
+            "firstFlatIndex": 590,
+            "maxAbsolute": 8.100271224975586e-05,
+            "outside": 1
+          },
+          "logits": {
+            "firstFlatIndex": 147,
+            "maxAbsolute": 0.006674289703369141,
+            "outside": 2
+          }
+        },
+        "browser/fresh": {
+          "boxes": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 1.1920928955078125e-07,
+            "outside": 0
+          },
+          "logits": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 9.5367431640625e-07,
+            "outside": 0
+          }
+        },
+        "fresh/cpu": {
+          "boxes": {
+            "firstFlatIndex": 590,
+            "maxAbsolute": 8.100271224975586e-05,
+            "outside": 1
+          },
+          "logits": {
+            "firstFlatIndex": 147,
+            "maxAbsolute": 0.0066738128662109375,
+            "outside": 2
+          }
+        }
+      }
+    },
+    "3": {
+      "encoder": {
+        "maxIoU": [],
+        "pairs": 0
+      },
+      "initial": {
+        "maxIoU": [],
+        "pairs": 0
+      },
+      "browserInitial": {
+        "maxIoU": [],
+        "pairs": 0
+      },
+      "outside": {
+        "features": {
+          "bboxInput": 38,
+          "classInput": 24,
+          "references": 1,
+          "residualCorners": 287
+        },
+        "initial": {
+          "boxes": 1,
+          "logits": 0
+        },
+        "final": {
+          "boxes": 1,
+          "logits": 0
+        }
+      },
+      "maxScore": {
+        "browser": 0.11331397273393984,
+        "fresh": 0.11331397273393984,
+        "cpu": 0.11331387691458172
+      },
+      "postprocessing": true,
+      "pairs": {
+        "browser/cpu": {
+          "boxes": {
+            "firstFlatIndex": 1007,
+            "maxAbsolute": 7.897615432739258e-05,
+            "outside": 1
+          },
+          "logits": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 0.0003905296325683594,
+            "outside": 0
+          }
+        },
+        "browser/fresh": {
+          "boxes": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 1.1920928955078125e-07,
+            "outside": 0
+          },
+          "logits": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 9.5367431640625e-07,
+            "outside": 0
+          }
+        },
+        "fresh/cpu": {
+          "boxes": {
+            "firstFlatIndex": 1007,
+            "maxAbsolute": 7.897615432739258e-05,
+            "outside": 1
+          },
+          "logits": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 0.0003902912139892578,
+            "outside": 0
+          }
+        }
+      }
+    },
+    "4": {
+      "encoder": {
+        "maxIoU": [
+          0.9107086658477783
+        ],
+        "pairs": 1
+      },
+      "initial": {
+        "maxIoU": [
+          0.9666363596916199
+        ],
+        "pairs": 1
+      },
+      "browserInitial": {
+        "maxIoU": [
+          0.9665839076042175
+        ],
+        "pairs": 1
+      },
+      "outside": {
+        "features": {
+          "bboxInput": 2112,
+          "classInput": 1456,
+          "references": 19,
+          "residualCorners": 6580
+        },
+        "initial": {
+          "boxes": 21,
+          "logits": 14
+        },
+        "final": {
+          "boxes": 21,
+          "logits": 24
+        }
+      },
+      "maxScore": {
+        "browser": 0.1852816852359352,
+        "fresh": 0.185281757215651,
+        "cpu": 0.18532809864121716
+      },
+      "postprocessing": true,
+      "pairs": {
+        "browser/cpu": {
+          "boxes": {
+            "firstFlatIndex": 962,
+            "maxAbsolute": 9.310245513916016e-05,
+            "outside": 6
+          },
+          "logits": {
+            "firstFlatIndex": 168,
+            "maxAbsolute": 0.0026798248291015625,
+            "outside": 9
+          }
+        },
+        "browser/fresh": {
+          "boxes": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 1.1920928955078125e-07,
+            "outside": 0
+          },
+          "logits": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 9.5367431640625e-07,
+            "outside": 0
+          }
+        },
+        "fresh/cpu": {
+          "boxes": {
+            "firstFlatIndex": 962,
+            "maxAbsolute": 9.310245513916016e-05,
+            "outside": 6
+          },
+          "logits": {
+            "firstFlatIndex": 168,
+            "maxAbsolute": 0.0026798248291015625,
+            "outside": 9
+          }
+        }
+      }
+    },
+    "5": {
+      "encoder": {
+        "maxIoU": [
+          0.9223683476448059,
+          0.927074670791626
+        ],
+        "pairs": 2
+      },
+      "initial": {
+        "maxIoU": [
+          0.975628137588501,
+          0.9622688293457031
+        ],
+        "pairs": 2
+      },
+      "browserInitial": {
+        "maxIoU": [
+          0.9756275415420532,
+          0.962269127368927
+        ],
+        "pairs": 2
+      },
+      "outside": {
+        "features": {
+          "bboxInput": 359,
+          "classInput": 224,
+          "references": 1,
+          "residualCorners": 1358
+        },
+        "initial": {
+          "boxes": 3,
+          "logits": 1
+        },
+        "final": {
+          "boxes": 3,
+          "logits": 5
+        }
+      },
+      "maxScore": {
+        "browser": 0.12893611802089952,
+        "fresh": 0.1289360376894078,
+        "cpu": 0.12890994559969046
+      },
+      "postprocessing": true,
+      "pairs": {
+        "browser/cpu": {
+          "boxes": {
+            "firstFlatIndex": 718,
+            "maxAbsolute": 0.00018793344497680664,
+            "outside": 7
+          },
+          "logits": {
+            "firstFlatIndex": 108,
+            "maxAbsolute": 0.002422809600830078,
+            "outside": 7
+          }
+        },
+        "browser/fresh": {
+          "boxes": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 5.960464477539063e-08,
+            "outside": 0
+          },
+          "logits": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 1.1920928955078125e-06,
+            "outside": 0
+          }
+        },
+        "fresh/cpu": {
+          "boxes": {
+            "firstFlatIndex": 718,
+            "maxAbsolute": 0.00018796324729919434,
+            "outside": 7
+          },
+          "logits": {
+            "firstFlatIndex": 108,
+            "maxAbsolute": 0.002422809600830078,
+            "outside": 7
+          }
+        }
+      }
+    },
+    "6": {
+      "encoder": {
+        "maxIoU": [
+          0.9320391416549683
+        ],
+        "pairs": 1
+      },
+      "initial": {
+        "maxIoU": [
+          0.9789273142814636
+        ],
+        "pairs": 1
+      },
+      "browserInitial": {
+        "maxIoU": [
+          0.9789254069328308
+        ],
+        "pairs": 1
+      },
+      "outside": {
+        "features": {
+          "bboxInput": 155,
+          "classInput": 98,
+          "references": 0,
+          "residualCorners": 789
+        },
+        "initial": {
+          "boxes": 1,
+          "logits": 0
+        },
+        "final": {
+          "boxes": 1,
+          "logits": 2
+        }
+      },
+      "maxScore": {
+        "browser": 0.1927636311320704,
+        "fresh": 0.19276351983414391,
+        "cpu": 0.19276114549003126
+      },
+      "postprocessing": true,
+      "pairs": {
+        "browser/cpu": {
+          "boxes": {
+            "firstFlatIndex": 831,
+            "maxAbsolute": 5.137920379638672e-05,
+            "outside": 1
+          },
+          "logits": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 0.000354766845703125,
+            "outside": 0
+          }
+        },
+        "browser/fresh": {
+          "boxes": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 1.1920928955078125e-07,
+            "outside": 0
+          },
+          "logits": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 9.5367431640625e-07,
+            "outside": 0
+          }
+        },
+        "fresh/cpu": {
+          "boxes": {
+            "firstFlatIndex": 831,
+            "maxAbsolute": 5.137920379638672e-05,
+            "outside": 1
+          },
+          "logits": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 0.0003542900085449219,
+            "outside": 0
+          }
+        }
+      }
+    },
+    "7": {
+      "encoder": {
+        "maxIoU": [],
+        "pairs": 0
+      },
+      "initial": {
+        "maxIoU": [],
+        "pairs": 0
+      },
+      "browserInitial": {
+        "maxIoU": [],
+        "pairs": 0
+      },
+      "outside": {
+        "features": {
+          "bboxInput": 338,
+          "classInput": 208,
+          "references": 1,
+          "residualCorners": 1471
+        },
+        "initial": {
+          "boxes": 3,
+          "logits": 1
+        },
+        "final": {
+          "boxes": 3,
+          "logits": 5
+        }
+      },
+      "maxScore": {
+        "browser": 0.1541975146307039,
+        "fresh": 0.15419754572541045,
+        "cpu": 0.15419689273765058
+      },
+      "postprocessing": true,
+      "pairs": {
+        "browser/cpu": {
+          "boxes": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 4.088878631591797e-05,
+            "outside": 0
+          },
+          "logits": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 0.0004532337188720703,
+            "outside": 0
+          }
+        },
+        "browser/fresh": {
+          "boxes": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 1.1920928955078125e-07,
+            "outside": 0
+          },
+          "logits": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 9.5367431640625e-07,
+            "outside": 0
+          }
+        },
+        "fresh/cpu": {
+          "boxes": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 4.088878631591797e-05,
+            "outside": 0
+          },
+          "logits": {
+            "firstFlatIndex": null,
+            "maxAbsolute": 0.0004534721374511719,
+            "outside": 0
+          }
+        }
+      }
+    }
+  },
+  "firstTrainingImage": {
+    "bboxInput": {
+      "firstFlatIndex": 266,
+      "maxAbsolute": 2.9281356930732727,
+      "outside": 4542
+    },
+    "classInput": {
+      "firstFlatIndex": 266,
+      "maxAbsolute": 2.3430983126163483,
+      "outside": 3517
+    },
+    "references": {
+      "firstFlatIndex": 218,
+      "maxAbsolute": 0.6395374434068799,
+      "outside": 59
+    },
+    "residualCorners": {
+      "firstFlatIndex": 55,
+      "maxAbsolute": 24.257073044776917,
+      "outside": 9071
+    }
+  }
+}

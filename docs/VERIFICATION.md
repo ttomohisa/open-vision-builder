@@ -31,12 +31,14 @@ PR #4 後の[追加調査メモ](verification/2026-10-24-dfine-prefix-investigat
 | G1 | 元実装とブラウザーの forward 一致 | PARTIAL / detector FAIL: 分類の花写真50枚で元特徴・logitsの比較が条件内。検出の旧中間特徴の失敗と、own-path tuning 2画像の学習前後 logits/boxes 条件外は維持 |
 | G2 | 学習パラメーターへの勾配と実更新 | PARTIAL: 分類ヘッド、修正 GridSample の値/両勾配、同一特徴での最終 pretrained bbox/class ヘッドの全勾配・SGD を確認。完全 detector backprop は未実施 |
 | G3 | 少量データへの過適合と事前学習済み位置推定の更新 | PARTIAL: 分類の固定 backbone と head 学習は browser/native とも train30/30、CE約82.9474%改善。検出の位置重み更新は確認したが、実画像12 stepの両実装の損失改善は約0.004%で1%基準未達、検出の少量過適合は未認定 |
-| G4 | 独自タスクの未使用データ評価と公平な PyTorch 比較 | PARTIAL evidence / NOT QUALIFIED: 花5クラスの同条件比較は両実装とも評価15/20、macro F1 0.7504761905で限定条件内。元 controller ERROR を別記。検出の学習改善未達、幅広い独自タスク・一般化品質・G4全体は未認定 |
-| G5 | クラス数・空画像・画像形状の境界条件 | PARTIAL: 分類の入力/shape/class/取消。検出の空/単一/複数 target・矩形割当・disjoint GIoU 勾配・不正入力・取消を検証。独自クラスは未実施 |
-| G6 | 学習後の完全 FP32 ONNX と独立した推論一致 | PARTIAL / real-image detector FAIL: 分類の完全 ONNX は花写真50枚の fresh browser / Python CPU 比較が各50/50条件内。検出は fresh browser 10/10一致、Python CPU 2/10不一致とG1 FAILを維持。edgeは未検証 |
+| G4 | 独自タスクの未使用データ評価と公平な PyTorch 比較 | PARTIAL evidence / NOT QUALIFIED: 花5クラスの同条件比較は両実装とも評価15/20、macro F1 0.7504761905で限定条件内。元 controller ERROR を別記。検出は実画像で学習改善未達、独自 1 種類の生成画像で TP 0/4。一般化品質・G4全体は未認定 |
+| G5 | クラス数・空画像・画像形状の境界条件 | PARTIAL: 分類の入力/shape/class/取消。検出の空/単一/複数 target・矩形割当・disjoint GIoU 勾配・不正入力・取消を検証。独自 1 種類の単一・複数・空の生成入力を確認。2 種類の実学習は未実施 |
+| G6 | 学習後の完全 FP32 ONNX と独立した推論一致 | PARTIAL / real-image detector FAIL: 分類の完全 ONNX は花写真50枚の fresh browser / Python CPU 比較が各50/50条件内。検出は実画像で fresh browser 10/10 一致、Python CPU 2/10 不一致。独自 1 種類で別 Chromium 8/8 一致、CPU 7/8 不一致。edge は未検証 |
 | G7 | キャッシュ・非公開状態・隠れた通信への非依存 | PARTIAL: 分類と検出出力を別 CPU runtime で推論。kit はモデル追加取得・変換なし。全対応環境の認定は未完了 |
 | G8 | 実機での時間・メモリー・中断・保存・再開 | PARTIAL: [分類 Small の時間・メモリ・応答・中断と入力復元](verification/2026-12-29-classification-browser.md)を Cloud Linux / Chromium WASM で測定。一般 PC は未検証、checkpoint 継続は未対応 |
 | G9 | データ非送信と再現可能な証拠の確認 | PARTIAL: [分類の実測](verification/2026-12-29-classification-browser.md)でブラウザと静的配信の両側から通信を観測。花写真試験の元 controller は同一 origin の任意 build-info GET 一件で ERROR。科学的比較 PASS で通信検査の元失敗を消さず、製品全体の確認は未完了 |
+
+[DET-05 の測定](verification/2026-12-31-det05.md) は [事前計画](verification/2026-12-30-custom-detector-plan.md) の 1 試行で終了した。生成画像の位置・分類の実更新と 1% 以上の学習改善を確認した。各自の前段から計算した予測と持ち出し後の生出力、未使用画像での検出が条件外だった。既存 80 クラスの G1 と実画像 G6 の判定は維持する。[保存記録の回帰](../tests/det05_record_test.py) の成功で検出を合格にしない。
 
 全ゲートの証拠を揃えるまで、製品全体を「ブラウザーで学習可能」「ONNX 対応済み」「リリース可能」としない。部分実装について述べる場合は、分類 Small の固定特徴 + ヘッド、検出 Nano の既存80クラス最終ヘッド、WASM、公開 fixture、検証環境など実際の範囲を付記する。CI の部品検証成功は G1 FAIL を解消しない。厳格な検出準備コマンドの非0終了と、全比較の失敗レポートを保存する。
 

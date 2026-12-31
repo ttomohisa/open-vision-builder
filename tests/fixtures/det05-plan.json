@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "dfine-nano-custom-k1-v1",
+  "base": "e7435d3168d8e9a862ee830b3dc72ab3020bf696",
+  "startedAt": "2026-12-31T00:40:00Z",
+  "evidence": {
+    "docs/decisions/0005-bound-numerical-investigation.md": "7f8147476551f5fb2fa46eb0cc149b919322561a231bd7005c32ebb58784952a",
+    "docs/decisions/0007-custom-detector-onnx.md": "4986c8315076990223f651adfae1bb6e36d682c751c6399606f86c0a6b07c3f8",
+    "docs/verification/2026-12-30-custom-detector-plan.md": "4f47af25c0efaa8b3469b2914ddba1316be7d30e457a32804df8828a99f3cb6a",
+    "tests/fixtures/detector-training-tolerances.json": "f2dad71eb0d26ef02a1164632d169783ff7f392089c6a036f5c2b4001df1ee5c",
+    "tests/fixtures/detector-impact-plan.json": "1b8ef180b93e5b6a224fb396a1a4b54f24a8e0b74cd109b13f15c567b85888d3"
+  },
+  "checkpoint": "19e06bdc873da819920a8d373b879721a5b9759d822f8213220bb09abbdab58b",
+  "classIds": ["red-cross-tile"],
+  "seed": 20261230,
+  "positiveSlots": [
+    [0],
+    [0, 1],
+    [1],
+    [],
+    [1],
+    [0, 1],
+    [0],
+    []
+  ],
+  "train": [0, 1, 2, 3],
+  "evaluation": [4, 5, 6, 7],
+  "order": [1, 0, 3, 2, 1, 0, 3, 2, 1, 0, 3, 2, 1, 0, 3, 2],
+  "optimizer": {
+    "name": "SGD",
+    "batchSize": 1,
+    "classification": 0.01,
+    "localization": 0.0001,
+    "momentum": 0,
+    "weightDecay": 0
+  },
+  "control": {
+    "image": 1,
+    "steps": [0, 8, 16]
+  },
+  "outputTolerance": {
+    "logits": [0.0002, 0.0001],
+    "boxes": [0.00002, 0.0001],
+    "bboxInput": [0.0002, 0.0001],
+    "classInput": [0.0002, 0.0001],
+    "residualCorners": [0.0002, 0.0001],
+    "references": [0.00002, 0.0001]
+  },
+  "criteria": {
+    "iou": 0.5,
+    "score": 0.3,
+    "top": 100,
+    "apScore": 0.05,
+    "recallPoints": 101,
+    "minTrainLossReduction": 0.01,
+    "maxOwnLossGap": 0.01,
+    "minTruePositives": 3,
+    "maxFalsePositives": 1,
+    "maxFalseNegatives": 1,
+    "maxAPGap": 0.01,
+    "maxAPDrop": 0.02
+  },
+  "budget": {
+    "workMinutes": 90,
+    "reservedMinutes": 10,
+    "totalRuntimeSeconds": 1200,
+    "attemptsPerPath": 1,
+    "retries": 0
+  },
+  "detectorQualification": "FAIL",
+  "releaseReady": false
+}
