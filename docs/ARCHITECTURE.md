@@ -80,7 +80,13 @@ const targets = encoder.toDetectionTargets(image);
 3. `receive(current, reply)` には応答時点の最新の `Project` と、`jobId`・`imageId`・出力列順の `classIds`・生の `outputs` を渡す。エディターは枠や画像、確認状態の変更時に必ず `images` 配列を作り直す。この参照を版として使い、取り消して同じ枠を確認し直した場合も以前の応答を捨てる。対象画像のファイル、確認状態、枠の値、クラス ID 順も照合する。改名だけなら列順を保ち、受信時の名前を返す。
 4. 中断時は `cancel()` を呼ぶ。古いジョブへの応答は `null` になり、新しいジョブに影響しない。現在のジョブの未知の画像 ID や不正な入力は例外になる。成功した応答は画像ごとに 1 回だけ採用し、全件の受信後にジョブを解放する。
 
-[`receiveCustomTargets`](../src/ml/detection/custom-targets.ts) は ID 順と確認状態を再検査し、301 枠以上を割当前に拒否する。出力は FP32 の `logits [1,300,K]` と `boxes [1,300,4]` の 2 つに限る。[損失用の正解作成](../src/ml/detection/loss.ts) と [割当](../src/ml/detection/matching.ts) で配列長、有限値、ラベル範囲、枠の寸法を確認する。`empty` でも全候補に負例の重みが付く。既存の 80 クラス用の経路は別に保つ。
+[`receiveCustomTargets`](../src/ml/detection/custom-targets.ts) は ID 順と確認状態を再検査し、301 枠以上を割当前に拒否する。出力は FP32 の `logits [1,300,K]` と `boxes [1,300,4]` の 2 つに限る。[損失用の正解作成](../src/ml/detection/loss-targets.ts) と [割当](../src/ml/detection/matching.ts) で配列長、有限値、ラベル範囲、枠の寸法を確認する。`empty` でも全候補に負例の重みが付く。既存の 80 クラス用の経路は別に保つ。
+
+### 復元した枠の学習入力を確認する（DET-04）
+
+[開発画面](../tests/fixtures/annotation-targets.tsx) は「学習入力を確認」を開くたび、編集や復元の結果である現在の `Project` を `start` に渡す。返った画像ごとに `receive` まで通し、損失計算用の `matchedBoxes` と `targetScores` から枠の座標とクラスを表示する。照合には全候補の枠を画像全体、logits を 0 とした模擬出力を使う。すべての正解枠と重なるため、割り当てた候補で正の値を持つ列からクラスが分かる。
+
+結果は閉じると破棄する。未確認に戻った画像は次の照合から外れる。正解作成は[自動微分を使う損失計算](../src/ml/detection/loss.ts) から分離しており、この操作で重みを読み込んだり更新したりしない。開発画面を製品ビルドや分類の保存先には接続しない。
 
 ## 3. ローカル保存・バックアップ・再開
 

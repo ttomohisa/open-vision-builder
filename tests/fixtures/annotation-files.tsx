@@ -83,7 +83,7 @@ export function RestoreAnnotations({ examples, onRestore, onClose }: {
     });
   }
 
-  return <dialog ref={dialog} className="restore-annotations" aria-labelledby="restore-title"
+  return <dialog ref={dialog} className="annotation-dialog" aria-labelledby="restore-title"
     onClose={() => { controller.abort(); onClose(); }}>
     <h2 id="restore-title">注釈を復元</h2>
     <p>保存したJSONと元画像をこの端末で照合します。画像の名前や選ぶ順番は変わっても構いません。</p>
