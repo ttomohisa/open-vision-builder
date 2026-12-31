@@ -1,0 +1,4518 @@
+{
+  "attempts": {
+    "browser": 0,
+    "native": 1
+  },
+  "detectorQualification": "FAIL",
+  "elapsedSeconds": 37.216685493000114,
+  "finishedAt": "2026-12-31T02:43:00.982+00:00",
+  "gates": {
+    "browserTrain": null,
+    "evaluation": null,
+    "initial": true,
+    "nativeTrain": false,
+    "portable": null
+  },
+  "id": "det06-k1-paired-v1",
+  "implementation": "e8bcf25eed69453a87756768dae91ec0779dd459",
+  "limitSeconds": 1200,
+  "native": {
+    "encoder": {
+      "0": {
+        "hash": "1bacafe6c4e51ab8149ce67cb2b5e00b27fe1ddfcc461fc03cc3641eb4683383",
+        "maxIoU": [
+          0.8686620065247673,
+          0.945398081768838
+        ],
+        "pairs": 2
+      },
+      "1": {
+        "hash": "574ee0263c880f6caaf6207899789ee7fa2dbfc1adb62e298107da39210a6886",
+        "maxIoU": [
+          0.870618532727121
+        ],
+        "pairs": 1
+      },
+      "2": {
+        "hash": "cf5c56c70bb2a59e715121eaefc393a9903fb4d7b32364c277332cfa314001f1",
+        "maxIoU": [
+          0.9403403356954693
+        ],
+        "pairs": 1
+      },
+      "3": {
+        "hash": "757e5cd598855566191edc2f14cffb2ef64d3cf862d367b2cf23d9ad5cf7b6d4",
+        "maxIoU": [],
+        "pairs": 0
+      },
+      "4": {
+        "hash": "8d34500371b68397302f4ddac38ee1d646b735fec9b37557109cbe895fd1e6ff",
+        "maxIoU": [
+          0.9219697099319119,
+          0.9067253337333404
+        ],
+        "pairs": 2
+      },
+      "5": {
+        "hash": "449e2613274e17903003edbe858ec30113191ed8982e7bddfd0439ff409738cd",
+        "maxIoU": [
+          0.9309160775978521
+        ],
+        "pairs": 1
+      },
+      "6": {
+        "hash": "045afc71efaf3d12caf34e43baa83681ea34a393b7a76d9b9c878f5921f471a2",
+        "maxIoU": [
+          0.8898270072547922
+        ],
+        "pairs": 1
+      },
+      "7": {
+        "hash": "95e99873d7157ceaa8638ffcd89d45e95db1c179fe8eeb113218b09bff760faf",
+        "maxIoU": [],
+        "pairs": 0
+      },
+      "8": {
+        "hash": "1c6cfca3a54ad31467ae0f58d0d8752b488c84f098470973487364bbb98f87c7",
+        "maxIoU": [
+          0.9168772745220197,
+          0.8687041746791779
+        ],
+        "pairs": 2
+      },
+      "9": {
+        "hash": "4097424d91c857751964d70c898835f4e548e8781bfb7e136943692ec970a1f7",
+        "maxIoU": [
+          0.9132253271351947
+        ],
+        "pairs": 1
+      },
+      "10": {
+        "hash": "65d1f432460560988dc8964f9e3cbe15fb2e5a4c566486d0c6def0f513dae9ab",
+        "maxIoU": [
+          0.8695206350689338
+        ],
+        "pairs": 1
+      },
+      "11": {
+        "hash": "5018320e997455832e8551622231ab47cdd5251b2eaf33ad7254fb247c643721",
+        "maxIoU": [],
+        "pairs": 0
+      },
+      "12": {
+        "hash": "d81bba9955bd03ee1f924938b03a507672b9295dae9381faa956aae1ae21f818",
+        "maxIoU": [
+          0.9170656065099967,
+          0.8983373365908525
+        ],
+        "pairs": 2
+      },
+      "13": {
+        "hash": "c98814d26e46e69fcf7ee31ffcb6707a396438b6c655b48e54b1ec91649c4164",
+        "maxIoU": [
+          0.9123417608921628
+        ],
+        "pairs": 1
+      },
+      "14": {
+        "hash": "be39b1f5afb48dbf5ce30cc8fb82e7a3e28188faeee32004549d69744105e456",
+        "maxIoU": [
+          0.9146459953999786
+        ],
+        "pairs": 1
+      },
+      "15": {
+        "hash": "5ddadeb82e9fd3ed8f8fa6963f50e45ef810a711ccd23b542756897aa4301ebb",
+        "maxIoU": [],
+        "pairs": 0
+      },
+      "16": {
+        "hash": "127b35489c528707f20b61c6cec6062d4bbec5b715cc06b9fe0bd873d5a9f7df",
+        "maxIoU": [
+          0.9154273043882147,
+          0.8609096059733081
+        ],
+        "pairs": 2
+      },
+      "17": {
+        "hash": "2b80b8eb38af59994516e2e19a47c7be17c02c0eb843a22e2b4f364fc0892898",
+        "maxIoU": [
+          0.9127829189005564
+        ],
+        "pairs": 1
+      },
+      "18": {
+        "hash": "561d779b5d169bff416587d878c821caf72f647e76980a4373126c21c8ebafd8",
+        "maxIoU": [
+          0.853468156212047
+        ],
+        "pairs": 1
+      },
+      "19": {
+        "hash": "945ac44cbcf8884832d5c9e660f92cfc7f50d03a42d6c781bc6a0333c4131f13",
+        "maxIoU": [],
+        "pairs": 0
+      },
+      "20": {
+        "hash": "644c86dc95b241acbb54160d7529be2976ed225bcd1b77a67c817a175a65f958",
+        "maxIoU": [
+          0.9121677121165992,
+          0.8840834069410061
+        ],
+        "pairs": 2
+      },
+      "21": {
+        "hash": "b434a1002a7dd68268d7ba383702d636927f4ce5925b914b31931e96052ecc98",
+        "maxIoU": [
+          0.9119701810387334
+        ],
+        "pairs": 1
+      },
+      "22": {
+        "hash": "b0a737470897aff2d1930e209b37199ded23b6f00b9386e16d492d43099849e7",
+        "maxIoU": [
+          0.884341253508806
+        ],
+        "pairs": 1
+      },
+      "23": {
+        "hash": "9cd6a677dc7bea548ab6e6fac0d0c3790206170c4fdba02d4c1f2b7353572f38",
+        "maxIoU": [],
+        "pairs": 0
+      },
+      "24": {
+        "hash": "ac7f480a8227902310280eb7b3389b75ad5bbb7e5500c2ee231f2420d42a6241",
+        "maxIoU": [
+          0.8960563212002643,
+          0.8944029557096834
+        ],
+        "pairs": 2
+      },
+      "25": {
+        "hash": "47b18dbd7078ff078d0429bc03e28ae52d4abbfa60823824a97b463b73f1852d",
+        "maxIoU": [
+          0.8808197030480651
+        ],
+        "pairs": 1
+      },
+      "26": {
+        "hash": "486f497a85c389ee82569f638756bf80809046043ce8e44cd42cff9a2c1022a9",
+        "maxIoU": [
+          0.9111511789433093
+        ],
+        "pairs": 1
+      },
+      "27": {
+        "hash": "c1655d00d963e5db236aaa0810b312bd5fdac0d94f9ec2dbe2e12a15b128017d",
+        "maxIoU": [],
+        "pairs": 0
+      },
+      "28": {
+        "hash": "9902fcfb33305469b1a25e32312c8c396ea177743437ed793f11426da9d52198",
+        "maxIoU": [
+          0.8896416237828726,
+          0.9235217330684315
+        ],
+        "pairs": 2
+      },
+      "29": {
+        "hash": "5c9cdba23fd864d4645846b2524847c24bf1487764d9d0bfe4ede18d9c00db4f",
+        "maxIoU": [
+          0.8769694543491341
+        ],
+        "pairs": 1
+      },
+      "30": {
+        "hash": "ef94bae60bbfa37e269808312425ca98ff4620a1a09c6dabedade8a7475e7697",
+        "maxIoU": [
+          0.9171083426041157
+        ],
+        "pairs": 1
+      },
+      "31": {
+        "hash": "1df75b86b83f4f7da8c912e8317b3ee7131b8f5400f746d6308de0c25e519e0e",
+        "maxIoU": [],
+        "pairs": 0
+      }
+    },
+    "frozen": true,
+    "identicalCandidatesFeaturesBoxes": true,
+    "intact": {
+      "0": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "1": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "2": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "3": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "4": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "5": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "6": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "7": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "8": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "9": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "10": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "11": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "12": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "13": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "14": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "15": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "16": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "17": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "18": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "19": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "20": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "21": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "22": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "23": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "24": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "25": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "26": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "27": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "28": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "29": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "30": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      },
+      "31": {
+        "boxes": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        },
+        "logits": {
+          "firstFlatIndex": null,
+          "maxAbsolute": 0.0,
+          "outside": 0
+        }
+      }
+    },
+    "outputHashes": {
+      "final": {
+        "0": "f5806e3b2ab1c4a5e7d66c02fbd49c7987228b52a0a5a7a48f0eea688636fe6a",
+        "1": "c3c7bfde7a5aa6c86647ee66261f0eeeb0c34a95f4f066dfdd3fc2755562a490",
+        "2": "9d39a2c8f5ca9c1e9e1a504215329a6994c8afc1e1c82be485f740b7c4b33ef8",
+        "3": "8c5e503587910318503861e8c191d6fdfa56a77466f10106ae3f999405fe5e13",
+        "4": "0919cc2c5ca4aa95d8fef65fda8eee83b1de53026bbeecc6b894f4d3bdbe16c1",
+        "5": "a93b501fb8d97b8fbc51dd9ecc92a15c5841cbd7c8ff09550f1d4a55d6913b1a",
+        "6": "5086ea35fbe907b5230c7722ecc8e72d50d235e0ac532e0844d4c85fc5bfee2e",
+        "7": "57ca1014d18a4c8a66b4d35e50e58222ee1604ff4d4ce5e0c77078a9de40928e",
+        "8": "8939e3ef609306e975682438db5a8f1326aa78d7a8d196e85e36dbd8d8337c83",
+        "9": "360ce3cd0e5316afa160191cfba6ff53407f9c795820900707394648f41fa703",
+        "10": "8b881b7ef697d95db4aa839306272843eea717605fb73c18edac00b0fa307650",
+        "11": "72aeb6b0f0f8b3887904642f2daba7f5f99eb2f93c318f74dae48d6bf64dcab2",
+        "12": "cc8e654ca6e4b0772bd920f53d56f27c69d9bee21b7085ac9ec78e3a37a7135f",
+        "13": "98533d924fb1ead27b030c727fcbf4d58ae7140db2163576be6f068c822a9190",
+        "14": "dc933c11e9c5a3193f24b7c55d4b205110b5514e7fb096544ada3786e61edc58",
+        "15": "e252b56b6bc129fd948b07654214e3cc9b740f8901510cc4fb77e60fee5b0abf",
+        "16": "da420a21257c0b2ab8d957dd3c7879a3c91c7b1544076e063e50f4d4ba92a8ca",
+        "17": "cef74b6ff8f0546a67b7f1a6b8fc50beaf18d8cdf27b18fd7581b0d7cb621454",
+        "18": "25505d10fc3eaa0223349e80b00dec510492282a4ef050d59a8fd42e8c9022ec",
+        "19": "510e87b866df80c68d76e3d47122001fc088741599b1a7092404c41c4a869fad",
+        "20": "d8e3c20771d7d850db2f1b2a27c66b985cf46ac71bb11a143702830f65ad78d7",
+        "21": "7d8a927c7c993a3b1f65d037de270e781b72f0841aae7d630827a71786858b6c",
+        "22": "31734425cf8204189feb2f438b62b1168c96c36d34601d85d31b7085d970275e",
+        "23": "e70a9f2950aeda9e767c3619bc8672e1b4440cd68aeb9fe022f18f1bffe2a436",
+        "24": "f553b0f7eb11535f32b8816d8d1e81648698ae89961b49888306409c5e17940e",
+        "25": "b7879e664f01f576c23bfea7df0eb35ad938c1ee1ca34e3132b373842796fd81",
+        "26": "8ee9aadb403ba6d401a428a54bc00bd552fe891b3262ff45bc2e3b5041c66acf",
+        "27": "2c1c84151dc604a369af4e5c8a6c5f49bc6f8d8ee58913fc396ac9d3550fd0f1",
+        "28": "ccef375a36f36a07e0a820ac06730d9b8439d55f8eb2ddda450d6eea08a69541",
+        "29": "4620cd0ce1009b465c1d6c0f00b3896764648a6d0da209174bb77cf1b28e7e73",
+        "30": "fb2485c8b4fa2a1f106dc3c04e38692b70fde0376ab6a958fa5bcab84a81b504",
+        "31": "d33ae4374368b82c0e6fd878ea427cc6045a85d9e7786735725c321f7393ea1c"
+      },
+      "initial": {
+        "0": "5a155bbd6cf25a60fd0752261d92d3c4617b503d2b511499203c8b2e71e1f9ab",
+        "1": "2088ce2ae375cec1eee182b22ecfab1a05bfb84f4314123ccbfbad2d96f85095",
+        "2": "e45e8abb699c261874689a87fcd78dbed0527bf4b65a9a052f298f0dfd5bec6d",
+        "3": "e98b41463e881b18eca21eb0905d1ab804600f016a25bced875b9ba3e2fd363d",
+        "4": "6b82c659d1b7f9506c33b5c9de41f3b58b1df65c5ccea5bbec6794be4e56ab2f",
+        "5": "f59456a707ba12a9512026301bbe75473775b936c801cc8cc5761446c76b5748",
+        "6": "10bd21da646d95d5a87da02e60f661b0161009d0da614c115eebc14380ae11b9",
+        "7": "58106591d54735eafda1bca2dbf5aaeb50ba9b01b5e4d62066d9807c1de1082e",
+        "8": "1b82a64f85be17f7e451fd7c319b29777809b7632424f3120692eef768be7bd0",
+        "9": "e63f2265f220adc5c22c1b50f19bcd8c087ddbe4b0ec15237d6b8f9f2a8f1ada",
+        "10": "c830f5a64c9de0b6fd0989f94c6334295587f8f3690f281ed9b24775cb1e13ec",
+        "11": "1abf5361c69ca5dbdc3a3424d061a82f37b0514cc3ee11c9a8f2145b91918132",
+        "12": "4f1a572c6fab06b77c81c68de5cc8dc1ee4837fe9a1073d80b4214d09baf51f8",
+        "13": "69d07bdbb26c3fa110a38a3f79a7302e22d7ecc3d53907c9ce12832ea383aa36",
+        "14": "eb608daa3a16a9dd4d29f4152ed4625faad2842b6e8537cb962a7c69b7ea9836",
+        "15": "d7c77f504a5636563241c9d52c48f9bf6facafbf98917611b68ca7f5d9d00944",
+        "16": "8f3add83e778304fef9a86ce5ace68a796267861d83e72a6d287b8b144ef9b8e",
+        "17": "c05a9b0400579d8a67372608b1700a40ed4627bbe77593bffee654a0b954e2dc",
+        "18": "744baa35795ea71258314403e4a804e59aa7a4f1623d7b9a1713df2c5c1d76a9",
+        "19": "67ba6d79f5473cea47a582f6ec083b5b71b03f8b070a43af3059001f9d95627b",
+        "20": "afa065eb3ace52f023935a6601fcd66a2b5e9a00ada85697482bd4d1074be448",
+        "21": "913d0e8bb25b63c29eb33ed2262e9f9cf39107c1b9fe76e7de2f672e9f2016e9",
+        "22": "946b5e9c6cc34bdb1427e2644e535aba38f1a81af93e1f5696b61706f9778175",
+        "23": "0064fffc548bf84c46b9dd1ce595482d4ef45aed5c23f69e59bb420a311fef3f",
+        "24": "52c5c807630061d78a22701d838d3edd8ea79b83c1ebf5ace733813ff7220d92",
+        "25": "9c9d87803ac7f182fbaafab2fb76f4c30a1026e2699c61cec8dbcf55e0aaf305",
+        "26": "fed2e247f3c0f6828e1c1b8240d27ba72b0e010546b98227f3f2ede7cfbc63ae",
+        "27": "3210a65c4bee267be0a3e7061d799a16bc49add0909197855bf1beea27e50c18",
+        "28": "48c8f2a209d2b4d253e5be2a70f59cfaf08d826078ee1787659bfcd0359d516a",
+        "29": "4f8d0ebbefe140e15a882c3bcc7e5c1aa56f6d0b8bedf26f5255cea9b2d0e61e",
+        "30": "21770f4d1df91cf34cb9ada91b90e4721221f7313b989b0f1a288a3ae4868e61",
+        "31": "4a0b6bb0ab6662bb17d201fcc64043a867e707cdc1ef24cd4cb8ae2e53950c6a"
+      }
+    },
+    "prefixHashes": {
+      "0": "37f71ecf6977f956dba1605eeb20191e821ce9960d2486eb33170fe0eef63049",
+      "1": "2e230b81016cda81e45786cfb2c06018ade8b0ff8fdc9d589e42d4891ebbdb3f",
+      "2": "351abd65b47630851bf4b448f53c9ed3a7225ca6ac1bf34e24b0de74219683c2",
+      "3": "90004991063fe0291a6db2d85d1ce71c8ea943c2c6ad49cde04a220cd244e7b3",
+      "4": "544fd88702551039ad36e926e7ec2620a6585382af650b4c6d8aed2a6e765f6d",
+      "5": "5612c3316c1931edee7e39731c046494f828c3a0bd0b41e547efe4ecfe5bebf7",
+      "6": "d1c8cb2f391dabb619c1ec004ebbebbf5fa112ab426cff343398efd8be4dfdc5",
+      "7": "2f0943a773d21a0bb26eade79db4c57e5c83ee288ebe519bb63d6ddb3219ff7e",
+      "8": "b78c7edfb23392eb57dbe85247ea90c27584ae7cc05f7b3039b46533030e4a96",
+      "9": "e994f23343185175078f5a5e71db3167080786d89736283f346e5d9cd77e1642",
+      "10": "91817f177e406d53701cb56d08ddef6ea72598accfeece2c81d6d23963376e4d",
+      "11": "307b9c41d0c2488f2aba1939a6d9c16991d87e9427c0c672062682259f0b56a2",
+      "12": "aa94683029063e16a97c2ac0c89c878e4f893d877eefaa9f396304b529143661",
+      "13": "2c1cbcfc706b03d3c072e376c3d8e7700f19f1c78c0a40b218838ded65e7dce8",
+      "14": "2c17e75ca6a2560ede464a320e8a76a038cbedde5fe6401b48a6afaf26cd5565",
+      "15": "1f8c31489b8d6fb0b46003369bc7f2123913e2231d02aff5159157adafe6de3a",
+      "16": "d6ed3b41f1152ad993b23ac991f412a98c0e77afc17521a78564900aa98385ea",
+      "17": "5d982183d4640f425605066d7cb37e3e99d58972b9433ebfce3d537a36d854b4",
+      "18": "62f2b7e63083f114c3d1aec67ecb4edec0b2b9c4af5d66516353ea05cb454858",
+      "19": "7605a9c6cad306f2590136af8a4d6ab8fbaea869b778bbc2ed2f129c00f1ec21",
+      "20": "4d1496796261f8588ff532c7edbb22014df6f29b5940d506b6ca668f524c927c",
+      "21": "1a16f3bd083a1a2b04ee7e415e84f2348aaf52b493945ec12d97bd40d609aad9",
+      "22": "0aac1aac987f0ad1ae66f6eb9fd6de520f76ec75ec7a5d0e601fcafdbc24705c",
+      "23": "aab47e223d24db1f2659b52b097558facbfe862faf8d6396fe6b2756415b472d",
+      "24": "7e3d982319ca3297cc3de47350d1381aeed2a615eecd2dd1ab55f81db9dc06f5",
+      "25": "18596c7ba12b4ba84cda68c319cd92e0053373a943137c1be9b04c5f2db21ffa",
+      "26": "abc5a5bb422c2bfb8f3f736913cef3c96a4106d56fcea5db1d9ba86ba0091be1",
+      "27": "2b952599936076fef9f06d0261cf0b8e81bdc54b22d27631fe30b7e1b84a5788",
+      "28": "cba61ca060fc982c85ac01b24fcb0b0fb076915ba7de859e9dbebd0714604607",
+      "29": "18d48a22e8ceb05a4f1dbb4a4c1595a420a0bbac20fe76811557edf352798c4f",
+      "30": "1d4e6ceffedf9e160a74f99f2a6bbf327f41b6cd999066a4a5c8ef4f1f8a7164",
+      "31": "6488e5ff0037c28e4024402029f4033d1ca01f0153413c90406e86e0b433171f"
+    },
+    "progress": {
+      "L0": 2.494246746281533,
+      "L128": 0.678179279557753,
+      "finalDelta": {
+        "model.decoder.bbox_embed.2.layers.0.bias": {
+          "l2": 9.847449025581319e-05,
+          "maxAbsolute": 3.7282705307006836e-05,
+          "nonzero": 67
+        },
+        "model.decoder.bbox_embed.2.layers.0.weight": {
+          "l2": 0.0006554204049692041,
+          "maxAbsolute": 7.56680965423584e-05,
+          "nonzero": 8472
+        },
+        "model.decoder.bbox_embed.2.layers.1.bias": {
+          "l2": 0.00012334469705493236,
+          "maxAbsolute": 8.449703454971313e-05,
+          "nonzero": 45
+        },
+        "model.decoder.bbox_embed.2.layers.1.weight": {
+          "l2": 0.0006197368141587133,
+          "maxAbsolute": 0.0001668538898229599,
+          "nonzero": 4327
+        },
+        "model.decoder.bbox_embed.2.layers.2.bias": {
+          "l2": 0.00034698445249827783,
+          "maxAbsolute": 0.00013127177953720093,
+          "nonzero": 132
+        },
+        "model.decoder.bbox_embed.2.layers.2.weight": {
+          "l2": 0.00029319560511184263,
+          "maxAbsolute": 5.19677996635437e-05,
+          "nonzero": 6262
+        },
+        "model.decoder.class_embed.2.bias": {
+          "l2": 0.2842397689819336,
+          "maxAbsolute": 0.2842397689819336,
+          "nonzero": 1
+        },
+        "model.decoder.class_embed.2.weight": {
+          "l2": 1.1346899648965698,
+          "maxAbsolute": 0.3172038197517395,
+          "nonzero": 128
+        }
+      },
+      "passed": true,
+      "perImage0": [
+        3.2556204795837402,
+        3.1344921588897705,
+        3.2320008277893066,
+        0.0014937733067199588,
+        3.425002098083496,
+        3.3612661361694336,
+        3.473580837249756,
+        0.000965906074270606,
+        3.340611219406128,
+        3.326796531677246,
+        3.295915126800537,
+        0.0010037616593763232,
+        3.489070415496826,
+        3.325557231903076,
+        3.3905441761016846,
+        0.0001495111791882664,
+        3.3101305961608887,
+        3.272977828979492,
+        3.241209030151367,
+        0.0011340782511979342,
+        3.275783061981201,
+        3.272688388824463,
+        3.2995376586914062,
+        0.0012630079872906208,
+        3.341130495071411,
+        3.2799270153045654,
+        3.3553333282470703,
+        0.0010528037091717124,
+        3.4240872859954834,
+        3.403921604156494,
+        3.2809596061706543,
+        0.0006898999563418329
+      ],
+      "perImage128": [
+        0.564907431602478,
+        0.7123924493789673,
+        0.710455060005188,
+        0.5125899910926819,
+        0.6944983601570129,
+        0.8923221826553345,
+        1.173413634300232,
+        0.474731981754303,
+        0.6464602947235107,
+        0.8410869836807251,
+        0.766608476638794,
+        0.29428890347480774,
+        0.7484002113342285,
+        0.49406886100769043,
+        0.56184321641922,
+        6.148055399535224e-05,
+        0.5860287547111511,
+        0.7887476682662964,
+        1.0157047510147095,
+        0.7863242626190186,
+        0.6568772196769714,
+        0.7784197926521301,
+        0.8774036169052124,
+        0.3935650587081909,
+        0.7140032052993774,
+        1.3308581113815308,
+        0.814787745475769,
+        0.7328104376792908,
+        0.7545139789581299,
+        0.826877236366272,
+        0.5566743612289429,
+        1.1226125934626907e-05
+      ],
+      "reduction": 0.7281025702173233
+    },
+    "train": {
+      "final": {
+        "coverage": true,
+        "criteria": {
+          "both": true,
+          "confusers": false,
+          "empty": false,
+          "fp": false,
+          "mixed": true,
+          "recall": true
+        },
+        "fn": 0,
+        "fp": 80,
+        "images": {
+          "0": {
+            "confusers": 0,
+            "detections": [
+              [
+                0,
+                "TP"
+              ],
+              [
+                1,
+                "TP"
+              ],
+              [
+                5,
+                "background"
+              ],
+              [
+                22,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 2,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 2,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9610842067179058,
+              0.9838392092659428
+            ],
+            "pairs": 2,
+            "peak": {
+              "linear": 0.8187069892883301,
+              "logit": 1.273277759552002,
+              "lqeAdded": 0.4545707702636719,
+              "query": 0,
+              "rank": 1,
+              "score": 0.7813033299419926
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9610842067179058,
+                "peak": {
+                  "linear": 0.31034374237060547,
+                  "logit": 0.769091784954071,
+                  "lqeAdded": 0.4587480425834656,
+                  "query": 1,
+                  "rank": 2,
+                  "score": 0.6833243958454428
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9838392092659428,
+                "peak": {
+                  "linear": 0.8187069892883301,
+                  "logit": 1.273277759552002,
+                  "lqeAdded": 0.4545707702636719,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.7813033299419926
+                }
+              }
+            ],
+            "tp": 2
+          },
+          "1": {
+            "confusers": 1,
+            "detections": [
+              [
+                0,
+                "TP"
+              ],
+              [
+                5,
+                "background"
+              ],
+              [
+                18,
+                "background"
+              ],
+              [
+                1,
+                "B"
+              ]
+            ],
+            "fn": 0,
+            "fp": 3,
+            "fpKinds": {
+              "B": 1,
+              "T": 0,
+              "background": 2,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9609579279982461
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": 0.6217145919799805,
+              "logit": 1.0806446075439453,
+              "lqeAdded": 0.45893001556396484,
+              "query": 0,
+              "rank": 1,
+              "score": 0.746615949947205
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9609579279982461,
+                "peak": {
+                  "linear": 0.6217145919799805,
+                  "logit": 1.0806446075439453,
+                  "lqeAdded": 0.45893001556396484,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.746615949947205
+                }
+              },
+              {
+                "kind": "B",
+                "maxIoU": 0.9744718659954199,
+                "peak": {
+                  "linear": -1.1799004077911377,
+                  "logit": -0.745781660079956,
+                  "lqeAdded": 0.43411874771118164,
+                  "query": 1,
+                  "rank": 4,
+                  "score": 0.3217411498667851
+                }
+              }
+            ],
+            "tp": 1
+          },
+          "2": {
+            "confusers": 1,
+            "detections": [
+              [
+                0,
+                "TP"
+              ],
+              [
+                1,
+                "B"
+              ],
+              [
+                2,
+                "background"
+              ],
+              [
+                11,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 3,
+            "fpKinds": {
+              "B": 1,
+              "T": 0,
+              "background": 2,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.972740557215883
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": 0.9905352592468262,
+              "logit": 1.445278286933899,
+              "lqeAdded": 0.45474302768707275,
+              "query": 0,
+              "rank": 1,
+              "score": 0.8092706939010533
+            },
+            "regions": [
+              {
+                "kind": "B",
+                "maxIoU": 0.9689637339933995,
+                "peak": {
+                  "linear": -0.19821977615356445,
+                  "logit": 0.24887263774871826,
+                  "lqeAdded": 0.4470924139022827,
+                  "query": 1,
+                  "rank": 2,
+                  "score": 0.5618989991899532
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.972740557215883,
+                "peak": {
+                  "linear": 0.9905352592468262,
+                  "logit": 1.445278286933899,
+                  "lqeAdded": 0.45474302768707275,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.8092706939010533
+                }
+              }
+            ],
+            "tp": 1
+          },
+          "3": {
+            "confusers": 2,
+            "detections": [
+              [
+                0,
+                "B"
+              ],
+              [
+                2,
+                "background"
+              ],
+              [
+                1,
+                "B"
+              ],
+              [
+                5,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 4,
+            "fpKinds": {
+              "B": 2,
+              "T": 0,
+              "background": 2,
+              "duplicate": 0
+            },
+            "maxIoU": [],
+            "pairs": 0,
+            "peak": {
+              "linear": 0.15601730346679688,
+              "logit": 0.6029572486877441,
+              "lqeAdded": 0.44693994522094727,
+              "query": 0,
+              "rank": 1,
+              "score": 0.6463325863256164
+            },
+            "regions": [
+              {
+                "kind": "B",
+                "maxIoU": 0.9713485430778276,
+                "peak": {
+                  "linear": 0.15601730346679688,
+                  "logit": 0.6029572486877441,
+                  "lqeAdded": 0.44693994522094727,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.6463325863256164
+                }
+              },
+              {
+                "kind": "B",
+                "maxIoU": 0.9759033105461185,
+                "peak": {
+                  "linear": -0.9965677261352539,
+                  "logit": -0.564978301525116,
+                  "lqeAdded": 0.43158942461013794,
+                  "query": 1,
+                  "rank": 3,
+                  "score": 0.36239636112638046
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "4": {
+            "confusers": 0,
+            "detections": [
+              [
+                0,
+                "TP"
+              ],
+              [
+                2,
+                "TP"
+              ],
+              [
+                5,
+                "background"
+              ],
+              [
+                6,
+                "background"
+              ],
+              [
+                11,
+                "background"
+              ],
+              [
+                9,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 4,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 4,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9719631495994684,
+              0.9659200015202757
+            ],
+            "pairs": 2,
+            "peak": {
+              "linear": 0.208099365234375,
+              "logit": 0.6553443074226379,
+              "lqeAdded": 0.44724494218826294,
+              "query": 0,
+              "rank": 1,
+              "score": 0.6582137775571418
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9719631495994684,
+                "peak": {
+                  "linear": 0.208099365234375,
+                  "logit": 0.6553443074226379,
+                  "lqeAdded": 0.44724494218826294,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.6582137775571418
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9659200015202757,
+                "peak": {
+                  "linear": 0.06354045867919922,
+                  "logit": 0.5089455246925354,
+                  "lqeAdded": 0.4454050660133362,
+                  "query": 2,
+                  "rank": 2,
+                  "score": 0.6245592483273873
+                }
+              }
+            ],
+            "tp": 2
+          },
+          "5": {
+            "confusers": 1,
+            "detections": [
+              [
+                0,
+                "TP"
+              ],
+              [
+                1,
+                "T"
+              ],
+              [
+                4,
+                "background"
+              ],
+              [
+                5,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 3,
+            "fpKinds": {
+              "B": 0,
+              "T": 1,
+              "background": 2,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9751843490287108
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": 0.313077449798584,
+              "logit": 0.7608340978622437,
+              "lqeAdded": 0.44775664806365967,
+              "query": 0,
+              "rank": 1,
+              "score": 0.6815347980630567
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9751843490287108,
+                "peak": {
+                  "linear": 0.313077449798584,
+                  "logit": 0.7608340978622437,
+                  "lqeAdded": 0.44775664806365967,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.6815347980630567
+                }
+              },
+              {
+                "kind": "T",
+                "maxIoU": 0.8831694330518092,
+                "peak": {
+                  "linear": -0.09467697143554688,
+                  "logit": 0.3430723547935486,
+                  "lqeAdded": 0.43774932622909546,
+                  "query": 1,
+                  "rank": 2,
+                  "score": 0.5849366410671889
+                }
+              }
+            ],
+            "tp": 1
+          },
+          "6": {
+            "confusers": 1,
+            "detections": [
+              [
+                2,
+                "TP"
+              ],
+              [
+                1,
+                "duplicate"
+              ],
+              [
+                0,
+                "T"
+              ],
+              [
+                4,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 3,
+            "fpKinds": {
+              "B": 0,
+              "T": 1,
+              "background": 1,
+              "duplicate": 1
+            },
+            "maxIoU": [
+              0.9627340995919104
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": 0.024342060089111328,
+              "logit": 0.4677513837814331,
+              "lqeAdded": 0.4434093236923218,
+              "query": 2,
+              "rank": 1,
+              "score": 0.614851401191716
+            },
+            "regions": [
+              {
+                "kind": "T",
+                "maxIoU": 0.9560640487975643,
+                "peak": {
+                  "linear": -0.21704649925231934,
+                  "logit": 0.17110198736190796,
+                  "lqeAdded": 0.3881484866142273,
+                  "query": 0,
+                  "rank": 3,
+                  "score": 0.5426714438921659
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9627340995919104,
+                "peak": {
+                  "linear": 0.024342060089111328,
+                  "logit": 0.4677513837814331,
+                  "lqeAdded": 0.4434093236923218,
+                  "query": 2,
+                  "rank": 1,
+                  "score": 0.614851401191716
+                }
+              }
+            ],
+            "tp": 1
+          },
+          "7": {
+            "confusers": 2,
+            "detections": [
+              [
+                1,
+                "T"
+              ],
+              [
+                0,
+                "T"
+              ]
+            ],
+            "fn": 0,
+            "fp": 2,
+            "fpKinds": {
+              "B": 0,
+              "T": 2,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [],
+            "pairs": 0,
+            "peak": {
+              "linear": -0.11623120307922363,
+              "logit": 0.3204716444015503,
+              "lqeAdded": 0.4367028474807739,
+              "query": 1,
+              "rank": 1,
+              "score": 0.5794391912013013
+            },
+            "regions": [
+              {
+                "kind": "T",
+                "maxIoU": 0.9531595468349405,
+                "peak": {
+                  "linear": -0.16319632530212402,
+                  "logit": 0.22735732793807983,
+                  "lqeAdded": 0.39055365324020386,
+                  "query": 0,
+                  "rank": 2,
+                  "score": 0.5565957491810074
+                }
+              },
+              {
+                "kind": "T",
+                "maxIoU": 0.8845304112712568,
+                "peak": {
+                  "linear": -0.11623120307922363,
+                  "logit": 0.3204716444015503,
+                  "lqeAdded": 0.4367028474807739,
+                  "query": 1,
+                  "rank": 1,
+                  "score": 0.5794391912013013
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "8": {
+            "confusers": 0,
+            "detections": [
+              [
+                1,
+                "TP"
+              ],
+              [
+                0,
+                "TP"
+              ],
+              [
+                3,
+                "background"
+              ],
+              [
+                2,
+                "background"
+              ],
+              [
+                5,
+                "background"
+              ],
+              [
+                29,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 4,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 4,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9700746237123087,
+              0.95907039663237
+            ],
+            "pairs": 2,
+            "peak": {
+              "linear": 0.4069814682006836,
+              "logit": 0.8572102785110474,
+              "lqeAdded": 0.45022881031036377,
+              "query": 1,
+              "rank": 1,
+              "score": 0.7020774722409879
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9700746237123087,
+                "peak": {
+                  "linear": 0.4069814682006836,
+                  "logit": 0.8572102785110474,
+                  "lqeAdded": 0.45022881031036377,
+                  "query": 1,
+                  "rank": 1,
+                  "score": 0.7020774722409879
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.95907039663237,
+                "peak": {
+                  "linear": 0.3443903923034668,
+                  "logit": 0.7877143025398254,
+                  "lqeAdded": 0.44332391023635864,
+                  "query": 0,
+                  "rank": 2,
+                  "score": 0.687340336433014
+                }
+              }
+            ],
+            "tp": 2
+          },
+          "9": {
+            "confusers": 1,
+            "detections": [
+              [
+                1,
+                "TP"
+              ],
+              [
+                0,
+                "T"
+              ],
+              [
+                2,
+                "background"
+              ],
+              [
+                27,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 3,
+            "fpKinds": {
+              "B": 0,
+              "T": 1,
+              "background": 2,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.968895508427996
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": 0.2743244171142578,
+              "logit": 0.7254209518432617,
+              "lqeAdded": 0.4510965347290039,
+              "query": 1,
+              "rank": 1,
+              "score": 0.6737996287812552
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.968895508427996,
+                "peak": {
+                  "linear": 0.2743244171142578,
+                  "logit": 0.7254209518432617,
+                  "lqeAdded": 0.4510965347290039,
+                  "query": 1,
+                  "rank": 1,
+                  "score": 0.6737996287812552
+                }
+              },
+              {
+                "kind": "T",
+                "maxIoU": 0.913344718302866,
+                "peak": {
+                  "linear": -0.30959224700927734,
+                  "logit": 0.10226649045944214,
+                  "lqeAdded": 0.4118587374687195,
+                  "query": 0,
+                  "rank": 2,
+                  "score": 0.525544363655409
+                }
+              }
+            ],
+            "tp": 1
+          },
+          "10": {
+            "confusers": 1,
+            "detections": [
+              [
+                0,
+                "TP"
+              ],
+              [
+                1,
+                "B"
+              ],
+              [
+                2,
+                "background"
+              ],
+              [
+                4,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 3,
+            "fpKinds": {
+              "B": 1,
+              "T": 0,
+              "background": 2,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9574617459962977
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": 0.4412984848022461,
+              "logit": 0.885708212852478,
+              "lqeAdded": 0.44440972805023193,
+              "query": 0,
+              "rank": 1,
+              "score": 0.7080037049903295
+            },
+            "regions": [
+              {
+                "kind": "B",
+                "maxIoU": 0.9653138728310096,
+                "peak": {
+                  "linear": -0.6515803337097168,
+                  "logit": -0.20586925745010376,
+                  "lqeAdded": 0.44571107625961304,
+                  "query": 1,
+                  "rank": 2,
+                  "score": 0.4487136931521498
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9574617459962977,
+                "peak": {
+                  "linear": 0.4412984848022461,
+                  "logit": 0.885708212852478,
+                  "lqeAdded": 0.44440972805023193,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.7080037049903295
+                }
+              }
+            ],
+            "tp": 1
+          },
+          "11": {
+            "confusers": 2,
+            "detections": [
+              [
+                0,
+                "T"
+              ],
+              [
+                1,
+                "B"
+              ]
+            ],
+            "fn": 0,
+            "fp": 2,
+            "fpKinds": {
+              "B": 1,
+              "T": 1,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [],
+            "pairs": 0,
+            "peak": {
+              "linear": -0.2987794876098633,
+              "logit": 0.1149703860282898,
+              "lqeAdded": 0.4137498736381531,
+              "query": 0,
+              "rank": 1,
+              "score": 0.5287109778761833
+            },
+            "regions": [
+              {
+                "kind": "B",
+                "maxIoU": 0.9655414254762257,
+                "peak": {
+                  "linear": -0.7605710029602051,
+                  "logit": -0.31785571575164795,
+                  "lqeAdded": 0.44271528720855713,
+                  "query": 1,
+                  "rank": 2,
+                  "score": 0.4211984150564246
+                }
+              },
+              {
+                "kind": "T",
+                "maxIoU": 0.9007958478965112,
+                "peak": {
+                  "linear": -0.2987794876098633,
+                  "logit": 0.1149703860282898,
+                  "lqeAdded": 0.4137498736381531,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.5287109778761833
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "12": {
+            "confusers": 0,
+            "detections": [
+              [
+                0,
+                "TP"
+              ],
+              [
+                1,
+                "TP"
+              ],
+              [
+                11,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 1,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 1,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9768316291450638,
+              0.971398833969339
+            ],
+            "pairs": 2,
+            "peak": {
+              "linear": 0.01780557632446289,
+              "logit": 0.46833765506744385,
+              "lqeAdded": 0.45053207874298096,
+              "query": 0,
+              "rank": 1,
+              "score": 0.614990226248301
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9768316291450638,
+                "peak": {
+                  "linear": 0.01780557632446289,
+                  "logit": 0.46833765506744385,
+                  "lqeAdded": 0.45053207874298096,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.614990226248301
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.971398833969339,
+                "peak": {
+                  "linear": -0.5034551620483398,
+                  "logit": -0.06040757894515991,
+                  "lqeAdded": 0.44304758310317993,
+                  "query": 1,
+                  "rank": 2,
+                  "score": 0.48490269591817825
+                }
+              }
+            ],
+            "tp": 2
+          },
+          "13": {
+            "confusers": 0,
+            "detections": [
+              [
+                0,
+                "TP"
+              ],
+              [
+                15,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 1,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 1,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9880945003060695
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": 0.8176546096801758,
+              "logit": 1.2724370956420898,
+              "lqeAdded": 0.45478248596191406,
+              "query": 0,
+              "rank": 1,
+              "score": 0.7811596530455558
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9880945003060695,
+                "peak": {
+                  "linear": 0.8176546096801758,
+                  "logit": 1.2724370956420898,
+                  "lqeAdded": 0.45478248596191406,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.7811596530455558
+                }
+              }
+            ],
+            "tp": 1
+          },
+          "14": {
+            "confusers": 0,
+            "detections": [
+              [
+                0,
+                "TP"
+              ]
+            ],
+            "fn": 0,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9643450475613737
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": 0.37598657608032227,
+              "logit": 0.829317569732666,
+              "lqeAdded": 0.45333099365234375,
+              "query": 0,
+              "rank": 1,
+              "score": 0.6962106141998596
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9643450475613737,
+                "peak": {
+                  "linear": 0.37598657608032227,
+                  "logit": 0.829317569732666,
+                  "lqeAdded": 0.45333099365234375,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.6962106141998596
+                }
+              }
+            ],
+            "tp": 1
+          },
+          "15": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 0,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [],
+            "pairs": 0,
+            "peak": {
+              "linear": -3.3937149047851562,
+              "logit": -3.1017699241638184,
+              "lqeAdded": 0.2919449806213379,
+              "query": 0,
+              "rank": 1,
+              "score": 0.04303430631479857
+            },
+            "regions": [],
+            "tp": 0
+          },
+          "16": {
+            "confusers": 0,
+            "detections": [
+              [
+                0,
+                "TP"
+              ],
+              [
+                1,
+                "TP"
+              ],
+              [
+                5,
+                "background"
+              ],
+              [
+                6,
+                "background"
+              ],
+              [
+                9,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 3,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 3,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9882153095871209,
+              0.9558838464149194
+            ],
+            "pairs": 2,
+            "peak": {
+              "linear": 0.8002729415893555,
+              "logit": 1.2501438856124878,
+              "lqeAdded": 0.4498709440231323,
+              "query": 0,
+              "rank": 1,
+              "score": 0.7773247674692014
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9882153095871209,
+                "peak": {
+                  "linear": 0.8002729415893555,
+                  "logit": 1.2501438856124878,
+                  "lqeAdded": 0.4498709440231323,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.7773247674692014
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9558838464149194,
+                "peak": {
+                  "linear": 0.1933913230895996,
+                  "logit": 0.6420307755470276,
+                  "lqeAdded": 0.448639452457428,
+                  "query": 1,
+                  "rank": 2,
+                  "score": 0.65521237581285
+                }
+              }
+            ],
+            "tp": 2
+          },
+          "17": {
+            "confusers": 1,
+            "detections": [
+              [
+                0,
+                "TP"
+              ],
+              [
+                1,
+                "B"
+              ],
+              [
+                7,
+                "background"
+              ],
+              [
+                6,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 3,
+            "fpKinds": {
+              "B": 1,
+              "T": 0,
+              "background": 2,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9892177158606311
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": 0.9410457611083984,
+              "logit": 1.3906350135803223,
+              "lqeAdded": 0.44958925247192383,
+              "query": 0,
+              "rank": 1,
+              "score": 0.800693600101548
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9892177158606311,
+                "peak": {
+                  "linear": 0.9410457611083984,
+                  "logit": 1.3906350135803223,
+                  "lqeAdded": 0.44958925247192383,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.800693600101548
+                }
+              },
+              {
+                "kind": "B",
+                "maxIoU": 0.9649162281817494,
+                "peak": {
+                  "linear": -0.037825584411621094,
+                  "logit": 0.40450698137283325,
+                  "lqeAdded": 0.44233256578445435,
+                  "query": 1,
+                  "rank": 2,
+                  "score": 0.59977002756684
+                }
+              }
+            ],
+            "tp": 1
+          },
+          "18": {
+            "confusers": 1,
+            "detections": [
+              [
+                1,
+                "TP"
+              ],
+              [
+                0,
+                "B"
+              ],
+              [
+                4,
+                "background"
+              ],
+              [
+                6,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 3,
+            "fpKinds": {
+              "B": 1,
+              "T": 0,
+              "background": 2,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9555135399286908
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": 0.3303947448730469,
+              "logit": 0.7775948643684387,
+              "lqeAdded": 0.44720011949539185,
+              "query": 1,
+              "rank": 1,
+              "score": 0.6851615207970079
+            },
+            "regions": [
+              {
+                "kind": "B",
+                "maxIoU": 0.9819633116601731,
+                "peak": {
+                  "linear": 0.13590764999389648,
+                  "logit": 0.5860486030578613,
+                  "lqeAdded": 0.45014095306396484,
+                  "query": 0,
+                  "rank": 2,
+                  "score": 0.6424579990412072
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9555135399286908,
+                "peak": {
+                  "linear": 0.3303947448730469,
+                  "logit": 0.7775948643684387,
+                  "lqeAdded": 0.44720011949539185,
+                  "query": 1,
+                  "rank": 1,
+                  "score": 0.6851615207970079
+                }
+              }
+            ],
+            "tp": 1
+          },
+          "19": {
+            "confusers": 2,
+            "detections": [
+              [
+                0,
+                "B"
+              ],
+              [
+                1,
+                "B"
+              ],
+              [
+                5,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 3,
+            "fpKinds": {
+              "B": 2,
+              "T": 0,
+              "background": 1,
+              "duplicate": 0
+            },
+            "maxIoU": [],
+            "pairs": 0,
+            "peak": {
+              "linear": 0.27579402923583984,
+              "logit": 0.7255344390869141,
+              "lqeAdded": 0.4497404098510742,
+              "query": 0,
+              "rank": 1,
+              "score": 0.6738245720691869
+            },
+            "regions": [
+              {
+                "kind": "B",
+                "maxIoU": 0.9841781893341424,
+                "peak": {
+                  "linear": 0.27579402923583984,
+                  "logit": 0.7255344390869141,
+                  "lqeAdded": 0.4497404098510742,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.6738245720691869
+                }
+              },
+              {
+                "kind": "B",
+                "maxIoU": 0.9681804698505853,
+                "peak": {
+                  "linear": 0.056876182556152344,
+                  "logit": 0.4988957643508911,
+                  "lqeAdded": 0.44201958179473877,
+                  "query": 1,
+                  "rank": 2,
+                  "score": 0.6221997966562516
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "20": {
+            "confusers": 0,
+            "detections": [
+              [
+                0,
+                "TP"
+              ],
+              [
+                1,
+                "TP"
+              ],
+              [
+                6,
+                "background"
+              ],
+              [
+                9,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 2,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 2,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.973245397914148,
+              0.9673314870605388
+            ],
+            "pairs": 2,
+            "peak": {
+              "linear": 0.17001914978027344,
+              "logit": 0.6193880438804626,
+              "lqeAdded": 0.4493688941001892,
+              "query": 0,
+              "rank": 1,
+              "score": 0.6500793559172608
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.973245397914148,
+                "peak": {
+                  "linear": 0.17001914978027344,
+                  "logit": 0.6193880438804626,
+                  "lqeAdded": 0.4493688941001892,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.6500793559172608
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9673314870605388,
+                "peak": {
+                  "linear": 0.08578109741210938,
+                  "logit": 0.536958634853363,
+                  "lqeAdded": 0.45117753744125366,
+                  "query": 1,
+                  "rank": 2,
+                  "score": 0.6311046354921177
+                }
+              }
+            ],
+            "tp": 2
+          },
+          "21": {
+            "confusers": 1,
+            "detections": [
+              [
+                0,
+                "TP"
+              ],
+              [
+                2,
+                "T"
+              ],
+              [
+                6,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 2,
+            "fpKinds": {
+              "B": 0,
+              "T": 1,
+              "background": 1,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9758588403983207
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": 0.1678924560546875,
+              "logit": 0.6170525550842285,
+              "lqeAdded": 0.449160099029541,
+              "query": 0,
+              "rank": 1,
+              "score": 0.6495479017935804
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9758588403983207,
+                "peak": {
+                  "linear": 0.1678924560546875,
+                  "logit": 0.6170525550842285,
+                  "lqeAdded": 0.449160099029541,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.6495479017935804
+                }
+              },
+              {
+                "kind": "T",
+                "maxIoU": 0.9572482445938403,
+                "peak": {
+                  "linear": -0.4319491386413574,
+                  "logit": -0.06214439868927002,
+                  "lqeAdded": 0.3698047399520874,
+                  "query": 2,
+                  "rank": 2,
+                  "score": 0.4844688983368092
+                }
+              }
+            ],
+            "tp": 1
+          },
+          "22": {
+            "confusers": 1,
+            "detections": [
+              [
+                0,
+                "TP"
+              ],
+              [
+                1,
+                "T"
+              ],
+              [
+                9,
+                "background"
+              ],
+              [
+                10,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 3,
+            "fpKinds": {
+              "B": 0,
+              "T": 1,
+              "background": 2,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9669428349120331
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": 0.15149927139282227,
+              "logit": 0.6031264662742615,
+              "lqeAdded": 0.4516271948814392,
+              "query": 0,
+              "rank": 1,
+              "score": 0.6463712662699659
+            },
+            "regions": [
+              {
+                "kind": "T",
+                "maxIoU": 0.9691019141875479,
+                "peak": {
+                  "linear": -0.40064048767089844,
+                  "logit": 0.027716636657714844,
+                  "lqeAdded": 0.4283571243286133,
+                  "query": 1,
+                  "rank": 2,
+                  "score": 0.5069287156099316
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9669428349120331,
+                "peak": {
+                  "linear": 0.15149927139282227,
+                  "logit": 0.6031264662742615,
+                  "lqeAdded": 0.4516271948814392,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.6463712662699659
+                }
+              }
+            ],
+            "tp": 1
+          },
+          "23": {
+            "confusers": 2,
+            "detections": [
+              [
+                1,
+                "T"
+              ],
+              [
+                2,
+                "T"
+              ],
+              [
+                7,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 3,
+            "fpKinds": {
+              "B": 0,
+              "T": 2,
+              "background": 1,
+              "duplicate": 0
+            },
+            "maxIoU": [],
+            "pairs": 0,
+            "peak": {
+              "linear": -0.3679776191711426,
+              "logit": 0.017723143100738525,
+              "lqeAdded": 0.3857007622718811,
+              "query": 1,
+              "rank": 1,
+              "score": 0.5044306697993909
+            },
+            "regions": [
+              {
+                "kind": "T",
+                "maxIoU": 0.9623446908130548,
+                "peak": {
+                  "linear": -0.42601442337036133,
+                  "logit": 0.00222170352935791,
+                  "lqeAdded": 0.42823612689971924,
+                  "query": 2,
+                  "rank": 2,
+                  "score": 0.500555425653876
+                }
+              },
+              {
+                "kind": "T",
+                "maxIoU": 0.9603040431588942,
+                "peak": {
+                  "linear": -0.3679776191711426,
+                  "logit": 0.017723143100738525,
+                  "lqeAdded": 0.3857007622718811,
+                  "query": 1,
+                  "rank": 1,
+                  "score": 0.5044306697993909
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "24": {
+            "confusers": 0,
+            "detections": [
+              [
+                0,
+                "TP"
+              ],
+              [
+                1,
+                "TP"
+              ],
+              [
+                2,
+                "background"
+              ],
+              [
+                3,
+                "background"
+              ],
+              [
+                15,
+                "background"
+              ],
+              [
+                281,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 4,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 4,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9460647944319351,
+              0.9687673378884845
+            ],
+            "pairs": 2,
+            "peak": {
+              "linear": 0.7010345458984375,
+              "logit": 1.1574745178222656,
+              "lqeAdded": 0.4564399719238281,
+              "query": 0,
+              "rank": 1,
+              "score": 0.760873518746739
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9460647944319351,
+                "peak": {
+                  "linear": 0.616241455078125,
+                  "logit": 1.0788884162902832,
+                  "lqeAdded": 0.4626469612121582,
+                  "query": 1,
+                  "rank": 2,
+                  "score": 0.7462835688087025
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9687673378884845,
+                "peak": {
+                  "linear": 0.7010345458984375,
+                  "logit": 1.1574745178222656,
+                  "lqeAdded": 0.4564399719238281,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.760873518746739
+                }
+              }
+            ],
+            "tp": 2
+          },
+          "25": {
+            "confusers": 1,
+            "detections": [
+              [
+                2,
+                "TP"
+              ],
+              [
+                0,
+                "B"
+              ],
+              [
+                1,
+                "background"
+              ],
+              [
+                3,
+                "background"
+              ],
+              [
+                23,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 4,
+            "fpKinds": {
+              "B": 1,
+              "T": 0,
+              "background": 3,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9653663359009301
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": 0.6638097763061523,
+              "logit": 1.125330924987793,
+              "lqeAdded": 0.4615211486816406,
+              "query": 2,
+              "rank": 1,
+              "score": 0.7549762088975575
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9653663359009301,
+                "peak": {
+                  "linear": 0.6638097763061523,
+                  "logit": 1.125330924987793,
+                  "lqeAdded": 0.4615211486816406,
+                  "query": 2,
+                  "rank": 1,
+                  "score": 0.7549762088975575
+                }
+              },
+              {
+                "kind": "B",
+                "maxIoU": 0.9704308087282517,
+                "peak": {
+                  "linear": 0.2743563652038574,
+                  "logit": 0.7271341681480408,
+                  "lqeAdded": 0.45277780294418335,
+                  "query": 0,
+                  "rank": 2,
+                  "score": 0.6741760707329391
+                }
+              }
+            ],
+            "tp": 1
+          },
+          "26": {
+            "confusers": 1,
+            "detections": [
+              [
+                1,
+                "TP"
+              ],
+              [
+                0,
+                "T"
+              ],
+              [
+                13,
+                "background"
+              ],
+              [
+                21,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 3,
+            "fpKinds": {
+              "B": 0,
+              "T": 1,
+              "background": 2,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9684830592624533
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": 0.6116371154785156,
+              "logit": 1.0666247606277466,
+              "lqeAdded": 0.45498764514923096,
+              "query": 1,
+              "rank": 1,
+              "score": 0.7439545088843549
+            },
+            "regions": [
+              {
+                "kind": "T",
+                "maxIoU": 0.9472439830714855,
+                "peak": {
+                  "linear": -0.08894729614257812,
+                  "logit": 0.33714205026626587,
+                  "lqeAdded": 0.426089346408844,
+                  "query": 0,
+                  "rank": 2,
+                  "score": 0.5834961261681255
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9684830592624533,
+                "peak": {
+                  "linear": 0.6116371154785156,
+                  "logit": 1.0666247606277466,
+                  "lqeAdded": 0.45498764514923096,
+                  "query": 1,
+                  "rank": 1,
+                  "score": 0.7439545088843549
+                }
+              }
+            ],
+            "tp": 1
+          },
+          "27": {
+            "confusers": 2,
+            "detections": [
+              [
+                1,
+                "B"
+              ],
+              [
+                0,
+                "T"
+              ]
+            ],
+            "fn": 0,
+            "fp": 2,
+            "fpKinds": {
+              "B": 1,
+              "T": 1,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [],
+            "pairs": 0,
+            "peak": {
+              "linear": 0.28035736083984375,
+              "logit": 0.7309290170669556,
+              "lqeAdded": 0.4505716562271118,
+              "query": 1,
+              "rank": 1,
+              "score": 0.675009105866342
+            },
+            "regions": [
+              {
+                "kind": "T",
+                "maxIoU": 0.9414991307827582,
+                "peak": {
+                  "linear": -0.0051670074462890625,
+                  "logit": 0.4224640727043152,
+                  "lqeAdded": 0.42763108015060425,
+                  "query": 0,
+                  "rank": 2,
+                  "score": 0.6040727302109103
+                }
+              },
+              {
+                "kind": "B",
+                "maxIoU": 0.9704741861108456,
+                "peak": {
+                  "linear": 0.28035736083984375,
+                  "logit": 0.7309290170669556,
+                  "lqeAdded": 0.4505716562271118,
+                  "query": 1,
+                  "rank": 1,
+                  "score": 0.675009105866342
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "28": {
+            "confusers": 0,
+            "detections": [
+              [
+                0,
+                "TP"
+              ],
+              [
+                1,
+                "TP"
+              ],
+              [
+                2,
+                "background"
+              ],
+              [
+                5,
+                "background"
+              ],
+              [
+                4,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 3,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 3,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9581401381987875,
+              0.9691161197097306
+            ],
+            "pairs": 2,
+            "peak": {
+              "linear": 0.14161109924316406,
+              "logit": 0.5980623960494995,
+              "lqeAdded": 0.45645129680633545,
+              "query": 0,
+              "rank": 1,
+              "score": 0.6452128879730249
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9581401381987875,
+                "peak": {
+                  "linear": 0.11286258697509766,
+                  "logit": 0.5696062445640564,
+                  "lqeAdded": 0.45674365758895874,
+                  "query": 1,
+                  "rank": 2,
+                  "score": 0.6386723131735087
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9691161197097306,
+                "peak": {
+                  "linear": 0.14161109924316406,
+                  "logit": 0.5980623960494995,
+                  "lqeAdded": 0.45645129680633545,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.6452128879730249
+                }
+              }
+            ],
+            "tp": 2
+          },
+          "29": {
+            "confusers": 0,
+            "detections": [
+              [
+                0,
+                "TP"
+              ],
+              [
+                1,
+                "background"
+              ],
+              [
+                2,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 2,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 2,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9616847425020024
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": 0.7875375747680664,
+              "logit": 1.2472543716430664,
+              "lqeAdded": 0.459716796875,
+              "query": 0,
+              "rank": 1,
+              "score": 0.7768242179247373
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9616847425020024,
+                "peak": {
+                  "linear": 0.7875375747680664,
+                  "logit": 1.2472543716430664,
+                  "lqeAdded": 0.459716796875,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.7768242179247373
+                }
+              }
+            ],
+            "tp": 1
+          },
+          "30": {
+            "confusers": 0,
+            "detections": [
+              [
+                0,
+                "TP"
+              ],
+              [
+                2,
+                "background"
+              ],
+              [
+                4,
+                "background"
+              ]
+            ],
+            "fn": 0,
+            "fp": 2,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 2,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9680955376291865
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": 0.7206296920776367,
+              "logit": 1.1763931512832642,
+              "lqeAdded": 0.45576345920562744,
+              "query": 0,
+              "rank": 1,
+              "score": 0.7642986631333167
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9680955376291865,
+                "peak": {
+                  "linear": 0.7206296920776367,
+                  "logit": 1.1763931512832642,
+                  "lqeAdded": 0.45576345920562744,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.7642986631333167
+                }
+              }
+            ],
+            "tp": 1
+          },
+          "31": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 0,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [],
+            "pairs": 0,
+            "peak": {
+              "linear": -4.929565906524658,
+              "logit": -4.5335893630981445,
+              "lqeAdded": 0.39597654342651367,
+              "query": 279,
+              "rank": 1,
+              "score": 0.010627884413117041
+            },
+            "regions": [],
+            "tp": 0
+          }
+        },
+        "losses": [
+          0.564907431602478,
+          0.7123924493789673,
+          0.710455060005188,
+          0.5125899910926819,
+          0.6944983601570129,
+          0.8923221826553345,
+          1.173413634300232,
+          0.474731981754303,
+          0.6464602947235107,
+          0.8410869836807251,
+          0.766608476638794,
+          0.29428890347480774,
+          0.7484002113342285,
+          0.49406886100769043,
+          0.56184321641922,
+          6.148055399535224e-05,
+          0.5860287547111511,
+          0.7887476682662964,
+          1.0157047510147095,
+          0.7863242626190186,
+          0.6568772196769714,
+          0.7784197926521301,
+          0.8774036169052124,
+          0.3935650587081909,
+          0.7140032052993774,
+          1.3308581113815308,
+          0.814787745475769,
+          0.7328104376792908,
+          0.7545139789581299,
+          0.826877236366272,
+          0.5566743612289429,
+          1.1226125934626907e-05
+        ],
+        "meetsCounts": false,
+        "objects": 32,
+        "pairs": 32,
+        "tp": 32
+      },
+      "initial": {
+        "coverage": true,
+        "criteria": {
+          "both": false,
+          "confusers": true,
+          "empty": true,
+          "fp": true,
+          "mixed": false,
+          "recall": false
+        },
+        "fn": 32,
+        "fp": 0,
+        "images": {
+          "0": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 2,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.96107094024852,
+              0.9838395921670395
+            ],
+            "pairs": 2,
+            "peak": {
+              "linear": -3.796525478363037,
+              "logit": -3.3377676010131836,
+              "lqeAdded": 0.4587578773498535,
+              "query": 1,
+              "rank": 1,
+              "score": 0.034298021646995046
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.96107094024852,
+                "peak": {
+                  "linear": -3.796525478363037,
+                  "logit": -3.3377676010131836,
+                  "lqeAdded": 0.4587578773498535,
+                  "query": 1,
+                  "rank": 1,
+                  "score": 0.034298021646995046
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9838395921670395,
+                "peak": {
+                  "linear": -3.817885398864746,
+                  "logit": -3.363307476043701,
+                  "lqeAdded": 0.4545779228210449,
+                  "query": 0,
+                  "rank": 3,
+                  "score": 0.033462086429066944
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "1": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 1,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9609449461555868
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": -3.6927497386932373,
+              "logit": -3.233809471130371,
+              "lqeAdded": 0.4589402675628662,
+              "query": 0,
+              "rank": 1,
+              "score": 0.03791304927297146
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9609449461555868,
+                "peak": {
+                  "linear": -3.6927497386932373,
+                  "logit": -3.233809471130371,
+                  "lqeAdded": 0.4589402675628662,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.03791304927297146
+                }
+              },
+              {
+                "kind": "B",
+                "maxIoU": 0.9744713618419437,
+                "peak": {
+                  "linear": -3.8738691806793213,
+                  "logit": -3.468017339706421,
+                  "lqeAdded": 0.4058518409729004,
+                  "query": 36,
+                  "rank": 5,
+                  "score": 0.030236062625236804
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "2": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 1,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.972739831522581
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": -3.759200096130371,
+              "logit": -3.3044497966766357,
+              "lqeAdded": 0.45475029945373535,
+              "query": 0,
+              "rank": 1,
+              "score": 0.035418850160339424
+            },
+            "regions": [
+              {
+                "kind": "B",
+                "maxIoU": 0.9689584885542641,
+                "peak": {
+                  "linear": -3.8859760761260986,
+                  "logit": -3.4388809204101562,
+                  "lqeAdded": 0.4470951557159424,
+                  "query": 1,
+                  "rank": 3,
+                  "score": 0.031102189758037684
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.972739831522581,
+                "peak": {
+                  "linear": -3.759200096130371,
+                  "logit": -3.3044497966766357,
+                  "lqeAdded": 0.45475029945373535,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.035418850160339424
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "3": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 0,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [],
+            "pairs": 0,
+            "peak": {
+              "linear": -3.758877754211426,
+              "logit": -3.3119332790374756,
+              "lqeAdded": 0.4469444751739502,
+              "query": 0,
+              "rank": 1,
+              "score": 0.03516406879427331
+            },
+            "regions": [
+              {
+                "kind": "B",
+                "maxIoU": 0.9713411115233486,
+                "peak": {
+                  "linear": -3.758877754211426,
+                  "logit": -3.3119332790374756,
+                  "lqeAdded": 0.4469444751739502,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.03516406879427331
+                }
+              },
+              {
+                "kind": "B",
+                "maxIoU": 0.9759022380274353,
+                "peak": {
+                  "linear": -3.88859486579895,
+                  "logit": -3.4833950996398926,
+                  "lqeAdded": 0.4051997661590576,
+                  "query": 31,
+                  "rank": 5,
+                  "score": 0.02978840105237531
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "4": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 2,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9719545517102243,
+              0.9659077636772737
+            ],
+            "pairs": 2,
+            "peak": {
+              "linear": -3.3800277709960938,
+              "logit": -3.1934728622436523,
+              "lqeAdded": 0.1865549087524414,
+              "query": 212,
+              "rank": 1,
+              "score": 0.03941209071923988
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9719545517102243,
+                "peak": {
+                  "linear": -3.968838691711426,
+                  "logit": -3.5215859413146973,
+                  "lqeAdded": 0.4472527503967285,
+                  "query": 0,
+                  "rank": 6,
+                  "score": 0.0287042463219989
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9659077636772737,
+                "peak": {
+                  "linear": -3.3800277709960938,
+                  "logit": -3.1934728622436523,
+                  "lqeAdded": 0.1865549087524414,
+                  "query": 212,
+                  "rank": 1,
+                  "score": 0.03941209071923988
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "5": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 1,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9752070029158297
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": -3.0108911991119385,
+              "logit": -2.7412989139556885,
+              "lqeAdded": 0.26959228515625,
+              "query": 238,
+              "rank": 1,
+              "score": 0.060579939902813316
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9752070029158297,
+                "peak": {
+                  "linear": -3.93275785446167,
+                  "logit": -3.4849934577941895,
+                  "lqeAdded": 0.44776439666748047,
+                  "query": 0,
+                  "rank": 4,
+                  "score": 0.02974224152168561
+                }
+              },
+              {
+                "kind": "T",
+                "maxIoU": 0.8831666412688032,
+                "peak": {
+                  "linear": -3.4193544387817383,
+                  "logit": -3.1692392826080322,
+                  "lqeAdded": 0.25011515617370605,
+                  "query": 68,
+                  "rank": 2,
+                  "score": 0.04033985443782091
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "6": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 1,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9627235479308207
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": -3.3581290245056152,
+              "logit": -3.1756303310394287,
+              "lqeAdded": 0.18249869346618652,
+              "query": 257,
+              "rank": 1,
+              "score": 0.04009316619041836
+            },
+            "regions": [
+              {
+                "kind": "T",
+                "maxIoU": 0.9560581789579407,
+                "peak": {
+                  "linear": -4.065788745880127,
+                  "logit": -3.6102209091186523,
+                  "lqeAdded": 0.4555678367614746,
+                  "query": 32,
+                  "rank": 15,
+                  "score": 0.026333654880014944
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9627235479308207,
+                "peak": {
+                  "linear": -3.533812999725342,
+                  "logit": -3.312559127807617,
+                  "lqeAdded": 0.2212538719177246,
+                  "query": 137,
+                  "rank": 2,
+                  "score": 0.0351428414505013
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "7": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 0,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [],
+            "pairs": 0,
+            "peak": {
+              "linear": -3.7485384941101074,
+              "logit": -3.3727667331695557,
+              "lqeAdded": 0.37577176094055176,
+              "query": 225,
+              "rank": 1,
+              "score": 0.033157498036797885
+            },
+            "regions": [
+              {
+                "kind": "T",
+                "maxIoU": 0.9531498236173688,
+                "peak": {
+                  "linear": -3.9900498390197754,
+                  "logit": -3.599524974822998,
+                  "lqeAdded": 0.39052486419677734,
+                  "query": 0,
+                  "rank": 6,
+                  "score": 0.02660929455159679
+                }
+              },
+              {
+                "kind": "T",
+                "maxIoU": 0.8845287939539368,
+                "peak": {
+                  "linear": -3.7485384941101074,
+                  "logit": -3.3727667331695557,
+                  "lqeAdded": 0.37577176094055176,
+                  "query": 225,
+                  "rank": 1,
+                  "score": 0.033157498036797885
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "8": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 2,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9700658227608548,
+              0.9590694094003704
+            ],
+            "pairs": 2,
+            "peak": {
+              "linear": -3.915264844894409,
+              "logit": -3.4719390869140625,
+              "lqeAdded": 0.4433257579803467,
+              "query": 0,
+              "rank": 1,
+              "score": 0.030121281376850387
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9700658227608548,
+                "peak": {
+                  "linear": -3.9349794387817383,
+                  "logit": -3.484743356704712,
+                  "lqeAdded": 0.45023608207702637,
+                  "query": 1,
+                  "rank": 3,
+                  "score": 0.02974945969794353
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9590694094003704,
+                "peak": {
+                  "linear": -3.915264844894409,
+                  "logit": -3.4719390869140625,
+                  "lqeAdded": 0.4433257579803467,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.030121281376850387
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "9": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 1,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9688845688006461
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": -3.6040892601013184,
+              "logit": -3.4364778995513916,
+              "lqeAdded": 0.16761136054992676,
+              "query": 198,
+              "rank": 1,
+              "score": 0.031174686067533767
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9688845688006461,
+                "peak": {
+                  "linear": -3.9100241661071777,
+                  "logit": -3.4589221477508545,
+                  "lqeAdded": 0.45110201835632324,
+                  "query": 1,
+                  "rank": 2,
+                  "score": 0.03050389290061789
+                }
+              },
+              {
+                "kind": "T",
+                "maxIoU": 0.9133437110320495,
+                "peak": {
+                  "linear": -4.027652740478516,
+                  "logit": -3.6157960891723633,
+                  "lqeAdded": 0.41185665130615234,
+                  "query": 0,
+                  "rank": 4,
+                  "score": 0.026191083054065208
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "10": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 1,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.957447897507083
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": -3.874051809310913,
+              "logit": -3.4296369552612305,
+              "lqeAdded": 0.4444148540496826,
+              "query": 0,
+              "rank": 1,
+              "score": 0.03138196589199053
+            },
+            "regions": [
+              {
+                "kind": "B",
+                "maxIoU": 0.9652899887558538,
+                "peak": {
+                  "linear": -3.9795050621032715,
+                  "logit": -3.691049098968506,
+                  "lqeAdded": 0.2884559631347656,
+                  "query": 3,
+                  "rank": 7,
+                  "score": 0.024338669662168685
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.957447897507083,
+                "peak": {
+                  "linear": -3.874051809310913,
+                  "logit": -3.4296369552612305,
+                  "lqeAdded": 0.4444148540496826,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.03138196589199053
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "11": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 0,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [],
+            "pairs": 0,
+            "peak": {
+              "linear": -3.86789608001709,
+              "logit": -3.4308693408966064,
+              "lqeAdded": 0.4370267391204834,
+              "query": 15,
+              "rank": 1,
+              "score": 0.03134452652228219
+            },
+            "regions": [
+              {
+                "kind": "B",
+                "maxIoU": 0.965518449670114,
+                "peak": {
+                  "linear": -3.86789608001709,
+                  "logit": -3.4308693408966064,
+                  "lqeAdded": 0.4370267391204834,
+                  "query": 15,
+                  "rank": 1,
+                  "score": 0.03134452652228219
+                }
+              },
+              {
+                "kind": "T",
+                "maxIoU": 0.9007952297947296,
+                "peak": {
+                  "linear": -4.0155816078186035,
+                  "logit": -3.6018338203430176,
+                  "lqeAdded": 0.41374778747558594,
+                  "query": 0,
+                  "rank": 4,
+                  "score": 0.026549557907524307
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "12": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 2,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9768187164960014,
+              0.9713807014297611
+            ],
+            "pairs": 2,
+            "peak": {
+              "linear": -3.800441265106201,
+              "logit": -3.4329051971435547,
+              "lqeAdded": 0.3675360679626465,
+              "query": 142,
+              "rank": 1,
+              "score": 0.03128277270044964
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9768187164960014,
+                "peak": {
+                  "linear": -3.918283700942993,
+                  "logit": -3.591886520385742,
+                  "lqeAdded": 0.326397180557251,
+                  "query": 129,
+                  "rank": 8,
+                  "score": 0.026807857024331496
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9713807014297611,
+                "peak": {
+                  "linear": -3.800441265106201,
+                  "logit": -3.4329051971435547,
+                  "lqeAdded": 0.3675360679626465,
+                  "query": 142,
+                  "rank": 1,
+                  "score": 0.03128277270044964
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "13": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 1,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9880900792268094
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": -3.8443894386291504,
+              "logit": -3.3896079063415527,
+              "lqeAdded": 0.45478153228759766,
+              "query": 0,
+              "rank": 1,
+              "score": 0.03262182659119887
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9880900792268094,
+                "peak": {
+                  "linear": -3.8443894386291504,
+                  "logit": -3.3896079063415527,
+                  "lqeAdded": 0.45478153228759766,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.03262182659119887
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "14": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 1,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9643384156556802
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": -3.487482786178589,
+              "logit": -3.319171190261841,
+              "lqeAdded": 0.16831159591674805,
+              "query": 66,
+              "rank": 1,
+              "score": 0.03491932863054377
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9643384156556802,
+                "peak": {
+                  "linear": -3.809206485748291,
+                  "logit": -3.438070774078369,
+                  "lqeAdded": 0.3711357116699219,
+                  "query": 2,
+                  "rank": 2,
+                  "score": 0.03112661266733634
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "15": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 0,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [],
+            "pairs": 0,
+            "peak": {
+              "linear": -3.6596808433532715,
+              "logit": -3.3677241802215576,
+              "lqeAdded": 0.29195666313171387,
+              "query": 0,
+              "rank": 1,
+              "score": 0.033319533695583624
+            },
+            "regions": [],
+            "tp": 0
+          },
+          "16": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 2,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9882057355407545,
+              0.9558757033832332
+            ],
+            "pairs": 2,
+            "peak": {
+              "linear": -3.5284981727600098,
+              "logit": -3.3633742332458496,
+              "lqeAdded": 0.16512393951416016,
+              "query": 252,
+              "rank": 1,
+              "score": 0.033459927409830656
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9882057355407545,
+                "peak": {
+                  "linear": -3.878546953201294,
+                  "logit": -3.4286763668060303,
+                  "lqeAdded": 0.44987058639526367,
+                  "query": 0,
+                  "rank": 3,
+                  "score": 0.03141117817956684
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9558757033832332,
+                "peak": {
+                  "linear": -3.740405559539795,
+                  "logit": -3.4114842414855957,
+                  "lqeAdded": 0.3289213180541992,
+                  "query": 180,
+                  "rank": 2,
+                  "score": 0.03193847520968317
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "17": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 1,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9892070008056515
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": -3.814675807952881,
+              "logit": -3.365086555480957,
+              "lqeAdded": 0.44958925247192383,
+              "query": 0,
+              "rank": 1,
+              "score": 0.0334045945083138
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9892070008056515,
+                "peak": {
+                  "linear": -3.814675807952881,
+                  "logit": -3.365086555480957,
+                  "lqeAdded": 0.44958925247192383,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.0334045945083138
+                }
+              },
+              {
+                "kind": "B",
+                "maxIoU": 0.964905558348762,
+                "peak": {
+                  "linear": -3.915951728820801,
+                  "logit": -3.473620653152466,
+                  "lqeAdded": 0.44233107566833496,
+                  "query": 1,
+                  "rank": 2,
+                  "score": 0.03007219491429955
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "18": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 1,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9555051015201723
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": -3.264974594116211,
+              "logit": -2.979452133178711,
+              "lqeAdded": 0.2855224609375,
+              "query": 164,
+              "rank": 1,
+              "score": 0.04836283743492311
+            },
+            "regions": [
+              {
+                "kind": "B",
+                "maxIoU": 0.9819546060476797,
+                "peak": {
+                  "linear": -3.657992362976074,
+                  "logit": -3.3031585216522217,
+                  "lqeAdded": 0.35483384132385254,
+                  "query": 132,
+                  "rank": 2,
+                  "score": 0.035462992213726216
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9555051015201723,
+                "peak": {
+                  "linear": -3.264974594116211,
+                  "logit": -2.979452133178711,
+                  "lqeAdded": 0.2855224609375,
+                  "query": 164,
+                  "rank": 1,
+                  "score": 0.04836283743492311
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "19": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 0,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [],
+            "pairs": 0,
+            "peak": {
+              "linear": -3.5865249633789062,
+              "logit": -3.2301433086395264,
+              "lqeAdded": 0.3563816547393799,
+              "query": 123,
+              "rank": 1,
+              "score": 0.038047001709604504
+            },
+            "regions": [
+              {
+                "kind": "B",
+                "maxIoU": 0.9841689053506115,
+                "peak": {
+                  "linear": -3.5865249633789062,
+                  "logit": -3.2301433086395264,
+                  "lqeAdded": 0.3563816547393799,
+                  "query": 123,
+                  "rank": 1,
+                  "score": 0.038047001709604504
+                }
+              },
+              {
+                "kind": "B",
+                "maxIoU": 0.9681702741236978,
+                "peak": {
+                  "linear": -3.8671960830688477,
+                  "logit": -3.4251832962036133,
+                  "lqeAdded": 0.4420127868652344,
+                  "query": 1,
+                  "rank": 2,
+                  "score": 0.03151762729136838
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "20": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 2,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9732277644662239,
+              0.9673220998905341
+            ],
+            "pairs": 2,
+            "peak": {
+              "linear": -3.4693095684051514,
+              "logit": -3.3161404132843018,
+              "lqeAdded": 0.1531691551208496,
+              "query": 220,
+              "rank": 1,
+              "score": 0.03502160981383337
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9732277644662239,
+                "peak": {
+                  "linear": -3.7876462936401367,
+                  "logit": -3.3382797241210938,
+                  "lqeAdded": 0.44936656951904297,
+                  "query": 0,
+                  "rank": 2,
+                  "score": 0.03428106332064471
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9673220998905341,
+                "peak": {
+                  "linear": -3.4693095684051514,
+                  "logit": -3.3161404132843018,
+                  "lqeAdded": 0.1531691551208496,
+                  "query": 220,
+                  "rank": 1,
+                  "score": 0.03502160981383337
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "21": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 1,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9758372335446241
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": -3.7989816665649414,
+              "logit": -3.3498246669769287,
+              "lqeAdded": 0.4491569995880127,
+              "query": 0,
+              "rank": 1,
+              "score": 0.03390090613303646
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9758372335446241,
+                "peak": {
+                  "linear": -3.7989816665649414,
+                  "logit": -3.3498246669769287,
+                  "lqeAdded": 0.4491569995880127,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.03390090613303646
+                }
+              },
+              {
+                "kind": "T",
+                "maxIoU": 0.9572320656224396,
+                "peak": {
+                  "linear": -4.043052673339844,
+                  "logit": -3.589531660079956,
+                  "lqeAdded": 0.4535210132598877,
+                  "query": 30,
+                  "rank": 9,
+                  "score": 0.02686936194258615
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "22": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 1,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9669325603121095
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": -3.726202964782715,
+              "logit": -3.381136417388916,
+              "lqeAdded": 0.34506654739379883,
+              "query": 93,
+              "rank": 1,
+              "score": 0.032890227915507816
+            },
+            "regions": [
+              {
+                "kind": "T",
+                "maxIoU": 0.9690693285166581,
+                "peak": {
+                  "linear": -3.9575490951538086,
+                  "logit": -3.5291802883148193,
+                  "lqeAdded": 0.42836880683898926,
+                  "query": 1,
+                  "rank": 13,
+                  "score": 0.028493269691969154
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9669325603121095,
+                "peak": {
+                  "linear": -3.77579402923584,
+                  "logit": -3.4008021354675293,
+                  "lqeAdded": 0.37499189376831055,
+                  "query": 190,
+                  "rank": 2,
+                  "score": 0.0322704053883484
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "23": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 0,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [],
+            "pairs": 0,
+            "peak": {
+              "linear": -3.8589115142822266,
+              "logit": -3.5059990882873535,
+              "lqeAdded": 0.35291242599487305,
+              "query": 142,
+              "rank": 1,
+              "score": 0.029142019684099605
+            },
+            "regions": [
+              {
+                "kind": "T",
+                "maxIoU": 0.9623158925814858,
+                "peak": {
+                  "linear": -3.9480316638946533,
+                  "logit": -3.5197837352752686,
+                  "lqeAdded": 0.42824792861938477,
+                  "query": 2,
+                  "rank": 3,
+                  "score": 0.028754535089947693
+                }
+              },
+              {
+                "kind": "T",
+                "maxIoU": 0.9603008631987361,
+                "peak": {
+                  "linear": -3.9922478199005127,
+                  "logit": -3.6065239906311035,
+                  "lqeAdded": 0.3857238292694092,
+                  "query": 1,
+                  "rank": 8,
+                  "score": 0.02642861075503345
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "24": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 2,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9460540900456899,
+              0.9687605175348041
+            ],
+            "pairs": 2,
+            "peak": {
+              "linear": -3.608060836791992,
+              "logit": -3.1784143447875977,
+              "lqeAdded": 0.42964649200439453,
+              "query": 49,
+              "rank": 1,
+              "score": 0.03998615854108834
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9460540900456899,
+                "peak": {
+                  "linear": -3.807990074157715,
+                  "logit": -3.4387927055358887,
+                  "lqeAdded": 0.36919736862182617,
+                  "query": 171,
+                  "rank": 3,
+                  "score": 0.031104848209434377
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9687605175348041,
+                "peak": {
+                  "linear": -3.956704616546631,
+                  "logit": -3.5002567768096924,
+                  "lqeAdded": 0.4564478397369385,
+                  "query": 0,
+                  "rank": 4,
+                  "score": 0.029304925557616674
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "25": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 1,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9653431511590872
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": -3.444962501525879,
+              "logit": -3.2403759956359863,
+              "lqeAdded": 0.20458650588989258,
+              "query": 56,
+              "rank": 1,
+              "score": 0.03767425645196519
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9653431511590872,
+                "peak": {
+                  "linear": -3.957390785217285,
+                  "logit": -3.4958651065826416,
+                  "lqeAdded": 0.46152567863464355,
+                  "query": 2,
+                  "rank": 3,
+                  "score": 0.029430110226741715
+                }
+              },
+              {
+                "kind": "B",
+                "maxIoU": 0.9704304427859254,
+                "peak": {
+                  "linear": -3.901341676712036,
+                  "logit": -3.5453193187713623,
+                  "lqeAdded": 0.35602235794067383,
+                  "query": 179,
+                  "rank": 6,
+                  "score": 0.028049902181668387
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "26": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 1,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.968477041884152
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": -3.888516902923584,
+              "logit": -3.4748990535736084,
+              "lqeAdded": 0.4136178493499756,
+              "query": 49,
+              "rank": 1,
+              "score": 0.03003492910506937
+            },
+            "regions": [
+              {
+                "kind": "T",
+                "maxIoU": 0.9472430225852664,
+                "peak": {
+                  "linear": -3.9398741722106934,
+                  "logit": -3.513821601867676,
+                  "lqeAdded": 0.4260525703430176,
+                  "query": 0,
+                  "rank": 3,
+                  "score": 0.02892151248326396
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.968477041884152,
+                "peak": {
+                  "linear": -3.933837652206421,
+                  "logit": -3.4788589477539062,
+                  "lqeAdded": 0.45497870445251465,
+                  "query": 1,
+                  "rank": 2,
+                  "score": 0.029919780615810063
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "27": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 0,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [],
+            "pairs": 0,
+            "peak": {
+              "linear": -3.899507761001587,
+              "logit": -3.4719038009643555,
+              "lqeAdded": 0.42760396003723145,
+              "query": 0,
+              "rank": 1,
+              "score": 0.03012231223731637
+            },
+            "regions": [
+              {
+                "kind": "T",
+                "maxIoU": 0.9414915063152721,
+                "peak": {
+                  "linear": -3.899507761001587,
+                  "logit": -3.4719038009643555,
+                  "lqeAdded": 0.42760396003723145,
+                  "query": 0,
+                  "rank": 1,
+                  "score": 0.03012231223731637
+                }
+              },
+              {
+                "kind": "B",
+                "maxIoU": 0.9704732251781556,
+                "peak": {
+                  "linear": -3.869584321975708,
+                  "logit": -3.51462459564209,
+                  "lqeAdded": 0.35495972633361816,
+                  "query": 183,
+                  "rank": 2,
+                  "score": 0.028898968884902974
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "28": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 2,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.958129438602941,
+              0.9691052179398428
+            ],
+            "pairs": 2,
+            "peak": {
+              "linear": -3.066883087158203,
+              "logit": -2.8807809352874756,
+              "lqeAdded": 0.18610215187072754,
+              "query": 299,
+              "rank": 1,
+              "score": 0.053111848687920786
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.958129438602941,
+                "peak": {
+                  "linear": -3.6482982635498047,
+                  "logit": -3.34405255317688,
+                  "lqeAdded": 0.3042457103729248,
+                  "query": 247,
+                  "rank": 2,
+                  "score": 0.03409046174541392
+                }
+              },
+              {
+                "kind": "P",
+                "maxIoU": 0.9691052179398428,
+                "peak": {
+                  "linear": -3.066883087158203,
+                  "logit": -2.8807809352874756,
+                  "lqeAdded": 0.18610215187072754,
+                  "query": 299,
+                  "rank": 1,
+                  "score": 0.053111848687920786
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "29": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 1,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9616799515447914
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": -3.6886775493621826,
+              "logit": -3.3167648315429688,
+              "lqeAdded": 0.37191271781921387,
+              "query": 64,
+              "rank": 1,
+              "score": 0.035000513664188077
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9616799515447914,
+                "peak": {
+                  "linear": -3.6886775493621826,
+                  "logit": -3.3167648315429688,
+                  "lqeAdded": 0.37191271781921387,
+                  "query": 64,
+                  "rank": 1,
+                  "score": 0.035000513664188077
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "30": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 1,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [
+              0.9680869340698421
+            ],
+            "pairs": 1,
+            "peak": {
+              "linear": -3.377748966217041,
+              "logit": -3.2484471797943115,
+              "lqeAdded": 0.1293017864227295,
+              "query": 146,
+              "rank": 1,
+              "score": 0.03738272585588182
+            },
+            "regions": [
+              {
+                "kind": "P",
+                "maxIoU": 0.9680869340698421,
+                "peak": {
+                  "linear": -3.377748966217041,
+                  "logit": -3.2484471797943115,
+                  "lqeAdded": 0.1293017864227295,
+                  "query": 146,
+                  "rank": 1,
+                  "score": 0.03738272585588182
+                }
+              }
+            ],
+            "tp": 0
+          },
+          "31": {
+            "confusers": 0,
+            "detections": [],
+            "fn": 0,
+            "fp": 0,
+            "fpKinds": {
+              "B": 0,
+              "T": 0,
+              "background": 0,
+              "duplicate": 0
+            },
+            "maxIoU": [],
+            "pairs": 0,
+            "peak": {
+              "linear": -4.004786491394043,
+              "logit": -3.54702091217041,
+              "lqeAdded": 0.4577655792236328,
+              "query": 19,
+              "rank": 1,
+              "score": 0.028003548698020197
+            },
+            "regions": [],
+            "tp": 0
+          }
+        },
+        "losses": [
+          3.2556204795837402,
+          3.1344921588897705,
+          3.2320008277893066,
+          0.0014937733067199588,
+          3.425002098083496,
+          3.3612661361694336,
+          3.473580837249756,
+          0.000965906074270606,
+          3.340611219406128,
+          3.326796531677246,
+          3.295915126800537,
+          0.0010037616593763232,
+          3.489070415496826,
+          3.325557231903076,
+          3.3905441761016846,
+          0.0001495111791882664,
+          3.3101305961608887,
+          3.272977828979492,
+          3.241209030151367,
+          0.0011340782511979342,
+          3.275783061981201,
+          3.272688388824463,
+          3.2995376586914062,
+          0.0012630079872906208,
+          3.341130495071411,
+          3.2799270153045654,
+          3.3553333282470703,
+          0.0010528037091717124,
+          3.4240872859954834,
+          3.403921604156494,
+          3.2809596061706543,
+          0.0006898999563418329
+        ],
+        "meetsCounts": false,
+        "objects": 32,
+        "pairs": 32,
+        "tp": 0
+      }
+    },
+    "stepCount": 128
+  },
+  "outcome": "FAIL",
+  "receipt": {
+    "head": "a7d97e69aa2ee94c92afd1cf25d2e2a09c4ad555",
+    "pr": "https://github.com/ttomohisa/open-vision-builder/pull/37",
+    "registrationSha256": "1ad6a4e1a73dff9f00f8f18bd6cd088633183e596963432b416184e4aa47a573"
+  },
+  "recipe": "371ae653b69f6632f214752cc579f9937c5309e2ff4e623549f52b2bae8860f4",
+  "registrationSha256": "1ad6a4e1a73dff9f00f8f18bd6cd088633183e596963432b416184e4aa47a573",
+  "releaseReady": false,
+  "reservation": "a7d97e69aa2ee94c92afd1cf25d2e2a09c4ad555",
+  "retries": 0,
+  "stage": "native training verdict",
+  "startedAt": "2026-12-31T02:42:23.765+00:00",
+  "stop": "nativeTrain",
+  "timeline": [
+    [
+      "native source load",
+      0.0
+    ],
+    [
+      "initial boxes and replacement",
+      25.987
+    ],
+    [
+      "native training verdict",
+      36.872
+    ]
+  ],
+  "workSeconds": 995.983,
+  "workStartedAt": "2026-12-31T02:26:25Z",
+  "localStatusSha256": "b32f44e14d31bfa2388ac5d7b9447b58a60bf9aa76234ff7d8c3d96c2dc3c1a3",
+  "stepsSha256": "51a2ac1caf00247c091f21830f2660c69f53251cb8e8b5f4c7997c9b7d289265"
+}

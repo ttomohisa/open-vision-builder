@@ -7,9 +7,9 @@
 **先に [開いている PR](https://github.com/ttomohisa/open-vision-builder/pulls) を確認してください。** Draft も含めて進行中の 1 件を優先します。[引き継ぎ手順](../AGENTS.md#1-件を選んで再開する) に沿い、対象 PR がないときだけ main のこの欄から着手します。
 
 <!-- 同じ PR で、マージ後に選ぶ 1 件または判断待ちの理由に置き換える。未完了なら同じ ID のまま残件を絞る。 -->
-### [DET-06　同じ場面で対象を入れ替える単回検証](ROADMAP.md#det-06)
+### [DET-06　学習画像での誤検出を受けた次の判断](ROADMAP.md#det-06)
 
-**作業中。** [#36](https://github.com/ttomohisa/open-vision-builder/pull/36) の[計画](verification/2026-12-31-det06-plan.md)は承認済みで、所有者から実施指示を受けました。専用 Draft の本文とリモート HEAD を優先してください。登録と実行予約を照合せずに実行しないでください。
+**実験終了・判断待ち。** [#37 の記録](verification/2026-12-31-det06.md)では PyTorch の学習 32 枚で TP 32、FP 80、FN 0。総合未達で停止しました。未使用評価・ブラウザ学習・持ち出し照合は未実施です。アカウントが替わっても実行しません。
 
 - #36 の取り込み `bc65095` と [Pages 配信](https://github.com/ttomohisa/open-vision-builder/actions/runs/52885187811) を確認しました。分類のサンプル学習・評価・完全 ONNX・同梱 Python での照合とプロジェクト復元は成功。配信中の分類基盤は [#7 の実測版と異なる既知の `28857aef…`](verification/2026-12-29-classifier-model-provenance.md) です。出典・manifest・変換記録と整合し、実測版との照合は `different`（終了 1）。#7 の実画像での精度をこの版に適用しません。
 - 実作業の起点は 2026-12-31 02:26:25 UTC。準備から整理まで計 90 分、最後の 10 分は記録用、実行計 20 分以内。各経路は最大 1 試行、再試行 0 回。交代しても通算します。
