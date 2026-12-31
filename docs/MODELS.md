@@ -1,13 +1,13 @@
 # モデル候補と採用基準
 
-レビュー日: **2026-10-24 JST**
+初回レビュー 2026-10-24 JST。検出の投資判断を 2026-12-31 UTC に更新。
 
 本書は ONNX を初期要件とする画像分類・物体検出のモデル選定方針を定める。
 MobileNetV4 Conv Small は P1a の分類技術検証に限定して固定・変換・ブラウザ学習・ONNX 一致を確認した。D-FINE Nano COCO は P1b の最終ヘッド学習・完全 ONNX の調査用に固定したが、中間特徴量の一致は FAIL のため製品未採用。製品全体の品質・資源・検出学習の採用ゲートは未完了。
 
 関連文書: [製品要件](PRODUCT.md) / [構成](ARCHITECTURE.md) / [検証計画](VERIFICATION.md) / [進捗](STATUS.md)
 
-PR #4 後の追加入力には最終出力不一致の観測記録もあります。生レポートと未 push コードが失われたため、[復元メモ](verification/2026-10-24-dfine-prefix-investigation.md)を参考に再現が必要です。重み・ライセンス・採用状態は変更せず、D-FINE の製品採用は保留します。
+PR #4 後の追加入力で観測された最終出力不一致は、生レポートと未 push コードが失われ、[未解決](verification/2026-10-24-dfine-prefix-investigation.md)です。[DET-07 終了後の判断](decisions/0012-det08-detector-comparison.md)を経て、[ADR 0013](decisions/0013-dfine-final-ffn.md) で D-FINE Nano の学習範囲を広げる計画だけを検討しています。以下の初期候補と試験記録は残します。
 
 ## 1. 初期候補
 
@@ -16,7 +16,7 @@ PR #4 後の追加入力には最終出力不一致の観測記録もありま�
 | 分類 / 標準 | [`timm/mobilenetv4_conv_medium.e500_r256_in1k`](https://huggingface.co/timm/mobilenetv4_conv_medium.e500_r256_in1k) | 分類精度を優先する初期候補 |
 | 分類 / 軽量 | [`timm/mobilenetv4_conv_small.e2400_r224_in1k`](https://huggingface.co/timm/mobilenetv4_conv_small.e2400_r224_in1k) | メモリー・待ち時間を抑える候補 |
 | 検出 / 標準 | [`ustc-community/dfine-small-coco`](https://huggingface.co/ustc-community/dfine-small-coco) | 学習済み検出器の精度を優先する候補 |
-| 検出 / 軽量・最初の技術検証 | [`ustc-community/dfine-nano-coco`](https://huggingface.co/ustc-community/dfine-nano-coco) | 完全な検出器を小さい構成で検証する候補 |
+| 検出 / 軽量・最初の技術検証 | [`ustc-community/dfine-nano-coco`](https://huggingface.co/ustc-community/dfine-nano-coco) | 技術検証を終了。製品未採用 |
 
 分類候補は Google の MobileNetV4 アーキテクチャに対し、Ross Wightman が timm で学習した ImageNet-1k 重みである。
 Google 配布の重みと同一であるとは扱わない。モデル ID の `conv` を含む構成まで固定する。
@@ -168,10 +168,20 @@ Hugging Face の重みを選んだ後に、便宜上別の `.pth` を使う変�
 
 ### DET-07 の負例重みと採用判断
 
-実験 ID `det07-k1-hard-negatives-v1`。[事前登録](verification/2026-12-31-det07-registration.json)で DET-06 と同じ checkpoint、`dfine-nano-custom-k1-v1` の完全グラフ・前段、初期 8 本、別名、固定状態を照合した。学習時の未割当候補の分類損失だけを変更した。[PyTorch の 128 更新後](verification/2026-12-31-det07.md)も、学習 32 枚で TP 32、FP 56、FN 0。第 2 段階で終了し、学習済み ONNX の生成・キット検証・配布は未実施。[Nano への追加投資終了を推奨](decisions/0011-det07-exit.md)する。製品採用、権利確認や再配布の条件は変わらない。
+実験 ID `det07-k1-hard-negatives-v1`。[事前登録](verification/2026-12-31-det07-registration.json)で DET-06 と同じ checkpoint、`dfine-nano-custom-k1-v1` の完全グラフ・前段、初期 8 本、別名、固定状態を照合した。学習時の未割当候補の分類損失だけを変更した。[PyTorch の 128 更新後](verification/2026-12-31-det07.md)も、学習 32 枚で TP 32、FP 56、FN 0。第 2 段階で終了し、学習済み ONNX の生成・キット検証・配布は未実施。[追加投資の終了](decisions/0012-det08-detector-comparison.md)を決定した。製品採用、権利確認や再配布の条件は変わらない。
 
 ## 6. 候補の変更
 
 モデルや重みを「最新版」に自動追従させず、変更時はライセンス・変換・品質・実行条件を再確認する。
 比較候補を追加する場合も、同じレジストリー項目と採用ゲートを適用する。
 初期候補の制約を解消するための変更は、[製品要件](PRODUCT.md) と [構成](ARCHITECTURE.md) に反映する。
+
+### DET-08　YOLOX-Nano（資料比較のみ・未採用）
+
+[比較記録](verification/2026-12-31-det08.md#重みと権利) で [公式リリース 0.1.1rc0](https://github.com/Megvii-BaseDetection/YOLOX/releases/tag/0.1.1rc0) の `yolox_nano.pth`（asset `42724999`）と参照コードの版を区別した。コードは Apache-2.0。重み・変換物・追加学習後の ONNX の商用利用と再配布条件は未確認。重み本体は未取得で SHA-256・変換物・実測はない。[ADR 0013](decisions/0013-dfine-final-ffn.md) により移行と照会を保留する。
+
+### DET-09　D-FINE Nano の最終 FFN と LayerNorm（計画のみ）
+
+同じ COCO-only checkpoint を使い、[既存の位置・分類 8 本に 6 本を追加する案](verification/2026-12-31-det09-plan.md#更新する層)。学習済みの最終 `fc1`、`fc2`、`final_layer_norm` の weight・bias まで計 14 本、182,149 パラメーター。分類以外の 12 本を継承する。候補選択、attention と gate、LQE の重みは引き続き固定する。
+
+専用レシピ案 `dfine-nano-custom-k1-final-ffn-v1` は既存の 8 本用と分離する。新たな取得、変換、登録、実測はない。学習後の ONNX や検証済みの配布物もまだない。
