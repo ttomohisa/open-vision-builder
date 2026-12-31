@@ -7,13 +7,13 @@
 **先に [開いている PR](https://github.com/ttomohisa/open-vision-builder/pulls) を確認してください。** Draft も含めて進行中の 1 件を優先します。[引き継ぎ手順](../AGENTS.md#1-件を選んで再開する) に沿い、対象 PR がないときだけ main のこの欄から着手します。
 
 <!-- 同じ PR で、マージ後に選ぶ 1 件または判断待ちの理由に置き換える。未完了なら同じ ID のまま残件を絞る。 -->
-### [DET-05　独自の対象 1 種類の検証後の判断](ROADMAP.md#det-05)
+### [DET-06　同じ場面で対象を入れ替えた検証計画の判断](ROADMAP.md#det-06)
 
-**判断待ち。** [#35 の実験](verification/2026-12-31-det05.md) は総合未達で終了しました。次の 1 件は、1 種類のまま対象と負例を区別できるように、学習範囲とデータ構成を見直す計画を作るかどうかの判断です。K=2・製品への接続・追加の数値調査には進みません。
+**判断待ち。** 次の 1 件は、[独自 1 種類の検証計画案](verification/2026-12-31-det06-plan.md) を採用するかどうかの判断です。[ADR 0009](decisions/0009-bounded-k1-detection.md) に検討理由を記録しました。実装・事前登録・実験は未着手です。
 
-- 生成画像でブラウザ学習と完全 ONNX を確認しました。損失は約 43% 改善しましたが、未使用画像の正解 4 個はすべて見逃しました。別 Chromium とは 8/8 枚、Python CPU とは 1/8 枚で生出力が許容差内でした。
-- PyTorch・ブラウザ各 1 試行、計 22.234 秒、再試行 0 回。アカウントが替わっても消化済みです。確認は `python3 -m unittest discover -s tests -p 'det05_record_test.py'` で保存済みの記録を照合します。
-- [事前登録](verification/2026-12-31-det05-registration.json) · [集計](verification/evidence/2026-12-31-det05.json) · [検証計画](verification/2026-12-30-custom-detector-plan.md) · [ADR 0005](decisions/0005-bound-numerical-investigation.md) · [ADR 0007](decisions/0007-custom-detector-onnx.md)
+- **確認点**　D-FINE Nano の学習範囲を維持し、[学習画像での複数検出と負例の除外](verification/2026-12-31-det06-plan.md#検出の合格条件) を先に判定する案です。[停止と次の判断](verification/2026-12-31-det06-plan.md#停止と次の判断) まで確認してください。
+- **再開条件**　文書のマージだけでは実行しません。計画の取り込みと所有者の明示的な実施指示がそろった場合に限り、最新 main と進行中の PR を再確認し、別の 1 件で[事前登録と予算管理](verification/2026-12-31-det06-plan.md#実行予算と事前登録)に進みます。K=2・モデル変更・製品接続は対象外です。
+- **DET-05 は終了済み**　[総合未達の記録](verification/2026-12-31-det05.md) を保持します。各経路 1/1、再試行 0 回。交代後も再実行せず、`python3 -m unittest discover -s tests -p 'det05_record_test.py'` で保存された集計を照合します。
 
 ## 使える機能と関連 PR
 
@@ -38,6 +38,12 @@
 保存の旧案 [#8](https://github.com/ttomohisa/open-vision-builder/pull/8) はマージせず終了しました。分類の保存処理は [IndexedDB](../src/local-draft.ts) と [プロジェクト ZIP v1](../src/project-backup.ts) です。OPFS は使っていません。
 
 公開範囲は [配信手順](DEPLOYMENT.md) に沿って `build-info.json` の `commit` と実際の動作で確認します。以下の調査記録にある SHA、担当名、作業順は当時のものです。
+
+## DET-05　独自 1 種類の総合未達と配信確認（2026-12-31 UTC）
+
+[#35](https://github.com/ttomohisa/open-vision-builder/pull/35) を [`7a0ea3a`](https://github.com/ttomohisa/open-vision-builder/commit/7a0ea3a039b2ec7572bdc0b5084f09fb2dc715e3) で取り込み、保存済み HEAD `60f5d6d` と全ファイルの一致を確認した。[事前登録](verification/2026-12-31-det05-registration.json)・[集計](verification/evidence/2026-12-31-det05.json)・[全更新の記録](verification/evidence/2026-12-31-det05-steps.csv) の照合は 5 件成功。実験は計 22.234 秒で終了し、学習損失は約 43% 改善したが未使用画像の正解 4 個をすべて見逃した。完全 ONNX の生出力は別 Chromium で 8/8 枚、Python CPU で 1/8 枚が許容差内だった。
+
+[Pages の build・deploy](https://github.com/ttomohisa/open-vision-builder/actions/runs/52881955733) が成功し、実サイトの `build-info.json` が同じコミットと run を示した。`node scripts/check_classifier_provenance.ts --target pages` は終了 0。分類基盤は [#7 の実測版](verification/2026-12-29-classifier-model-provenance.md) と同じ `eb823aa2…` だった。公開サイトで Chromium 156（`crossOriginIsolated=false`）から分類サンプルの学習・評価・ONNX 出力、同梱 Python の参照照合、プロジェクト ZIP の復元を確認した。検出モデルは公開していない。
 
 ## DET-04　編集・復元から学習入力まで（2026-12-31 UTC）
 
